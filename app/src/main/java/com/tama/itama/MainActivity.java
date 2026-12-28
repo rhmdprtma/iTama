@@ -623,7 +623,9 @@ public class MainActivity extends Activity {
             case "Catatan":
                 startActivity(new Intent(this, NotesActivity.class));
                 break;
-            case "Pengingat":
+             case "Pengingat":
+                startActivity(new Intent(this, RemindersActivity.class));
+                break;
             case "Kalender":
                 Intent kalender = new Intent(Intent.ACTION_INSERT);
                 kalender.setData(CalendarContract.Events.CONTENT_URI);

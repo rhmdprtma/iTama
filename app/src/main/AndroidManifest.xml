@@ -48,5 +48,9 @@
             android:name=".CalculatorActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".NotesActivity"
+            android:exported="false" />
+
     </application>
 </manifest>

@@ -589,8 +589,7 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(this, SafariActivity.class));
                 break;
             case "Pesan":
-                bukaIntent(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("sms:")), nama);
+                startActivity(new Intent(this, MessagesActivity.class));
                 break;
             case "Musik":
                 startActivity(new Intent(this, MusicActivity.class));

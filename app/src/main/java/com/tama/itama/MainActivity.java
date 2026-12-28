@@ -605,8 +605,7 @@ public class MainActivity extends Activity {
                 bukaIntent(new Intent(MediaStore.ACTION_IMAGE_CAPTURE), nama);
                 break;
             case "Foto":
-                bukaIntent(new Intent(Intent.ACTION_VIEW,
-                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI), nama);
+                startActivity(new Intent(this, PhotosActivity.class));
                 break;
             case "Jam":
                 startActivity(new Intent(this, ClockActivity.class));

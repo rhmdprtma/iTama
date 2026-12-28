@@ -628,10 +628,7 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(this, MailActivity.class));
                 break;
             case "File":
-                Intent file = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                file.setType("*/*");
-                file.addCategory(Intent.CATEGORY_OPENABLE);
-                bukaIntent(file, nama);
+                startActivity(new Intent(this, FilesActivity.class));
                 break;
             case "Kesehatan":
                 if (!bukaPaket("com.google.android.apps.fitness")) {

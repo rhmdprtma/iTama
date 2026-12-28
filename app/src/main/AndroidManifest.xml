@@ -56,5 +56,9 @@
             android:name=".RemindersActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".CalendarActivity"
+            android:exported="false" />
+
     </application>
 </manifest>

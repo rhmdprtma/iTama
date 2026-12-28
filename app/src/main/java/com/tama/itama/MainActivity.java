@@ -21,6 +21,9 @@ import android.os.BatteryManager;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.StatFs;
+import android.provider.AlarmClock;
+import android.provider.CalendarContract;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -61,6 +64,7 @@ public class MainActivity extends Activity {
     private FrameLayout panelKunci;
     private FrameLayout panelBantu;
     private FrameLayout panelFolder;
+    private FrameLayout panelToko;
     private LinearLayout daftarCari;
     private LinearLayout daftarFolder;
     private TextView judulFolder;
@@ -138,10 +142,22 @@ public class MainActivity extends Activity {
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(4);
         grid.setPadding(0, dp(28), 0, 0);
+        grid.addView(buatIkonToko());
+        grid.addView(buatIkonBawaan("Pengaturan", "⚙️", "#8E8E93", false));
+        grid.addView(buatIkonBawaan("Kamera", "📷", "#48484A", false));
+        grid.addView(buatIkonBawaan("Foto", "🌼", "#FFFFFF", false));
+        grid.addView(buatIkonBawaan("Jam", "🕐", "#000000", false));
+        grid.addView(buatIkonBawaan("Cuaca", "☀️", "#0A84FF", false));
+        grid.addView(buatIkonBawaan("Kalkulator", "🧮", "#1C1C1E", false));
+        grid.addView(buatIkonBawaan("Catatan", "📝", "#FFD60A", false));
+        grid.addView(buatIkonBawaan("Pengingat", "🔵", "#FFFFFF", false));
+        grid.addView(buatIkonBawaan("Kalender", "📅", "#FFFFFF", false));
+        grid.addView(buatIkonBawaan("Peta", "🗺️", "#30D158", false));
+        grid.addView(buatIkonBawaan("Mail", "✉️", "#0A84FF", false));
+        grid.addView(buatIkonBawaan("File", "📁", "#64D2FF", false));
+        grid.addView(buatIkonBawaan("Kesehatan", "❤️", "#FFFFFF", false));
         grid.addView(buatIkonFolder("Sosial", "💬", "Sosial & Chat"));
         grid.addView(buatIkonFolder("Hiburan", "🎬", "Hiburan"));
-        grid.addView(buatIkonFolder("Internet", "🌐", "Internet"));
-        grid.addView(buatIkonFolder("Alat", "🧰", "Alat"));
         for (ResolveInfo app : apps) {
             grid.addView(buatIkon(app, false));
         }
@@ -158,9 +174,10 @@ public class MainActivity extends Activity {
         dock.setGravity(Gravity.CENTER);
         dock.setPadding(dp(14), dp(12), dp(14), dp(12));
         dock.setBackground(kaca(dp(34)));
-        for (int i = 0; i < Math.min(4, apps.size()); i++) {
-            dock.addView(buatIkon(apps.get(i), true));
-        }
+        dock.addView(buatIkonBawaan("Telepon", "📞", "#30D158", true));
+        dock.addView(buatIkonBawaan("Safari", "🧭", "#FFFFFF", true));
+        dock.addView(buatIkonBawaan("Pesan", "💬", "#30D158", true));
+        dock.addView(buatIkonBawaan("Musik", "🎵", "#FC3C44", true));
         FrameLayout.LayoutParams dockParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -272,6 +289,12 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
+        panelToko = buatPanelToko();
+        panelToko.setVisibility(View.GONE);
+        root.addView(panelToko, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
         panelBantu = buatPanelBantu();
         panelBantu.setVisibility(View.GONE);
         root.addView(panelBantu, new FrameLayout.LayoutParams(
@@ -296,6 +319,480 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             startActivity(new Intent(Settings.ACTION_SETTINGS));
         }
+    }
+
+    // ---------- Aplikasi bawaan iPhone ----------
+
+    private LinearLayout buatIkonBawaan(String nama, String emoji,
+                                        String warna, boolean diDock) {
+        LinearLayout kotak = new LinearLayout(this);
+        kotak.setOrientation(LinearLayout.VERTICAL);
+        kotak.setGravity(Gravity.CENTER_HORIZONTAL);
+        kotak.setPadding(dp(6), dp(8), dp(6), dp(8));
+
+        TextView ikon = new TextView(this);
+        ikon.setText(emoji);
+        ikon.setTextSize(28);
+        ikon.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(16));
+        bg.setColor(Color.parseColor(warna));
+        ikon.setBackground(bg);
+        kotak.addView(ikon, new LinearLayout.LayoutParams(dp(60), dp(60)));
+
+        if (!diDock) {
+            TextView label = new TextView(this);
+            label.setText(nama);
+            label.setTextColor(Color.WHITE);
+            label.setTextSize(11);
+            label.setGravity(Gravity.CENTER);
+            label.setMaxLines(1);
+            label.setPadding(0, dp(5), 0, 0);
+            kotak.addView(label);
+
+            GridLayout.LayoutParams p = new GridLayout.LayoutParams();
+            p.width = 0;
+            p.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+            kotak.setLayoutParams(p);
+        }
+
+        kotak.setOnClickListener(v -> {
+            v.animate().scaleX(0.82f).scaleY(0.82f).setDuration(90)
+                    .withEndAction(() -> v.animate()
+                            .scaleX(1f).scaleY(1f).setDuration(160).start())
+                    .start();
+            v.postDelayed(() -> aksiBawaan(nama), 170);
+        });
+
+        return kotak;
+    }
+
+    private void aksiBawaan(String nama) {
+        switch (nama) {
+            case "Telepon":
+                bukaIntent(new Intent(Intent.ACTION_DIAL), nama);
+                break;
+            case "Safari":
+                bukaIntent(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://www.google.com")), nama);
+                break;
+            case "Pesan":
+                bukaIntent(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("sms:")), nama);
+                break;
+            case "Musik":
+                if (!bukaPaket("com.spotify.music")) {
+                    bukaIntent(new Intent("android.media.action.MUSIC_PLAYER"),
+                            nama);
+                }
+                break;
+            case "Pengaturan":
+                startActivity(new Intent(this, SettingsActivity.class));
+                break;
+            case "Kamera":
+                bukaIntent(new Intent(MediaStore.ACTION_IMAGE_CAPTURE), nama);
+                break;
+            case "Foto":
+                bukaIntent(new Intent(Intent.ACTION_VIEW,
+                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI), nama);
+                break;
+            case "Jam":
+                bukaIntent(new Intent(AlarmClock.ACTION_SHOW_ALARMS), nama);
+                break;
+            case "Cuaca":
+                bukaIntent(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://www.google.com/search?q=cuaca+hari+ini")),
+                        nama);
+                break;
+            case "Kalkulator":
+                if (!bukaPaket("com.google.android.calculator")) {
+                    Toast.makeText(this, "Kalkulator nggak ketemu bung",
+                            Toast.LENGTH_SHORT).show();
+                }
+                break;
+            case "Catatan":
+                Intent catatan = new Intent(Intent.ACTION_SEND);
+                catatan.setType("text/plain");
+                catatan.putExtra(Intent.EXTRA_TEXT, "");
+                bukaIntent(Intent.createChooser(catatan, "Catatan"), nama);
+                break;
+            case "Pengingat":
+            case "Kalender":
+                Intent kalender = new Intent(Intent.ACTION_INSERT);
+                kalender.setData(CalendarContract.Events.CONTENT_URI);
+                bukaIntent(kalender, nama);
+                break;
+            case "Peta":
+                bukaIntent(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("geo:0,0?q=")), nama);
+                break;
+            case "Mail":
+                bukaIntent(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("mailto:")), nama);
+                break;
+            case "File":
+                Intent file = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                file.setType("*/*");
+                file.addCategory(Intent.CATEGORY_OPENABLE);
+                bukaIntent(file, nama);
+                break;
+            case "Kesehatan":
+                if (!bukaPaket("com.google.android.apps.fitness")) {
+                    bukaIntent(new Intent(Settings.ACTION_SETTINGS), nama);
+                }
+                break;
+        }
+    }
+
+    private void bukaIntent(Intent intent, String nama) {
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, nama + " nggak ketemu bung",
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private boolean bukaPaket(String paket) {
+        Intent buka = getPackageManager().getLaunchIntentForPackage(paket);
+        if (buka != null) {
+            startActivity(buka);
+            return true;
+        }
+        return false;
+    }
+
+    // ---------- App Store (isi Play Store) ----------
+
+    private LinearLayout buatIkonToko() {
+        LinearLayout kotak = new LinearLayout(this);
+        kotak.setOrientation(LinearLayout.VERTICAL);
+        kotak.setGravity(Gravity.CENTER_HORIZONTAL);
+        kotak.setPadding(dp(6), dp(8), dp(6), dp(8));
+
+        TextView ikon = new TextView(this);
+        ikon.setText("A");
+        ikon.setTextColor(Color.WHITE);
+        ikon.setTextSize(34);
+        ikon.setTypeface(Typeface.DEFAULT_BOLD);
+        ikon.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.parseColor("#19C3FB"),
+                        Color.parseColor("#1C5DF4")});
+        bg.setCornerRadius(dp(16));
+        ikon.setBackground(bg);
+        kotak.addView(ikon, new LinearLayout.LayoutParams(dp(60), dp(60)));
+
+        TextView label = new TextView(this);
+        label.setText("App Store");
+        label.setTextColor(Color.WHITE);
+        label.setTextSize(11);
+        label.setGravity(Gravity.CENTER);
+        label.setPadding(0, dp(5), 0, 0);
+        kotak.addView(label);
+
+        kotak.setOnClickListener(v -> tampilPanelToko());
+
+        GridLayout.LayoutParams p = new GridLayout.LayoutParams();
+        p.width = 0;
+        p.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+        kotak.setLayoutParams(p);
+
+        return kotak;
+    }
+
+    private FrameLayout buatPanelToko() {
+        FrameLayout lapisan = new FrameLayout(this);
+        lapisan.setBackgroundColor(Color.WHITE);
+
+        LinearLayout kolom = new LinearLayout(this);
+        kolom.setOrientation(LinearLayout.VERTICAL);
+        kolom.setPadding(dp(22), dp(54), dp(22), dp(30));
+
+        LinearLayout barisAtas = new LinearLayout(this);
+        barisAtas.setOrientation(LinearLayout.HORIZONTAL);
+        barisAtas.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout judulKolom = new LinearLayout(this);
+        judulKolom.setOrientation(LinearLayout.VERTICAL);
+        judulKolom.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView hariIni = new TextView(this);
+        hariIni.setText(new SimpleDateFormat("EEEE, d MMMM",
+                new Locale("id", "ID")).format(new Date()).toUpperCase());
+        hariIni.setTextColor(Color.parseColor("#8E8E93"));
+        hariIni.setTextSize(12);
+        hariIni.setTypeface(Typeface.DEFAULT_BOLD);
+        judulKolom.addView(hariIni);
+        TextView judul = new TextView(this);
+        judul.setText("Hari Ini");
+        judul.setTextColor(Color.BLACK);
+        judul.setTextSize(34);
+        judul.setTypeface(Typeface.DEFAULT_BOLD);
+        judulKolom.addView(judul);
+        barisAtas.addView(judulKolom);
+
+        TextView tutup = new TextView(this);
+        tutup.setText("✕");
+        tutup.setTextColor(Color.parseColor("#007AFF"));
+        tutup.setTextSize(20);
+        tutup.setGravity(Gravity.CENTER);
+        tutup.setOnClickListener(v -> sembunyiPanelToko());
+        barisAtas.addView(tutup, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        kolom.addView(barisAtas);
+
+        EditText cariToko = new EditText(this);
+        cariToko.setHint("🔍  Cari aplikasi");
+        cariToko.setHintTextColor(Color.parseColor("#8E8E93"));
+        cariToko.setTextColor(Color.BLACK);
+        cariToko.setTextSize(16);
+        cariToko.setSingleLine(true);
+        cariToko.setPadding(dp(18), dp(13), dp(18), dp(13));
+        GradientDrawable bgCari = new GradientDrawable();
+        bgCari.setCornerRadius(dp(14));
+        bgCari.setColor(Color.parseColor("#F2F2F7"));
+        cariToko.setBackground(bgCari);
+        LinearLayout.LayoutParams cariLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        cariLp.setMargins(0, dp(18), 0, dp(6));
+        cariToko.setLayoutParams(cariLp);
+        cariToko.setOnEditorActionListener((v, aksi, event) -> {
+            String kata = cariToko.getText().toString().trim();
+            if (!kata.isEmpty()) {
+                bukaPlayStoreCari(kata);
+            }
+            return true;
+        });
+        kolom.addView(cariToko);
+
+        LinearLayout daftar = new LinearLayout(this);
+        daftar.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout unggulan = new LinearLayout(this);
+        unggulan.setOrientation(LinearLayout.VERTICAL);
+        unggulan.setPadding(dp(22), dp(22), dp(22), dp(22));
+        GradientDrawable bgUnggulan = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.parseColor("#5E5CE6"),
+                        Color.parseColor("#BF5AF2")});
+        bgUnggulan.setCornerRadius(dp(24));
+        unggulan.setBackground(bgUnggulan);
+        LinearLayout.LayoutParams unggulanLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        unggulanLp.setMargins(0, dp(14), 0, dp(20));
+        unggulan.setLayoutParams(unggulanLp);
+
+        TextView labelUnggulan = new TextView(this);
+        labelUnggulan.setText("APLIKASI PILIHAN");
+        labelUnggulan.setTextColor(Color.argb(200, 255, 255, 255));
+        labelUnggulan.setTextSize(12);
+        labelUnggulan.setTypeface(Typeface.DEFAULT_BOLD);
+        unggulan.addView(labelUnggulan);
+
+        TextView judulUnggulan = new TextView(this);
+        judulUnggulan.setText("Yang lagi rame\nminggu ini");
+        judulUnggulan.setTextColor(Color.WHITE);
+        judulUnggulan.setTextSize(28);
+        judulUnggulan.setTypeface(Typeface.DEFAULT_BOLD);
+        judulUnggulan.setPadding(0, dp(8), 0, dp(8));
+        unggulan.addView(judulUnggulan);
+
+        TextView isiUnggulan = new TextView(this);
+        isiUnggulan.setText("Pencet DAPATKAN, unduhnya lewat Play Store.");
+        isiUnggulan.setTextColor(Color.argb(220, 255, 255, 255));
+        isiUnggulan.setTextSize(14);
+        unggulan.addView(isiUnggulan);
+        daftar.addView(unggulan);
+
+        TextView judulDaftar = new TextView(this);
+        judulDaftar.setText("Populer Sekarang");
+        judulDaftar.setTextColor(Color.BLACK);
+        judulDaftar.setTextSize(22);
+        judulDaftar.setTypeface(Typeface.DEFAULT_BOLD);
+        judulDaftar.setPadding(0, 0, 0, dp(10));
+        daftar.addView(judulDaftar);
+
+        daftar.addView(barisToko("💬", "WhatsApp Messenger",
+                "Pesan dan panggilan", "com.whatsapp"));
+        daftar.addView(barisToko("📸", "Instagram",
+                "Foto dan video", "com.instagram.android"));
+        daftar.addView(barisToko("🎵", "TikTok",
+                "Video pendek", "com.zhiliaoapp.musically"));
+        daftar.addView(barisToko("▶️", "YouTube",
+                "Video dan musik", "com.google.android.youtube"));
+        daftar.addView(barisToko("🎧", "Spotify",
+                "Musik dan podcast", "com.spotify.music"));
+        daftar.addView(barisToko("✈️", "Telegram",
+                "Pesan cepat dan aman", "org.telegram.messenger"));
+        daftar.addView(barisToko("🛍️", "Shopee",
+                "Belanja online", "com.shopee.id"));
+        daftar.addView(barisToko("🛒", "Tokopedia",
+                "Belanja online", "com.tokopedia.tkpd"));
+        daftar.addView(barisToko("🛵", "Gojek",
+                "Transportasi dan makanan", "com.gojek.app"));
+        daftar.addView(barisToko("🚗", "Grab",
+                "Transportasi dan makanan", "com.grabtaxi.passenger"));
+        daftar.addView(barisToko("🎬", "Netflix",
+                "Film dan serial", "com.netflix.mediaclient"));
+        daftar.addView(barisToko("👍", "Facebook",
+                "Media sosial", "com.facebook.katana"));
+
+        ScrollView gulir = new ScrollView(this);
+        gulir.addView(daftar);
+        kolom.addView(gulir, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        LinearLayout tabBar = new LinearLayout(this);
+        tabBar.setOrientation(LinearLayout.HORIZONTAL);
+        tabBar.setGravity(Gravity.CENTER);
+        tabBar.setPadding(0, dp(12), 0, 0);
+        tabBar.addView(tabToko("📅", "Hari Ini", true));
+        tabBar.addView(tabToko("🎮", "Game", false));
+        tabBar.addView(tabToko("📱", "App", false));
+        tabBar.addView(tabToko("🕹️", "Arcade", false));
+        tabBar.addView(tabToko("🔍", "Cari", false));
+        kolom.addView(tabBar);
+
+        lapisan.addView(kolom, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
+        return lapisan;
+    }
+
+    private LinearLayout barisToko(String emoji, String nama,
+                                   String keterangan, String paket) {
+        LinearLayout baris = new LinearLayout(this);
+        baris.setOrientation(LinearLayout.HORIZONTAL);
+        baris.setGravity(Gravity.CENTER_VERTICAL);
+        baris.setPadding(0, dp(10), 0, dp(10));
+
+        TextView ikon = new TextView(this);
+        ikon.setText(emoji);
+        ikon.setTextSize(26);
+        ikon.setGravity(Gravity.CENTER);
+        GradientDrawable bgIkon = new GradientDrawable();
+        bgIkon.setCornerRadius(dp(14));
+        bgIkon.setColor(Color.parseColor("#F2F2F7"));
+        ikon.setBackground(bgIkon);
+        baris.addView(ikon, new LinearLayout.LayoutParams(dp(58), dp(58)));
+
+        LinearLayout teks = new LinearLayout(this);
+        teks.setOrientation(LinearLayout.VERTICAL);
+        teks.setPadding(dp(14), 0, dp(10), 0);
+        teks.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView namaTeks = new TextView(this);
+        namaTeks.setText(nama);
+        namaTeks.setTextColor(Color.BLACK);
+        namaTeks.setTextSize(16);
+        namaTeks.setTypeface(Typeface.DEFAULT_BOLD);
+        namaTeks.setMaxLines(1);
+        teks.addView(namaTeks);
+        TextView keteranganTeks = new TextView(this);
+        keteranganTeks.setText(keterangan);
+        keteranganTeks.setTextColor(Color.parseColor("#8E8E93"));
+        keteranganTeks.setTextSize(13);
+        keteranganTeks.setMaxLines(1);
+        teks.addView(keteranganTeks);
+        baris.addView(teks);
+
+        boolean sudahAda = false;
+        try {
+            getPackageManager().getPackageInfo(paket, 0);
+            sudahAda = true;
+        } catch (Exception e) {
+        }
+
+        TextView tombol = new TextView(this);
+        tombol.setText(sudahAda ? "BUKA" : "DAPATKAN");
+        tombol.setTextColor(Color.parseColor("#007AFF"));
+        tombol.setTextSize(13);
+        tombol.setTypeface(Typeface.DEFAULT_BOLD);
+        tombol.setGravity(Gravity.CENTER);
+        tombol.setPadding(dp(18), dp(8), dp(18), dp(8));
+        GradientDrawable bgTombol = new GradientDrawable();
+        bgTombol.setCornerRadius(dp(18));
+        bgTombol.setColor(Color.parseColor("#F2F2F7"));
+        tombol.setBackground(bgTombol);
+        final boolean bukaSaja = sudahAda;
+        tombol.setOnClickListener(v -> {
+            if (bukaSaja) {
+                bukaPaket(paket);
+            } else {
+                bukaPlayStore(paket);
+            }
+        });
+        baris.addView(tombol);
+
+        return baris;
+    }
+
+    private LinearLayout tabToko(String emoji, String nama, boolean aktif) {
+        LinearLayout tab = new LinearLayout(this);
+        tab.setOrientation(LinearLayout.VERTICAL);
+        tab.setGravity(Gravity.CENTER_HORIZONTAL);
+        tab.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView ikon = new TextView(this);
+        ikon.setText(emoji);
+        ikon.setTextSize(22);
+        ikon.setGravity(Gravity.CENTER);
+        tab.addView(ikon);
+
+        TextView label = new TextView(this);
+        label.setText(nama);
+        label.setTextSize(11);
+        label.setGravity(Gravity.CENTER);
+        label.setTextColor(aktif
+                ? Color.parseColor("#007AFF")
+                : Color.parseColor("#8E8E93"));
+        tab.addView(label);
+
+        return tab;
+    }
+
+    private void bukaPlayStore(String paket) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("market://details?id=" + paket)));
+        } catch (Exception e) {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/apps/details?id="
+                            + paket)));
+        }
+    }
+
+    private void bukaPlayStoreCari(String kata) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("market://search?q=" + Uri.encode(kata))));
+        } catch (Exception e) {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/search?q="
+                            + Uri.encode(kata))));
+        }
+    }
+
+    private void tampilPanelToko() {
+        panelToko.setVisibility(View.VISIBLE);
+        panelToko.setAlpha(0f);
+        panelToko.setScaleX(0.94f);
+        panelToko.setScaleY(0.94f);
+        panelToko.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                .setDuration(300)
+                .setInterpolator(new DecelerateInterpolator())
+                .start();
+    }
+
+    private void sembunyiPanelToko() {
+        panelToko.animate().alpha(0f).setDuration(200)
+                .withEndAction(() -> panelToko.setVisibility(View.GONE))
+                .start();
     }
 
     // ---------- Folder ----------
@@ -611,14 +1108,7 @@ public class MainActivity extends Activity {
 
         TextView kamera = tombolKaca("📷");
         kamera.setTextSize(24);
-        kamera.setOnClickListener(v -> {
-            try {
-                startActivity(new Intent("android.media.action.IMAGE_CAPTURE"));
-            } catch (Exception e) {
-                Toast.makeText(this, "Kamera nggak ketemu bung",
-                        Toast.LENGTH_SHORT).show();
-            }
-        });
+        kamera.setOnClickListener(v -> aksiBawaan("Kamera"));
         barisTombol.addView(kamera, new LinearLayout.LayoutParams(dp(56), dp(56)));
         kolom.addView(barisTombol);
 
@@ -700,9 +1190,7 @@ public class MainActivity extends Activity {
                 .setTitle(nama)
                 .setItems(pilihan, (dialog, mana) -> {
                     if (mana == 0) {
-                        Intent buka = getPackageManager()
-                                .getLaunchIntentForPackage(paket);
-                        if (buka != null) startActivity(buka);
+                        bukaPaket(paket);
                     } else if (mana == 1) {
                         Intent info = new Intent(
                                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
@@ -1005,10 +1493,7 @@ public class MainActivity extends Activity {
         label.setPadding(dp(16), 0, 0, 0);
         baris.addView(label);
 
-        baris.setOnClickListener(v -> {
-            Intent buka = pm.getLaunchIntentForPackage(paket);
-            if (buka != null) startActivity(buka);
-        });
+        baris.setOnClickListener(v -> bukaPaket(paket));
 
         return baris;
     }
@@ -1052,7 +1537,6 @@ public class MainActivity extends Activity {
         kolom.setPadding(dp(22), dp(54), dp(22), dp(30));
         kolom.setOnClickListener(v -> { });
 
-        // Baris atas: + dan power
         LinearLayout barisAtas = new LinearLayout(this);
         barisAtas.setOrientation(LinearLayout.HORIZONTAL);
         TextView tambah = new TextView(this);
@@ -1073,7 +1557,6 @@ public class MainActivity extends Activity {
         barisAtas.addView(daya);
         kolom.addView(barisAtas);
 
-        // Pil Wi-Fi/Data + kartu musik
         LinearLayout barisPil = new LinearLayout(this);
         barisPil.setOrientation(LinearLayout.HORIZONTAL);
         barisPil.setPadding(0, dp(20), 0, 0);
@@ -1121,7 +1604,6 @@ public class MainActivity extends Activity {
         barisPil.addView(musik);
         kolom.addView(barisPil);
 
-        // Baris lingkaran
         LinearLayout barisLingkaran = barisKontrol();
         barisLingkaran.setPadding(0, dp(24), 0, 0);
         barisLingkaran.addView(saklarKontrol("✈️", "Pesawat", false, v ->
@@ -1134,7 +1616,6 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(Settings.ACTION_DISPLAY_SETTINGS))));
         kolom.addView(barisLingkaran);
 
-        // Pil Fokus + senter + kamera
         LinearLayout barisFokus = new LinearLayout(this);
         barisFokus.setOrientation(LinearLayout.HORIZONTAL);
         barisFokus.setGravity(Gravity.CENTER_VERTICAL);
@@ -1148,17 +1629,10 @@ public class MainActivity extends Activity {
             bangunLayar();
             tampilPanelKontrol();
         }));
-        barisFokus.addView(saklarKontrol("📷", "Kamera", false, v -> {
-            try {
-                startActivity(new Intent("android.media.action.IMAGE_CAPTURE"));
-            } catch (Exception e) {
-                Toast.makeText(this, "Kamera nggak ketemu bung",
-                        Toast.LENGTH_SHORT).show();
-            }
-        }));
+        barisFokus.addView(saklarKontrol("📷", "Kamera", false,
+                v -> aksiBawaan("Kamera")));
         kolom.addView(barisFokus);
 
-        // Kapsul tegak kecerahan + volume
         LinearLayout barisKapsul = new LinearLayout(this);
         barisKapsul.setOrientation(LinearLayout.HORIZONTAL);
         barisKapsul.setGravity(Gravity.CENTER);
@@ -1174,7 +1648,6 @@ public class MainActivity extends Activity {
         kolom.addView(ruang, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        // Kembali ke tampilan asli
         TextView kembali = new TextView(this);
         kembali.setText("↩  Kembali ke Tampilan Asli");
         kembali.setTextColor(Color.WHITE);
@@ -1538,13 +2011,7 @@ public class MainActivity extends Activity {
                     .withEndAction(() -> v.animate()
                             .scaleX(1f).scaleY(1f).setDuration(160).start())
                     .start();
-            Intent buka = pm.getLaunchIntentForPackage(paket);
-            if (buka != null) {
-                v.postDelayed(() -> startActivity(buka), 170);
-            } else {
-                Toast.makeText(this, "Nggak bisa dibuka bung",
-                        Toast.LENGTH_SHORT).show();
-            }
+            v.postDelayed(() -> bukaPaket(paket), 170);
         });
 
         kotak.setOnLongClickListener(v -> {

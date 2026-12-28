@@ -106,5 +106,9 @@
             android:name=".MessagesActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".FilesActivity"
+            android:exported="false" />
+
     </application>
 </manifest>

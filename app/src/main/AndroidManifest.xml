@@ -76,5 +76,9 @@
             android:name=".WeatherActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".SafariActivity"
+            android:exported="false" />
+
     </application>
 </manifest>

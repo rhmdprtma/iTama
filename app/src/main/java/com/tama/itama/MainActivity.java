@@ -630,8 +630,7 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(this, CalendarActivity.class));
                 break;
             case "Peta":
-                bukaIntent(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("geo:0,0?q=")), nama);
+                startActivity(new Intent(this, MapsActivity.class));
                 break;
             case "Mail":
                 bukaIntent(new Intent(Intent.ACTION_VIEW,

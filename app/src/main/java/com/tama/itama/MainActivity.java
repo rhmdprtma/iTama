@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        UpdateChecker.cek(this);
 
         List<ResolveInfo> apps = ambilAplikasi();
 

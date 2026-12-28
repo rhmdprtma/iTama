@@ -52,5 +52,9 @@
             android:name=".NotesActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".RemindersActivity"
+            android:exported="false" />
+
     </application>
 </manifest>

@@ -19,10 +19,13 @@ import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.os.BatteryManager;
 import android.os.Bundle;
+import android.os.Environment;
+import android.os.StatFs;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -55,8 +58,14 @@ public class MainActivity extends Activity {
     private boolean senterNyala = false;
     private FrameLayout panelKontrol;
     private FrameLayout panelCari;
+    private FrameLayout panelKunci;
+    private FrameLayout panelBantu;
+    private FrameLayout panelFolder;
     private LinearLayout daftarCari;
+    private LinearLayout daftarFolder;
+    private TextView judulFolder;
     private List<ResolveInfo> semuaApps = new ArrayList<>();
+    private float sentuhAwalY = 0f;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,7 +81,19 @@ public class MainActivity extends Activity {
         bangunLayar();
     }
 
+    private void sembunyikanBarAndroid() {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+    }
+
     private void bangunLayar() {
+        sembunyikanBarAndroid();
         islandMelebar = false;
         semuaApps = ambilAplikasi();
         List<ResolveInfo> apps = aplikasiTampil();
@@ -117,6 +138,10 @@ public class MainActivity extends Activity {
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(4);
         grid.setPadding(0, dp(28), 0, 0);
+        grid.addView(buatIkonFolder("Sosial", "💬", "Sosial & Chat"));
+        grid.addView(buatIkonFolder("Hiburan", "🎬", "Hiburan"));
+        grid.addView(buatIkonFolder("Internet", "🌐", "Internet"));
+        grid.addView(buatIkonFolder("Alat", "🧰", "Alat"));
         for (ResolveInfo app : apps) {
             grid.addView(buatIkon(app, false));
         }
@@ -158,6 +183,33 @@ public class MainActivity extends Activity {
         cariParams.setMargins(0, 0, 0, dp(126));
         root.addView(tombolCari, cariParams);
 
+        int jumlahHalaman = Math.max(1, (apps.size() + 23) / 24);
+        StringBuilder titik = new StringBuilder();
+        for (int i = 0; i < jumlahHalaman; i++) {
+            titik.append(i == 0 ? "● " : "○ ");
+        }
+        TextView titikHalaman = new TextView(this);
+        titikHalaman.setText(titik.toString().trim());
+        titikHalaman.setTextColor(Color.WHITE);
+        titikHalaman.setTextSize(9);
+        FrameLayout.LayoutParams titikParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        titikParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        titikParams.setMargins(0, 0, 0, dp(112));
+        root.addView(titikHalaman, titikParams);
+
+        View garisHome = new View(this);
+        GradientDrawable bgGaris = new GradientDrawable();
+        bgGaris.setCornerRadius(dp(3));
+        bgGaris.setColor(Color.WHITE);
+        garisHome.setBackground(bgGaris);
+        FrameLayout.LayoutParams garisParams =
+                new FrameLayout.LayoutParams(dp(140), dp(5));
+        garisParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        garisParams.setMargins(0, 0, 0, dp(8));
+        root.addView(garisHome, garisParams);
+
         TextView tombolPengaturan = tombolKaca("⚙️");
         tombolPengaturan.setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
@@ -175,7 +227,32 @@ public class MainActivity extends Activity {
         kontrolParams.setMargins(dp(18), dp(48), 0, 0);
         root.addView(tombolKontrol, kontrolParams);
 
+        TextView jamKiri = new TextView(this);
+        jamKiri.setText(jamSekarang());
+        jamKiri.setTextColor(Color.WHITE);
+        jamKiri.setTextSize(15);
+        jamKiri.setTypeface(Typeface.DEFAULT_BOLD);
+        FrameLayout.LayoutParams jamKiriParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        jamKiriParams.gravity = Gravity.TOP | Gravity.START;
+        jamKiriParams.setMargins(dp(30), dp(16), 0, 0);
+        root.addView(jamKiri, jamKiriParams);
+
+        TextView statusKanan = new TextView(this);
+        statusKanan.setText("▂▄▆█  " + (wifiNyala() ? "🛜  " : "") + baterai());
+        statusKanan.setTextColor(Color.WHITE);
+        statusKanan.setTextSize(13);
+        statusKanan.setTypeface(Typeface.DEFAULT_BOLD);
+        FrameLayout.LayoutParams statusParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        statusParams.gravity = Gravity.TOP | Gravity.END;
+        statusParams.setMargins(0, dp(16), dp(26), 0);
+        root.addView(statusKanan, statusParams);
+
         root.addView(buatDynamicIsland());
+        root.addView(buatTombolBantu());
 
         panelKontrol = buatPanelKontrol();
         panelKontrol.setVisibility(View.GONE);
@@ -189,7 +266,409 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
+        panelFolder = buatPanelFolder();
+        panelFolder.setVisibility(View.GONE);
+        root.addView(panelFolder, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
+        panelBantu = buatPanelBantu();
+        panelBantu.setVisibility(View.GONE);
+        root.addView(panelBantu, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
+        panelKunci = buatPanelKunci();
+        panelKunci.setVisibility(View.GONE);
+        root.addView(panelKunci, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
         setContentView(root);
+    }
+
+    // ---------- Folder ----------
+
+    private LinearLayout buatIkonFolder(String nama, String emoji, String kelompok) {
+        LinearLayout kotak = new LinearLayout(this);
+        kotak.setOrientation(LinearLayout.VERTICAL);
+        kotak.setGravity(Gravity.CENTER_HORIZONTAL);
+        kotak.setPadding(dp(6), dp(8), dp(6), dp(8));
+
+        TextView ikon = new TextView(this);
+        ikon.setText(emoji);
+        ikon.setTextSize(28);
+        ikon.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(16));
+        bg.setColor(Color.argb(110, 255, 255, 255));
+        bg.setStroke(dp(1), Color.argb(140, 255, 255, 255));
+        ikon.setBackground(bg);
+        kotak.addView(ikon, new LinearLayout.LayoutParams(dp(60), dp(60)));
+
+        TextView label = new TextView(this);
+        label.setText(nama);
+        label.setTextColor(Color.WHITE);
+        label.setTextSize(11);
+        label.setGravity(Gravity.CENTER);
+        label.setPadding(0, dp(5), 0, 0);
+        kotak.addView(label);
+
+        kotak.setOnClickListener(v -> tampilFolder(nama, kelompok));
+
+        GridLayout.LayoutParams p = new GridLayout.LayoutParams();
+        p.width = 0;
+        p.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+        kotak.setLayoutParams(p);
+
+        return kotak;
+    }
+
+    private FrameLayout buatPanelFolder() {
+        FrameLayout lapisan = new FrameLayout(this);
+        lapisan.setBackgroundColor(Color.argb(150, 0, 0, 0));
+        lapisan.setOnClickListener(v -> sembunyiFolder());
+
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(24), dp(24), dp(24), dp(24));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(36));
+        bg.setColor(Color.argb(225, 40, 42, 58));
+        bg.setStroke(dp(1), Color.argb(110, 255, 255, 255));
+        panel.setBackground(bg);
+        panel.setOnClickListener(v -> { });
+
+        judulFolder = new TextView(this);
+        judulFolder.setText("Folder");
+        judulFolder.setTextColor(Color.WHITE);
+        judulFolder.setTextSize(22);
+        judulFolder.setTypeface(Typeface.DEFAULT_BOLD);
+        judulFolder.setPadding(dp(4), 0, 0, dp(16));
+        panel.addView(judulFolder);
+
+        daftarFolder = new LinearLayout(this);
+        daftarFolder.setOrientation(LinearLayout.VERTICAL);
+
+        ScrollView gulir = new ScrollView(this);
+        gulir.addView(daftarFolder);
+        panel.addView(gulir, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(420)));
+
+        FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        panelParams.gravity = Gravity.CENTER;
+        panelParams.setMargins(dp(28), 0, dp(28), 0);
+        lapisan.addView(panel, panelParams);
+
+        return lapisan;
+    }
+
+    private void tampilFolder(String nama, String kelompok) {
+        judulFolder.setText(nama);
+        daftarFolder.removeAllViews();
+        int isi = 0;
+        for (ResolveInfo app : semuaApps) {
+            if (kategori(app).equals(kelompok)) {
+                daftarFolder.addView(barisAplikasi(app));
+                isi++;
+            }
+        }
+        if (isi == 0) {
+            daftarFolder.addView(teksKosong("Folder kosong bung"));
+        }
+        panelFolder.setVisibility(View.VISIBLE);
+        panelFolder.setAlpha(0f);
+        panelFolder.setScaleX(0.92f);
+        panelFolder.setScaleY(0.92f);
+        panelFolder.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                .setDuration(260)
+                .setInterpolator(new DecelerateInterpolator())
+                .start();
+    }
+
+    private void sembunyiFolder() {
+        panelFolder.animate().alpha(0f).setDuration(180)
+                .withEndAction(() -> panelFolder.setVisibility(View.GONE))
+                .start();
+    }
+
+    // ---------- AssistiveTouch ----------
+
+    private TextView buatTombolBantu() {
+        TextView tombol = new TextView(this);
+        tombol.setText("◎");
+        tombol.setTextColor(Color.WHITE);
+        tombol.setTextSize(30);
+        tombol.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(Color.argb(150, 30, 30, 40));
+        bg.setStroke(dp(1), Color.argb(160, 255, 255, 255));
+        tombol.setBackground(bg);
+        tombol.setElevation(dp(10));
+
+        FrameLayout.LayoutParams p =
+                new FrameLayout.LayoutParams(dp(58), dp(58));
+        p.gravity = Gravity.CENTER_VERTICAL | Gravity.END;
+        p.setMargins(0, 0, dp(10), 0);
+        tombol.setLayoutParams(p);
+
+        tombol.setOnTouchListener(new View.OnTouchListener() {
+            private float awalX, awalY, tombolX, tombolY;
+            private boolean bergerak;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getAction()) {
+                    case MotionEvent.ACTION_DOWN:
+                        awalX = event.getRawX();
+                        awalY = event.getRawY();
+                        tombolX = v.getX();
+                        tombolY = v.getY();
+                        bergerak = false;
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = event.getRawX() - awalX;
+                        float dy = event.getRawY() - awalY;
+                        if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) {
+                            bergerak = true;
+                        }
+                        v.setX(tombolX + dx);
+                        v.setY(tombolY + dy);
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        if (!bergerak) {
+                            tampilPanelBantu();
+                        }
+                        return true;
+                }
+                return false;
+            }
+        });
+
+        return tombol;
+    }
+
+    private FrameLayout buatPanelBantu() {
+        FrameLayout lapisan = new FrameLayout(this);
+        lapisan.setBackgroundColor(Color.argb(110, 0, 0, 0));
+        lapisan.setOnClickListener(v -> sembunyiPanelBantu());
+
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(24), dp(24), dp(24), dp(24));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(36));
+        bg.setColor(Color.argb(225, 35, 37, 52));
+        bg.setStroke(dp(1), Color.argb(110, 255, 255, 255));
+        panel.setBackground(bg);
+        panel.setOnClickListener(v -> { });
+
+        LinearLayout baris1 = barisKontrol();
+        baris1.addView(saklarKontrol("🔒", "Kunci", false, v -> {
+            sembunyiPanelBantu();
+            tampilPanelKunci();
+        }));
+        baris1.addView(saklarKontrol("🎛️", "Kontrol", false, v -> {
+            sembunyiPanelBantu();
+            tampilPanelKontrol();
+        }));
+        baris1.addView(saklarKontrol("🔍", "Cari", false, v -> {
+            sembunyiPanelBantu();
+            tampilPanelCari();
+        }));
+        panel.addView(baris1);
+
+        LinearLayout baris2 = barisKontrol();
+        baris2.addView(saklarKontrol("⚙️", "Atur", false, v -> {
+            sembunyiPanelBantu();
+            startActivity(new Intent(this, SettingsActivity.class));
+        }));
+        baris2.addView(saklarKontrol("🔦", "Senter", senterNyala, v -> {
+            gantiSenter();
+            sembunyiPanelBantu();
+        }));
+        baris2.addView(saklarKontrol("🏠", "Beranda", false, v -> {
+            sembunyiPanelBantu();
+            bangunLayar();
+        }));
+        panel.addView(baris2);
+
+        FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
+                dp(300), ViewGroup.LayoutParams.WRAP_CONTENT);
+        panelParams.gravity = Gravity.CENTER;
+        lapisan.addView(panel, panelParams);
+
+        return lapisan;
+    }
+
+    private void tampilPanelBantu() {
+        panelBantu.setVisibility(View.VISIBLE);
+        panelBantu.setAlpha(0f);
+        panelBantu.setScaleX(0.9f);
+        panelBantu.setScaleY(0.9f);
+        panelBantu.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                .setDuration(240)
+                .setInterpolator(new DecelerateInterpolator())
+                .start();
+    }
+
+    private void sembunyiPanelBantu() {
+        panelBantu.animate().alpha(0f).setDuration(180)
+                .withEndAction(() -> panelBantu.setVisibility(View.GONE))
+                .start();
+    }
+
+    // ---------- Layar Kunci ----------
+
+    private FrameLayout buatPanelKunci() {
+        FrameLayout lapisan = new FrameLayout(this);
+        lapisan.setBackgroundColor(Color.parseColor("#10182E"));
+
+        String wallpaper = prefs.getString("wallpaper_uri", null);
+        if (wallpaper != null) {
+            ImageView latar = new ImageView(this);
+            latar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            try {
+                latar.setImageURI(Uri.parse(wallpaper));
+                lapisan.addView(latar, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT));
+            } catch (Exception e) {
+            }
+        }
+
+        View gelap = new View(this);
+        gelap.setBackgroundColor(Color.argb(90, 0, 0, 0));
+        lapisan.addView(gelap, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout kolom = new LinearLayout(this);
+        kolom.setOrientation(LinearLayout.VERTICAL);
+        kolom.setGravity(Gravity.CENTER_HORIZONTAL);
+        kolom.setPadding(dp(24), dp(90), dp(24), dp(40));
+
+        TextView kunci = new TextView(this);
+        kunci.setText("🔒");
+        kunci.setTextSize(22);
+        kunci.setGravity(Gravity.CENTER);
+        kolom.addView(kunci);
+
+        TextView tanggal = new TextView(this);
+        tanggal.setText(new SimpleDateFormat("EEEE, d MMMM", new Locale("id", "ID"))
+                .format(new Date()));
+        tanggal.setTextColor(Color.WHITE);
+        tanggal.setTextSize(20);
+        tanggal.setTypeface(Typeface.DEFAULT_BOLD);
+        tanggal.setGravity(Gravity.CENTER);
+        tanggal.setPadding(0, dp(18), 0, 0);
+        kolom.addView(tanggal);
+
+        TextView jam = new TextView(this);
+        jam.setText(jamSekarang());
+        jam.setTextColor(Color.WHITE);
+        jam.setTextSize(92);
+        jam.setTypeface(Typeface.DEFAULT_BOLD);
+        jam.setGravity(Gravity.CENTER);
+        kolom.addView(jam);
+
+        TextView bateraiTeks = new TextView(this);
+        bateraiTeks.setText(baterai());
+        bateraiTeks.setTextColor(Color.parseColor("#D6DCFF"));
+        bateraiTeks.setTextSize(15);
+        bateraiTeks.setGravity(Gravity.CENTER);
+        kolom.addView(bateraiTeks);
+
+        View ruang = new View(this);
+        kolom.addView(ruang, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        LinearLayout barisTombol = new LinearLayout(this);
+        barisTombol.setOrientation(LinearLayout.HORIZONTAL);
+        barisTombol.setGravity(Gravity.CENTER);
+
+        TextView senter = tombolKaca("🔦");
+        senter.setTextSize(24);
+        senter.setOnClickListener(v -> gantiSenter());
+        LinearLayout.LayoutParams senterLp =
+                new LinearLayout.LayoutParams(dp(56), dp(56));
+        senterLp.setMargins(0, 0, dp(90), 0);
+        barisTombol.addView(senter, senterLp);
+
+        TextView kamera = tombolKaca("📷");
+        kamera.setTextSize(24);
+        kamera.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent("android.media.action.IMAGE_CAPTURE"));
+            } catch (Exception e) {
+                Toast.makeText(this, "Kamera nggak ketemu bung",
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+        barisTombol.addView(kamera, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        kolom.addView(barisTombol);
+
+        TextView petunjuk = new TextView(this);
+        petunjuk.setText("Geser ke atas untuk membuka");
+        petunjuk.setTextColor(Color.WHITE);
+        petunjuk.setTextSize(13);
+        petunjuk.setGravity(Gravity.CENTER);
+        petunjuk.setPadding(0, dp(26), 0, dp(14));
+        kolom.addView(petunjuk);
+
+        View garis = new View(this);
+        GradientDrawable bgGaris = new GradientDrawable();
+        bgGaris.setCornerRadius(dp(3));
+        bgGaris.setColor(Color.WHITE);
+        garis.setBackground(bgGaris);
+        LinearLayout.LayoutParams garisLp =
+                new LinearLayout.LayoutParams(dp(140), dp(5));
+        garisLp.gravity = Gravity.CENTER_HORIZONTAL;
+        kolom.addView(garis, garisLp);
+
+        lapisan.addView(kolom, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
+        lapisan.setOnTouchListener((v, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                sentuhAwalY = event.getY();
+                return true;
+            }
+            if (event.getAction() == MotionEvent.ACTION_UP) {
+                float geser = sentuhAwalY - event.getY();
+                if (geser > dp(90)) {
+                    sembunyiPanelKunci();
+                }
+                return true;
+            }
+            return true;
+        });
+
+        return lapisan;
+    }
+
+    private void tampilPanelKunci() {
+        panelKunci.setVisibility(View.VISIBLE);
+        panelKunci.setAlpha(0f);
+        panelKunci.animate().alpha(1f).setDuration(300).start();
+    }
+
+    private void sembunyiPanelKunci() {
+        panelKunci.animate()
+                .translationY(-panelKunci.getHeight())
+                .alpha(0.4f)
+                .setDuration(380)
+                .setInterpolator(new DecelerateInterpolator())
+                .withEndAction(() -> {
+                    panelKunci.setVisibility(View.GONE);
+                    panelKunci.setTranslationY(0f);
+                    panelKunci.setAlpha(1f);
+                })
+                .start();
     }
 
     private List<ResolveInfo> aplikasiTampil() {
@@ -236,16 +715,19 @@ public class MainActivity extends Activity {
         t.setText(isi);
         t.setTextSize(20);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(kaca(dp(22)));
+        t.setBackground(kaca(dp(28)));
         return t;
     }
 
     // ---------- Widget ----------
 
     private LinearLayout buatBarisWidget() {
-        LinearLayout baris = new LinearLayout(this);
-        baris.setOrientation(LinearLayout.HORIZONTAL);
-        baris.setPadding(0, dp(18), 0, 0);
+        LinearLayout tumpukan = new LinearLayout(this);
+        tumpukan.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout baris1 = new LinearLayout(this);
+        baris1.setOrientation(LinearLayout.HORIZONTAL);
+        baris1.setPadding(0, dp(18), 0, 0);
 
         String hari = new SimpleDateFormat("EEEE", new Locale("id", "ID"))
                 .format(new Date()).toUpperCase();
@@ -254,11 +736,43 @@ public class MainActivity extends Activity {
         String bulan = new SimpleDateFormat("MMMM yyyy", new Locale("id", "ID"))
                 .format(new Date());
 
-        baris.addView(kartuWidget(hari, tanggalBesar, bulan, "#FF453A"));
-        baris.addView(kartuWidget("BATERAI", baterai(),
+        baris1.addView(kartuWidget(hari, tanggalBesar, bulan, "#FF453A"));
+        baris1.addView(kartuWidget("BATERAI", baterai(),
                 "Ketuk Dynamic Island", "#30D158"));
+        tumpukan.addView(baris1);
 
-        return baris;
+        LinearLayout baris2 = new LinearLayout(this);
+        baris2.setOrientation(LinearLayout.HORIZONTAL);
+        baris2.setPadding(0, dp(10), 0, 0);
+        baris2.addView(kartuWidget("PENYIMPANAN", penyimpananBebas(),
+                "dari " + penyimpananTotal(), "#0A84FF"));
+        baris2.addView(kartuWidget("APLIKASI", String.valueOf(semuaApps.size()),
+                "terpasang di HP ini", "#BF5AF2"));
+        tumpukan.addView(baris2);
+
+        return tumpukan;
+    }
+
+    private String penyimpananBebas() {
+        try {
+            StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
+            long bebas = stat.getAvailableBytes();
+            return String.format(Locale.getDefault(), "%.1f GB",
+                    bebas / 1073741824.0);
+        } catch (Exception e) {
+            return "? GB";
+        }
+    }
+
+    private String penyimpananTotal() {
+        try {
+            StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
+            long total = stat.getTotalBytes();
+            return String.format(Locale.getDefault(), "%.0f GB",
+                    total / 1073741824.0);
+        } catch (Exception e) {
+            return "? GB";
+        }
     }
 
     private LinearLayout kartuWidget(String atas, String tengah,
@@ -283,7 +797,7 @@ public class MainActivity extends Activity {
         TextView teksTengah = new TextView(this);
         teksTengah.setText(tengah);
         teksTengah.setTextColor(Color.WHITE);
-        teksTengah.setTextSize(34);
+        teksTengah.setTextSize(30);
         teksTengah.setTypeface(Typeface.DEFAULT_BOLD);
         teksTengah.setPadding(0, dp(4), 0, dp(2));
         kartu.addView(teksTengah);
@@ -559,8 +1073,10 @@ public class MainActivity extends Activity {
         LinearLayout baris2 = barisKontrol();
         baris2.addView(saklarKontrol("🌙", "Fokus", false, v ->
                 startActivity(new Intent(Settings.ACTION_SETTINGS))));
-        baris2.addView(saklarKontrol("🔒", "Rotasi", false, v ->
-                startActivity(new Intent(Settings.ACTION_DISPLAY_SETTINGS))));
+        baris2.addView(saklarKontrol("🔒", "Kunci", false, v -> {
+            sembunyiPanelKontrol();
+            tampilPanelKunci();
+        }));
         baris2.addView(saklarKontrol("📷", "Kamera", false, v -> {
             try {
                 startActivity(new Intent("android.media.action.IMAGE_CAPTURE"));
@@ -742,7 +1258,7 @@ public class MainActivity extends Activity {
 
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(126), dp(36));
         p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        p.setMargins(0, dp(14), 0, 0);
+        p.setMargins(0, dp(10), 0, 0);
         island.setLayoutParams(p);
 
         tampilIslandKecil(island);
@@ -757,6 +1273,11 @@ public class MainActivity extends Activity {
                 animasiIsland(island, dp(320), dp(126), dp(92), dp(36));
                 tampilIslandKecil(island);
             }
+        });
+
+        island.setOnLongClickListener(v -> {
+            tampilPanelKunci();
+            return true;
         });
 
         return island;
@@ -846,9 +1367,13 @@ public class MainActivity extends Activity {
         }
 
         kotak.setOnClickListener(v -> {
+            v.animate().scaleX(0.82f).scaleY(0.82f).setDuration(90)
+                    .withEndAction(() -> v.animate()
+                            .scaleX(1f).scaleY(1f).setDuration(160).start())
+                    .start();
             Intent buka = pm.getLaunchIntentForPackage(paket);
             if (buka != null) {
-                startActivity(buka);
+                v.postDelayed(() -> startActivity(buka), 170);
             } else {
                 Toast.makeText(this, "Nggak bisa dibuka bung",
                         Toast.LENGTH_SHORT).show();

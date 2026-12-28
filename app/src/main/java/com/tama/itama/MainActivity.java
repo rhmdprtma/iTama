@@ -1,16 +1,21 @@
 package com.tama.itama;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.BatteryManager;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
@@ -28,6 +33,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
 
     private SharedPreferences prefs;
+    private boolean islandMelebar = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,18 +46,16 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Balik dari pengaturan, gambar ulang biar
-        // wallpaper dan nama aplikasi langsung nyesuaiin.
         bangunLayar();
     }
 
     private void bangunLayar() {
+        islandMelebar = false;
         List<ResolveInfo> apps = ambilAplikasi();
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#1B2A4A"));
 
-        // Wallpaper pilihan dari pengaturan
         String wallpaper = prefs.getString("wallpaper_uri", null);
         if (wallpaper != null) {
             ImageView latar = new ImageView(this);
@@ -62,14 +66,12 @@ public class MainActivity extends Activity {
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT));
             } catch (Exception e) {
-                // Gambarnya udah nggak bisa dibaca,
-                // biarin pake warna latar bawaan.
             }
         }
 
         LinearLayout isi = new LinearLayout(this);
         isi.setOrientation(LinearLayout.VERTICAL);
-        isi.setPadding(dp(20), dp(56), dp(20), dp(130));
+        isi.setPadding(dp(20), dp(76), dp(20), dp(130));
 
         TextView tanggal = new TextView(this);
         tanggal.setText(new SimpleDateFormat("EEEE, d MMMM", new Locale("id", "ID"))
@@ -118,7 +120,6 @@ public class MainActivity extends Activity {
         dockParams.setMargins(dp(16), 0, dp(16), dp(22));
         root.addView(dock, dockParams);
 
-        // Tombol pengaturan, kaca di pojok kanan atas
         TextView tombolPengaturan = new TextView(this);
         tombolPengaturan.setText("⚙️");
         tombolPengaturan.setTextSize(20);
@@ -132,8 +133,90 @@ public class MainActivity extends Activity {
         tombolParams.setMargins(0, dp(48), dp(18), 0);
         root.addView(tombolPengaturan, tombolParams);
 
+        root.addView(buatDynamicIsland());
+
         setContentView(root);
     }
+
+    // ---------- Dynamic Island ----------
+
+    private TextView buatDynamicIsland() {
+        TextView island = new TextView(this);
+        island.setTextColor(Color.WHITE);
+        island.setGravity(Gravity.CENTER);
+        island.setTypeface(Typeface.DEFAULT_BOLD);
+        island.setElevation(dp(8));
+
+        GradientDrawable pil = new GradientDrawable();
+        pil.setShape(GradientDrawable.RECTANGLE);
+        pil.setCornerRadius(dp(40));
+        pil.setColor(Color.BLACK);
+        island.setBackground(pil);
+
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(126), dp(36));
+        p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        p.setMargins(0, dp(14), 0, 0);
+        island.setLayoutParams(p);
+
+        tampilIslandKecil(island);
+
+        island.setOnClickListener(v -> {
+            islandMelebar = !islandMelebar;
+            if (islandMelebar) {
+                animasiIsland(island, dp(126), dp(320), dp(36), dp(92));
+                island.setTextSize(17);
+                island.setText("iTama\n" + jamSekarang() + "  •  " + baterai());
+            } else {
+                animasiIsland(island, dp(320), dp(126), dp(92), dp(36));
+                tampilIslandKecil(island);
+            }
+        });
+
+        return island;
+    }
+
+    private void tampilIslandKecil(TextView island) {
+        island.setTextSize(13);
+        island.setText("●  " + jamSekarang());
+    }
+
+    private void animasiIsland(TextView island,
+                               int lebarAwal, int lebarAkhir,
+                               int tinggiAwal, int tinggiAkhir) {
+        ValueAnimator animasi = ValueAnimator.ofFloat(0f, 1f);
+        animasi.setDuration(380);
+        animasi.setInterpolator(new DecelerateInterpolator());
+        animasi.addUpdateListener(a -> {
+            float t = (float) a.getAnimatedValue();
+            FrameLayout.LayoutParams p =
+                    (FrameLayout.LayoutParams) island.getLayoutParams();
+            p.width = Math.round(lebarAwal + (lebarAkhir - lebarAwal) * t);
+            p.height = Math.round(tinggiAwal + (tinggiAkhir - tinggiAwal) * t);
+            island.setLayoutParams(p);
+        });
+        animasi.start();
+    }
+
+    private String jamSekarang() {
+        return new SimpleDateFormat("HH.mm", Locale.getDefault())
+                .format(new Date());
+    }
+
+    private String baterai() {
+        Intent status = registerReceiver(null,
+                new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        if (status == null) return "🔋 ?";
+        int level = status.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+        int skala = status.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+        int persen = Math.round(level * 100f / skala);
+        int ngecas = status.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+        boolean lagiNgecas =
+                ngecas == BatteryManager.BATTERY_STATUS_CHARGING
+                        || ngecas == BatteryManager.BATTERY_STATUS_FULL;
+        return (lagiNgecas ? "⚡ " : "🔋 ") + persen + "%";
+    }
+
+    // ---------- Aplikasi ----------
 
     private List<ResolveInfo> ambilAplikasi() {
         Intent intent = new Intent(Intent.ACTION_MAIN, null);

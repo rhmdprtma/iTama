@@ -97,5 +97,9 @@
             android:name=".MusicActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".PhoneActivity"
+            android:exported="false" />
+
     </application>
 </manifest>

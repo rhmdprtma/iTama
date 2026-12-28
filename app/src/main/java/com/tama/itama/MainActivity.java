@@ -85,6 +85,20 @@ public class MainActivity extends Activity {
         dockParams.setMargins(dp(16), 0, dp(16), dp(22));
         root.addView(dock, dockParams);
 
+        // Tombol pengaturan, kaca di pojok kanan atas
+        TextView tombolPengaturan = new TextView(this);
+        tombolPengaturan.setText("⚙️");
+        tombolPengaturan.setTextSize(20);
+        tombolPengaturan.setGravity(Gravity.CENTER);
+        tombolPengaturan.setBackground(kaca(dp(22)));
+        tombolPengaturan.setOnClickListener(v ->
+                startActivity(new Intent(this, SettingsActivity.class)));
+
+        FrameLayout.LayoutParams tombolParams = new FrameLayout.LayoutParams(dp(44), dp(44));
+        tombolParams.gravity = Gravity.TOP | Gravity.END;
+        tombolParams.setMargins(0, dp(48), dp(18), 0);
+        root.addView(tombolPengaturan, tombolParams);
+
         setContentView(root);
     }
 

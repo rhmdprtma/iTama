@@ -68,6 +68,7 @@ public class MainActivity extends Activity {
     private LinearLayout daftarCari;
     private LinearLayout daftarFolder;
     private TextView judulFolder;
+    private TextView ikonKunci;
     private List<ResolveInfo> semuaApps = new ArrayList<>();
     private float sentuhAwalY = 0f;
 
@@ -1029,7 +1030,7 @@ public class MainActivity extends Activity {
                 .start();
     }
 
-    // ---------- Layar Kunci ----------
+    // ---------- Layar Kunci gaya iPhone + Face ID ----------
 
     private FrameLayout buatPanelKunci() {
         FrameLayout lapisan = new FrameLayout(this);
@@ -1049,7 +1050,7 @@ public class MainActivity extends Activity {
         }
 
         View gelap = new View(this);
-        gelap.setBackgroundColor(Color.argb(90, 0, 0, 0));
+        gelap.setBackgroundColor(Color.argb(70, 0, 0, 0));
         lapisan.addView(gelap, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
@@ -1057,13 +1058,33 @@ public class MainActivity extends Activity {
         LinearLayout kolom = new LinearLayout(this);
         kolom.setOrientation(LinearLayout.VERTICAL);
         kolom.setGravity(Gravity.CENTER_HORIZONTAL);
-        kolom.setPadding(dp(24), dp(90), dp(24), dp(40));
+        kolom.setPadding(dp(24), dp(16), dp(24), dp(24));
 
-        TextView kunci = new TextView(this);
-        kunci.setText("🔒");
-        kunci.setTextSize(22);
-        kunci.setGravity(Gravity.CENTER);
-        kolom.addView(kunci);
+        // Status bar atas
+        LinearLayout statusBar = new LinearLayout(this);
+        statusBar.setOrientation(LinearLayout.HORIZONTAL);
+        TextView operator = new TextView(this);
+        operator.setText("iTama");
+        operator.setTextColor(Color.WHITE);
+        operator.setTextSize(14);
+        operator.setTypeface(Typeface.DEFAULT_BOLD);
+        operator.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        statusBar.addView(operator);
+        TextView sinyal = new TextView(this);
+        sinyal.setText("▂▄▆█  " + (wifiNyala() ? "🛜  " : "") + baterai());
+        sinyal.setTextColor(Color.WHITE);
+        sinyal.setTextSize(13);
+        sinyal.setTypeface(Typeface.DEFAULT_BOLD);
+        statusBar.addView(sinyal);
+        kolom.addView(statusBar);
+
+        ikonKunci = new TextView(this);
+        ikonKunci.setText("🔒");
+        ikonKunci.setTextSize(24);
+        ikonKunci.setGravity(Gravity.CENTER);
+        ikonKunci.setPadding(0, dp(36), 0, 0);
+        kolom.addView(ikonKunci);
 
         TextView tanggal = new TextView(this);
         tanggal.setText(new SimpleDateFormat("EEEE, d MMMM", new Locale("id", "ID"))
@@ -1072,23 +1093,29 @@ public class MainActivity extends Activity {
         tanggal.setTextSize(20);
         tanggal.setTypeface(Typeface.DEFAULT_BOLD);
         tanggal.setGravity(Gravity.CENTER);
-        tanggal.setPadding(0, dp(18), 0, 0);
+        tanggal.setPadding(0, dp(14), 0, 0);
         kolom.addView(tanggal);
 
+        // Jam kaca gede
         TextView jam = new TextView(this);
         jam.setText(jamSekarang());
-        jam.setTextColor(Color.WHITE);
-        jam.setTextSize(92);
+        jam.setTextColor(Color.argb(225, 255, 255, 255));
+        jam.setTextSize(98);
         jam.setTypeface(Typeface.DEFAULT_BOLD);
         jam.setGravity(Gravity.CENTER);
+        jam.setShadowLayer(dp(18), 0, dp(4), Color.argb(120, 0, 0, 0));
         kolom.addView(jam);
 
-        TextView bateraiTeks = new TextView(this);
-        bateraiTeks.setText(baterai());
-        bateraiTeks.setTextColor(Color.parseColor("#D6DCFF"));
-        bateraiTeks.setTextSize(15);
-        bateraiTeks.setGravity(Gravity.CENTER);
-        kolom.addView(bateraiTeks);
+        // Widget di bawah jam
+        LinearLayout barisWidget = new LinearLayout(this);
+        barisWidget.setOrientation(LinearLayout.HORIZONTAL);
+        barisWidget.setGravity(Gravity.CENTER);
+        barisWidget.addView(pilWidgetKunci("🔋", baterai()));
+        barisWidget.addView(pilWidgetKunci("📅",
+                new SimpleDateFormat("EEE d", new Locale("id", "ID"))
+                        .format(new Date())));
+        barisWidget.addView(pilWidgetKunci("☀️", "Cuaca"));
+        kolom.addView(barisWidget);
 
         View ruang = new View(this);
         kolom.addView(ruang, new LinearLayout.LayoutParams(
@@ -1103,7 +1130,7 @@ public class MainActivity extends Activity {
         senter.setOnClickListener(v -> gantiSenter());
         LinearLayout.LayoutParams senterLp =
                 new LinearLayout.LayoutParams(dp(56), dp(56));
-        senterLp.setMargins(0, 0, dp(90), 0);
+        senterLp.setMargins(0, 0, dp(110), 0);
         barisTombol.addView(senter, senterLp);
 
         TextView kamera = tombolKaca("📷");
@@ -1111,14 +1138,6 @@ public class MainActivity extends Activity {
         kamera.setOnClickListener(v -> aksiBawaan("Kamera"));
         barisTombol.addView(kamera, new LinearLayout.LayoutParams(dp(56), dp(56)));
         kolom.addView(barisTombol);
-
-        TextView petunjuk = new TextView(this);
-        petunjuk.setText("Geser ke atas untuk membuka");
-        petunjuk.setTextColor(Color.WHITE);
-        petunjuk.setTextSize(13);
-        petunjuk.setGravity(Gravity.CENTER);
-        petunjuk.setPadding(0, dp(26), 0, dp(14));
-        kolom.addView(petunjuk);
 
         View garis = new View(this);
         GradientDrawable bgGaris = new GradientDrawable();
@@ -1128,6 +1147,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams garisLp =
                 new LinearLayout.LayoutParams(dp(140), dp(5));
         garisLp.gravity = Gravity.CENTER_HORIZONTAL;
+        garisLp.setMargins(0, dp(26), 0, 0);
         kolom.addView(garis, garisLp);
 
         lapisan.addView(kolom, new FrameLayout.LayoutParams(
@@ -1152,23 +1172,48 @@ public class MainActivity extends Activity {
         return lapisan;
     }
 
+    private TextView pilWidgetKunci(String emoji, String isi) {
+        TextView pil = new TextView(this);
+        pil.setText(emoji + " " + isi);
+        pil.setTextColor(Color.WHITE);
+        pil.setTextSize(14);
+        pil.setTypeface(Typeface.DEFAULT_BOLD);
+        pil.setGravity(Gravity.CENTER);
+        pil.setPadding(dp(16), dp(10), dp(16), dp(10));
+        pil.setBackground(kaca(dp(22)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(dp(5), dp(6), dp(5), 0);
+        pil.setLayoutParams(lp);
+        return pil;
+    }
+
     private void tampilPanelKunci() {
+        ikonKunci.setText("🔒");
+        ikonKunci.setScaleX(1f);
+        ikonKunci.setScaleY(1f);
         panelKunci.setVisibility(View.VISIBLE);
         panelKunci.setAlpha(0f);
         panelKunci.animate().alpha(1f).setDuration(300).start();
     }
 
     private void sembunyiPanelKunci() {
-        panelKunci.animate()
-                .translationY(-panelKunci.getHeight())
-                .alpha(0.4f)
-                .setDuration(380)
-                .setInterpolator(new DecelerateInterpolator())
-                .withEndAction(() -> {
-                    panelKunci.setVisibility(View.GONE);
-                    panelKunci.setTranslationY(0f);
-                    panelKunci.setAlpha(1f);
-                })
+        // Face ID tiruan: gembok kebuka dulu
+        ikonKunci.setText("🔓");
+        ikonKunci.animate().scaleX(1.5f).scaleY(1.5f)
+                .setDuration(260)
+                .withEndAction(() -> panelKunci.animate()
+                        .translationY(-panelKunci.getHeight())
+                        .alpha(0.4f)
+                        .setDuration(380)
+                        .setInterpolator(new DecelerateInterpolator())
+                        .withEndAction(() -> {
+                            panelKunci.setVisibility(View.GONE);
+                            panelKunci.setTranslationY(0f);
+                            panelKunci.setAlpha(1f);
+                        })
+                        .start())
                 .start();
     }
 

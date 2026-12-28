@@ -2,6 +2,7 @@ package com.tama.itama;
 
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.content.Context;
 import android.content.Intent;
@@ -40,10 +41,12 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 public class MainActivity extends Activity {
 
@@ -72,7 +75,7 @@ public class MainActivity extends Activity {
     private void bangunLayar() {
         islandMelebar = false;
         semuaApps = ambilAplikasi();
-        List<ResolveInfo> apps = semuaApps;
+        List<ResolveInfo> apps = aplikasiTampil();
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#1B2A4A"));
@@ -187,6 +190,45 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(root);
+    }
+
+    private List<ResolveInfo> aplikasiTampil() {
+        Set<String> sembunyi = prefs.getStringSet("sembunyi", new HashSet<>());
+        List<ResolveInfo> hasil = new ArrayList<>();
+        for (ResolveInfo app : semuaApps) {
+            if (!sembunyi.contains(app.activityInfo.packageName)) {
+                hasil.add(app);
+            }
+        }
+        return hasil;
+    }
+
+    private void menuIkon(String nama, String paket) {
+        String[] pilihan = {"Buka " + nama, "Info Aplikasi",
+                "Sembunyikan dari Layar Utama"};
+        new AlertDialog.Builder(this)
+                .setTitle(nama)
+                .setItems(pilihan, (dialog, mana) -> {
+                    if (mana == 0) {
+                        Intent buka = getPackageManager()
+                                .getLaunchIntentForPackage(paket);
+                        if (buka != null) startActivity(buka);
+                    } else if (mana == 1) {
+                        Intent info = new Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        info.setData(Uri.parse("package:" + paket));
+                        startActivity(info);
+                    } else {
+                        Set<String> sembunyi = new HashSet<>(
+                                prefs.getStringSet("sembunyi", new HashSet<>()));
+                        sembunyi.add(paket);
+                        prefs.edit().putStringSet("sembunyi", sembunyi).apply();
+                        Toast.makeText(this, nama + " disembunyikan bung",
+                                Toast.LENGTH_SHORT).show();
+                        bangunLayar();
+                    }
+                })
+                .show();
     }
 
     private TextView tombolKaca(String isi) {
@@ -811,6 +853,11 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Nggak bisa dibuka bung",
                         Toast.LENGTH_SHORT).show();
             }
+        });
+
+        kotak.setOnLongClickListener(v -> {
+            menuIkon(nama, paket);
+            return true;
         });
 
         if (!diDock) {

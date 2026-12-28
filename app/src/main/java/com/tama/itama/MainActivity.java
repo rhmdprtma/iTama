@@ -2,10 +2,12 @@ package com.tama.itama;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.ViewGroup;
@@ -25,15 +27,45 @@ import java.util.Locale;
 
 public class MainActivity extends Activity {
 
+    private SharedPreferences prefs;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        prefs = getSharedPreferences("itama", MODE_PRIVATE);
         UpdateChecker.cek(this);
+        bangunLayar();
+    }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Balik dari pengaturan, gambar ulang biar
+        // wallpaper dan nama aplikasi langsung nyesuaiin.
+        bangunLayar();
+    }
+
+    private void bangunLayar() {
         List<ResolveInfo> apps = ambilAplikasi();
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#1B2A4A"));
+
+        // Wallpaper pilihan dari pengaturan
+        String wallpaper = prefs.getString("wallpaper_uri", null);
+        if (wallpaper != null) {
+            ImageView latar = new ImageView(this);
+            latar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            try {
+                latar.setImageURI(Uri.parse(wallpaper));
+                root.addView(latar, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT));
+            } catch (Exception e) {
+                // Gambarnya udah nggak bisa dibaca,
+                // biarin pake warna latar bawaan.
+            }
+        }
 
         LinearLayout isi = new LinearLayout(this);
         isi.setOrientation(LinearLayout.VERTICAL);
@@ -131,7 +163,8 @@ public class MainActivity extends Activity {
         ikon.setPadding(dp(4), dp(4), dp(4), dp(4));
         kotak.addView(ikon, new LinearLayout.LayoutParams(dp(60), dp(60)));
 
-        if (!diDock) {
+        boolean tampilNama = prefs.getBoolean("tampil_nama", true);
+        if (!diDock && tampilNama) {
             TextView label = new TextView(this);
             label.setText(nama);
             label.setTextColor(Color.WHITE);

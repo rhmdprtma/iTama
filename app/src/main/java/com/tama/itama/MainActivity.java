@@ -633,8 +633,7 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(this, MapsActivity.class));
                 break;
             case "Mail":
-                bukaIntent(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("mailto:")), nama);
+                startActivity(new Intent(this, MailActivity.class));
                 break;
             case "File":
                 Intent file = new Intent(Intent.ACTION_OPEN_DOCUMENT);

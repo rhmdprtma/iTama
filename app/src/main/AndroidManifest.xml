@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
@@ -99,6 +100,10 @@
 
         <activity
             android:name=".PhoneActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".MessagesActivity"
             android:exported="false" />
 
     </application>

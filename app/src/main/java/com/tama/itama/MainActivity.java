@@ -593,10 +593,7 @@ public class MainActivity extends Activity {
                         Uri.parse("sms:")), nama);
                 break;
             case "Musik":
-                if (!bukaPaket("com.spotify.music")) {
-                    bukaIntent(new Intent("android.media.action.MUSIC_PLAYER"),
-                            nama);
-                }
+                startActivity(new Intent(this, MusicActivity.class));
                 break;
             case "Pengaturan":
                 startActivity(new Intent(this, SettingsActivity.class));

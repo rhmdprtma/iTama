@@ -88,5 +88,9 @@
             android:name=".PhotosActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".CameraActivity"
+            android:exported="false" />
+
     </application>
 </manifest>

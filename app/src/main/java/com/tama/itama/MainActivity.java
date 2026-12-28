@@ -25,6 +25,7 @@ import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,7 +37,6 @@ import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -287,6 +287,17 @@ public class MainActivity extends Activity {
         setContentView(root);
     }
 
+    private void kembaliTampilanAsli() {
+        try {
+            startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
+            Toast.makeText(this,
+                    "Pilih tampilan asli HP lu di sini bung",
+                    Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            startActivity(new Intent(Settings.ACTION_SETTINGS));
+        }
+    }
+
     // ---------- Folder ----------
 
     private LinearLayout buatIkonFolder(String nama, String emoji, String kelompok) {
@@ -490,9 +501,9 @@ public class MainActivity extends Activity {
             gantiSenter();
             sembunyiPanelBantu();
         }));
-        baris2.addView(saklarKontrol("🏠", "Beranda", false, v -> {
+        baris2.addView(saklarKontrol("↩️", "Asli", false, v -> {
             sembunyiPanelBantu();
-            bangunLayar();
+            kembaliTampilanAsli();
         }));
         panel.addView(baris2);
 
@@ -756,9 +767,8 @@ public class MainActivity extends Activity {
     private String penyimpananBebas() {
         try {
             StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
-            long bebas = stat.getAvailableBytes();
             return String.format(Locale.getDefault(), "%.1f GB",
-                    bebas / 1073741824.0);
+                    stat.getAvailableBytes() / 1073741824.0);
         } catch (Exception e) {
             return "? GB";
         }
@@ -767,9 +777,8 @@ public class MainActivity extends Activity {
     private String penyimpananTotal() {
         try {
             StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
-            long total = stat.getTotalBytes();
             return String.format(Locale.getDefault(), "%.0f GB",
-                    total / 1073741824.0);
+                    stat.getTotalBytes() / 1073741824.0);
         } catch (Exception e) {
             return "? GB";
         }
@@ -1031,53 +1040,115 @@ public class MainActivity extends Activity {
                 .start();
     }
 
-    // ---------- Control Center ----------
+    // ---------- Control Center gaya foto iPhone ----------
 
     private FrameLayout buatPanelKontrol() {
         FrameLayout lapisan = new FrameLayout(this);
-        lapisan.setBackgroundColor(Color.argb(120, 0, 0, 0));
+        lapisan.setBackgroundColor(Color.argb(235, 22, 24, 38));
         lapisan.setOnClickListener(v -> sembunyiPanelKontrol());
 
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(22), dp(22), dp(22), dp(22));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(38));
-        bg.setColor(Color.argb(215, 40, 42, 58));
-        bg.setStroke(dp(1), Color.argb(110, 255, 255, 255));
-        panel.setBackground(bg);
-        panel.setOnClickListener(v -> { });
+        LinearLayout kolom = new LinearLayout(this);
+        kolom.setOrientation(LinearLayout.VERTICAL);
+        kolom.setPadding(dp(22), dp(54), dp(22), dp(30));
+        kolom.setOnClickListener(v -> { });
 
-        TextView judul = new TextView(this);
-        judul.setText("Control Center");
-        judul.setTextColor(Color.WHITE);
-        judul.setTextSize(19);
-        judul.setTypeface(Typeface.DEFAULT_BOLD);
-        judul.setPadding(dp(4), 0, 0, dp(18));
-        panel.addView(judul);
+        // Baris atas: + dan power
+        LinearLayout barisAtas = new LinearLayout(this);
+        barisAtas.setOrientation(LinearLayout.HORIZONTAL);
+        TextView tambah = new TextView(this);
+        tambah.setText("＋");
+        tambah.setTextColor(Color.WHITE);
+        tambah.setTextSize(22);
+        tambah.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        barisAtas.addView(tambah);
+        TextView daya = new TextView(this);
+        daya.setText("⏻");
+        daya.setTextColor(Color.WHITE);
+        daya.setTextSize(22);
+        daya.setOnClickListener(v -> {
+            sembunyiPanelKontrol();
+            tampilPanelKunci();
+        });
+        barisAtas.addView(daya);
+        kolom.addView(barisAtas);
 
-        LinearLayout baris1 = barisKontrol();
-        baris1.addView(saklarKontrol("📶", "Wi-Fi", wifiNyala(), v ->
-                startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS))));
-        baris1.addView(saklarKontrol("🛜", "Bluetooth", bluetoothNyala(), v ->
-                startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))));
-        baris1.addView(saklarKontrol("✈️", "Pesawat", false, v ->
+        // Pil Wi-Fi/Data + kartu musik
+        LinearLayout barisPil = new LinearLayout(this);
+        barisPil.setOrientation(LinearLayout.HORIZONTAL);
+        barisPil.setPadding(0, dp(20), 0, 0);
+
+        LinearLayout kolomPil = new LinearLayout(this);
+        kolomPil.setOrientation(LinearLayout.VERTICAL);
+        kolomPil.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        kolomPil.addView(pilKontrol("🛜", "Wi-Fi",
+                wifiNyala() ? "Terhubung" : "Mati", wifiNyala(),
+                v -> startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS))));
+        kolomPil.addView(pilKontrol("📶", "Data Seluler", "Aktif", true,
+                v -> startActivity(new Intent(Settings.ACTION_DATA_ROAMING_SETTINGS))));
+        barisPil.addView(kolomPil);
+
+        LinearLayout musik = new LinearLayout(this);
+        musik.setOrientation(LinearLayout.VERTICAL);
+        musik.setPadding(dp(18), dp(16), dp(18), dp(16));
+        musik.setBackground(kaca(dp(30)));
+        LinearLayout.LayoutParams musikLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        musikLp.setMargins(dp(12), 0, 0, 0);
+        musik.setLayoutParams(musikLp);
+
+        TextView ikonMusik = new TextView(this);
+        ikonMusik.setText("🎵");
+        ikonMusik.setTextSize(26);
+        musik.addView(ikonMusik);
+
+        TextView judulMusik = new TextView(this);
+        judulMusik.setText("Tidak Diputar");
+        judulMusik.setTextColor(Color.WHITE);
+        judulMusik.setTextSize(16);
+        judulMusik.setTypeface(Typeface.DEFAULT_BOLD);
+        judulMusik.setPadding(0, dp(10), 0, dp(14));
+        musik.addView(judulMusik);
+
+        LinearLayout tombolMusik = new LinearLayout(this);
+        tombolMusik.setOrientation(LinearLayout.HORIZONTAL);
+        tombolMusik.setGravity(Gravity.CENTER);
+        tombolMusik.addView(tombolMedia("⏮", KeyEvent.KEYCODE_MEDIA_PREVIOUS));
+        tombolMusik.addView(tombolMedia("▶️", KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+        tombolMusik.addView(tombolMedia("⏭", KeyEvent.KEYCODE_MEDIA_NEXT));
+        musik.addView(tombolMusik);
+        barisPil.addView(musik);
+        kolom.addView(barisPil);
+
+        // Baris lingkaran
+        LinearLayout barisLingkaran = barisKontrol();
+        barisLingkaran.setPadding(0, dp(24), 0, 0);
+        barisLingkaran.addView(saklarKontrol("✈️", "Pesawat", false, v ->
                 startActivity(new Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS))));
-        baris1.addView(saklarKontrol("🔦", "Senter", senterNyala, v -> {
+        barisLingkaran.addView(saklarKontrol("🛜", "Bluetooth", bluetoothNyala(), v ->
+                startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))));
+        barisLingkaran.addView(saklarKontrol("🔕", "Senyap", false, v ->
+                startActivity(new Intent(Settings.ACTION_SOUND_SETTINGS))));
+        barisLingkaran.addView(saklarKontrol("🔒", "Rotasi", false, v ->
+                startActivity(new Intent(Settings.ACTION_DISPLAY_SETTINGS))));
+        kolom.addView(barisLingkaran);
+
+        // Pil Fokus + senter + kamera
+        LinearLayout barisFokus = new LinearLayout(this);
+        barisFokus.setOrientation(LinearLayout.HORIZONTAL);
+        barisFokus.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout fokus = pilKontrol("🌙", "Fokus", "Mati", false,
+                v -> startActivity(new Intent(Settings.ACTION_SETTINGS)));
+        fokus.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 2f));
+        barisFokus.addView(fokus);
+        barisFokus.addView(saklarKontrol("🔦", "Senter", senterNyala, v -> {
             gantiSenter();
             bangunLayar();
             tampilPanelKontrol();
         }));
-        panel.addView(baris1);
-
-        LinearLayout baris2 = barisKontrol();
-        baris2.addView(saklarKontrol("🌙", "Fokus", false, v ->
-                startActivity(new Intent(Settings.ACTION_SETTINGS))));
-        baris2.addView(saklarKontrol("🔒", "Kunci", false, v -> {
-            sembunyiPanelKontrol();
-            tampilPanelKunci();
-        }));
-        baris2.addView(saklarKontrol("📷", "Kamera", false, v -> {
+        barisFokus.addView(saklarKontrol("📷", "Kamera", false, v -> {
             try {
                 startActivity(new Intent("android.media.action.IMAGE_CAPTURE"));
             } catch (Exception e) {
@@ -1085,62 +1156,167 @@ public class MainActivity extends Activity {
                         Toast.LENGTH_SHORT).show();
             }
         }));
-        baris2.addView(saklarKontrol("🧮", "Hitung", false, v -> {
-            Intent hitung = getPackageManager()
-                    .getLaunchIntentForPackage("com.google.android.calculator");
-            if (hitung != null) startActivity(hitung);
-            else Toast.makeText(this, "Kalkulator nggak ketemu bung",
-                    Toast.LENGTH_SHORT).show();
-        }));
-        panel.addView(baris2);
+        kolom.addView(barisFokus);
 
-        panel.addView(labelGeser("☀️  Kecerahan"));
-        SeekBar kecerahan = new SeekBar(this);
-        kecerahan.setMax(100);
-        kecerahan.setProgress(70);
-        kecerahan.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar s, int nilai, boolean dariOrang) {
-                WindowManager.LayoutParams lp = getWindow().getAttributes();
-                lp.screenBrightness = Math.max(0.05f, nilai / 100f);
-                getWindow().setAttributes(lp);
-            }
-            @Override public void onStartTrackingTouch(SeekBar s) { }
-            @Override public void onStopTrackingTouch(SeekBar s) { }
-        });
-        panel.addView(kecerahan);
-
-        panel.addView(labelGeser("🔊  Volume"));
+        // Kapsul tegak kecerahan + volume
+        LinearLayout barisKapsul = new LinearLayout(this);
+        barisKapsul.setOrientation(LinearLayout.HORIZONTAL);
+        barisKapsul.setGravity(Gravity.CENTER);
+        barisKapsul.setPadding(0, dp(22), 0, 0);
+        barisKapsul.addView(kapsulTegak("☀️", 0.7f, 0));
         AudioManager suara = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        SeekBar volume = new SeekBar(this);
-        volume.setMax(suara.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
-        volume.setProgress(suara.getStreamVolume(AudioManager.STREAM_MUSIC));
-        volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar s, int nilai, boolean dariOrang) {
-                suara.setStreamVolume(AudioManager.STREAM_MUSIC, nilai, 0);
-            }
-            @Override public void onStartTrackingTouch(SeekBar s) { }
-            @Override public void onStopTrackingTouch(SeekBar s) { }
-        });
-        panel.addView(volume);
+        float volumeAwal = (float) suara.getStreamVolume(AudioManager.STREAM_MUSIC)
+                / Math.max(1, suara.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+        barisKapsul.addView(kapsulTegak("🔊", volumeAwal, 1));
+        kolom.addView(barisKapsul);
+
+        View ruang = new View(this);
+        kolom.addView(ruang, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        // Kembali ke tampilan asli
+        TextView kembali = new TextView(this);
+        kembali.setText("↩  Kembali ke Tampilan Asli");
+        kembali.setTextColor(Color.WHITE);
+        kembali.setTextSize(16);
+        kembali.setTypeface(Typeface.DEFAULT_BOLD);
+        kembali.setGravity(Gravity.CENTER);
+        kembali.setPadding(dp(20), dp(16), dp(20), dp(16));
+        kembali.setBackground(kaca(dp(28)));
+        kembali.setOnClickListener(v -> kembaliTampilanAsli());
+        kolom.addView(kembali);
 
         TextView bateraiTeks = new TextView(this);
-        bateraiTeks.setText("Baterai  " + baterai());
+        bateraiTeks.setText(baterai());
         bateraiTeks.setTextColor(Color.parseColor("#C9D4FF"));
-        bateraiTeks.setTextSize(14);
+        bateraiTeks.setTextSize(13);
         bateraiTeks.setGravity(Gravity.CENTER);
-        bateraiTeks.setPadding(0, dp(18), 0, 0);
-        panel.addView(bateraiTeks);
+        bateraiTeks.setPadding(0, dp(14), 0, 0);
+        kolom.addView(bateraiTeks);
 
-        FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
+        lapisan.addView(kolom, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        panelParams.gravity = Gravity.TOP;
-        panelParams.setMargins(dp(16), dp(64), dp(16), 0);
-        lapisan.addView(panel, panelParams);
+                ViewGroup.LayoutParams.MATCH_PARENT));
 
         return lapisan;
+    }
+
+    private LinearLayout pilKontrol(String ikon, String nama, String status,
+                                     boolean nyala, View.OnClickListener aksi) {
+        LinearLayout pil = new LinearLayout(this);
+        pil.setOrientation(LinearLayout.HORIZONTAL);
+        pil.setGravity(Gravity.CENTER_VERTICAL);
+        pil.setPadding(dp(14), dp(12), dp(14), dp(12));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(30));
+        bg.setColor(nyala
+                ? Color.parseColor("#0A84FF")
+                : Color.argb(80, 255, 255, 255));
+        pil.setBackground(bg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(5), dp(5), dp(5));
+        pil.setLayoutParams(lp);
+        pil.setOnClickListener(aksi);
+
+        TextView ikonTeks = new TextView(this);
+        ikonTeks.setText(ikon);
+        ikonTeks.setTextSize(22);
+        pil.addView(ikonTeks);
+
+        LinearLayout teks = new LinearLayout(this);
+        teks.setOrientation(LinearLayout.VERTICAL);
+        teks.setPadding(dp(12), 0, 0, 0);
+        TextView namaTeks = new TextView(this);
+        namaTeks.setText(nama);
+        namaTeks.setTextColor(Color.WHITE);
+        namaTeks.setTextSize(14);
+        namaTeks.setTypeface(Typeface.DEFAULT_BOLD);
+        teks.addView(namaTeks);
+        TextView statusTeks = new TextView(this);
+        statusTeks.setText(status);
+        statusTeks.setTextColor(Color.parseColor("#D6DCFF"));
+        statusTeks.setTextSize(12);
+        teks.addView(statusTeks);
+        pil.addView(teks);
+
+        return pil;
+    }
+
+    private TextView tombolMedia(String ikon, int kodeTombol) {
+        TextView t = new TextView(this);
+        t.setText(ikon);
+        t.setTextSize(22);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(14), dp(6), dp(14), dp(6));
+        t.setOnClickListener(v -> {
+            AudioManager suara =
+                    (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            suara.dispatchMediaKeyEvent(
+                    new KeyEvent(KeyEvent.ACTION_DOWN, kodeTombol));
+            suara.dispatchMediaKeyEvent(
+                    new KeyEvent(KeyEvent.ACTION_UP, kodeTombol));
+        });
+        return t;
+    }
+
+    private FrameLayout kapsulTegak(String ikon, float awal, int jenis) {
+        FrameLayout kapsul = new FrameLayout(this);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(36));
+        bg.setColor(Color.argb(80, 255, 255, 255));
+        kapsul.setBackground(bg);
+        LinearLayout.LayoutParams lp =
+                new LinearLayout.LayoutParams(dp(76), dp(190));
+        lp.setMargins(dp(10), 0, dp(10), 0);
+        kapsul.setLayoutParams(lp);
+
+        View isiKapsul = new View(this);
+        GradientDrawable bgIsi = new GradientDrawable();
+        bgIsi.setCornerRadius(dp(36));
+        bgIsi.setColor(Color.WHITE);
+        isiKapsul.setBackground(bgIsi);
+        FrameLayout.LayoutParams isiLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                Math.round(dp(190) * awal));
+        isiLp.gravity = Gravity.BOTTOM;
+        kapsul.addView(isiKapsul, isiLp);
+
+        TextView ikonTeks = new TextView(this);
+        ikonTeks.setText(ikon);
+        ikonTeks.setTextSize(22);
+        ikonTeks.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams ikonLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        ikonLp.gravity = Gravity.BOTTOM;
+        ikonLp.setMargins(0, 0, 0, dp(16));
+        kapsul.addView(ikonTeks, ikonLp);
+
+        kapsul.setOnTouchListener((v, event) -> {
+            float rasio = 1f - (event.getY() / v.getHeight());
+            rasio = Math.max(0.03f, Math.min(1f, rasio));
+            FrameLayout.LayoutParams p =
+                    (FrameLayout.LayoutParams) isiKapsul.getLayoutParams();
+            p.height = Math.round(v.getHeight() * rasio);
+            isiKapsul.setLayoutParams(p);
+
+            if (jenis == 0) {
+                WindowManager.LayoutParams wl = getWindow().getAttributes();
+                wl.screenBrightness = Math.max(0.05f, rasio);
+                getWindow().setAttributes(wl);
+            } else {
+                AudioManager suara =
+                        (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                int maks = suara.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                suara.setStreamVolume(AudioManager.STREAM_MUSIC,
+                        Math.round(maks * rasio), 0);
+            }
+            return true;
+        });
+
+        return kapsul;
     }
 
     private LinearLayout barisKontrol() {
@@ -1183,27 +1359,18 @@ public class MainActivity extends Activity {
         return kotak;
     }
 
-    private TextView labelGeser(String isi) {
-        TextView t = new TextView(this);
-        t.setText(isi);
-        t.setTextColor(Color.WHITE);
-        t.setTextSize(14);
-        t.setPadding(dp(4), dp(10), 0, dp(2));
-        return t;
-    }
-
     private void tampilPanelKontrol() {
         panelKontrol.setVisibility(View.VISIBLE);
         panelKontrol.setAlpha(0f);
-        panelKontrol.setTranslationY(-dp(40));
+        panelKontrol.setTranslationY(-dp(60));
         panelKontrol.animate().alpha(1f).translationY(0f)
-                .setDuration(300)
+                .setDuration(320)
                 .setInterpolator(new DecelerateInterpolator())
                 .start();
     }
 
     private void sembunyiPanelKontrol() {
-        panelKontrol.animate().alpha(0f).translationY(-dp(40))
+        panelKontrol.animate().alpha(0f).translationY(-dp(60))
                 .setDuration(220)
                 .withEndAction(() -> panelKontrol.setVisibility(View.GONE))
                 .start();

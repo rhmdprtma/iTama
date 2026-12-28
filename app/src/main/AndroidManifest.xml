@@ -72,5 +72,9 @@
             android:name=".ClockActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".WeatherActivity"
+            android:exported="false" />
+
     </application>
 </manifest>

@@ -610,7 +610,7 @@ public class MainActivity extends Activity {
                         MediaStore.Images.Media.EXTERNAL_CONTENT_URI), nama);
                 break;
             case "Jam":
-                bukaIntent(new Intent(AlarmClock.ACTION_SHOW_ALARMS), nama);
+                startActivity(new Intent(this, ClockActivity.class));
                 break;
             case "Cuaca":
                 bukaIntent(new Intent(Intent.ACTION_VIEW,

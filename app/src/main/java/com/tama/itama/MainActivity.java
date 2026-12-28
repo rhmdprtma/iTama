@@ -613,9 +613,7 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(this, ClockActivity.class));
                 break;
             case "Cuaca":
-                bukaIntent(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://www.google.com/search?q=cuaca+hari+ini")),
-                        nama);
+                startActivity(new Intent(this, WeatherActivity.class));
                 break;
             case "Kalkulator":
                 startActivity(new Intent(this, CalculatorActivity.class));

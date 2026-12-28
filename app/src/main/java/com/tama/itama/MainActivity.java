@@ -583,7 +583,7 @@ public class MainActivity extends Activity {
     private void aksiBawaan(String nama) {
         switch (nama) {
             case "Telepon":
-                bukaIntent(new Intent(Intent.ACTION_DIAL), nama);
+                startActivity(new Intent(this, PhoneActivity.class));
                 break;
             case "Safari":
                 startActivity(new Intent(this, SafariActivity.class));

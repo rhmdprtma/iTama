@@ -631,9 +631,7 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(this, FilesActivity.class));
                 break;
             case "Kesehatan":
-                if (!bukaPaket("com.google.android.apps.fitness")) {
-                    bukaIntent(new Intent(Settings.ACTION_SETTINGS), nama);
-                }
+                startActivity(new Intent(this, HealthActivity.class));
                 break;
         }
     }

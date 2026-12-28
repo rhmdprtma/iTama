@@ -60,5 +60,9 @@
             android:name=".CalendarActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".MapsActivity"
+            android:exported="false" />
+
     </application>
 </manifest>

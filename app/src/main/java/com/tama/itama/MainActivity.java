@@ -617,7 +617,7 @@ public class MainActivity extends Activity {
                         Uri.parse("https://www.google.com/search?q=cuaca+hari+ini")),
                         nama);
                 break;
-                        case "Kalkulator":
+            case "Kalkulator":
                 startActivity(new Intent(this, CalculatorActivity.class));
                 break;
             case "Catatan":
@@ -627,9 +627,7 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(this, RemindersActivity.class));
                 break;
             case "Kalender":
-                Intent kalender = new Intent(Intent.ACTION_INSERT);
-                kalender.setData(CalendarContract.Events.CONTENT_URI);
-                bukaIntent(kalender, nama);
+                startActivity(new Intent(this, CalendarActivity.class));
                 break;
             case "Peta":
                 bukaIntent(new Intent(Intent.ACTION_VIEW,

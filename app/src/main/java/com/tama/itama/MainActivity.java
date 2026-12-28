@@ -586,8 +586,7 @@ public class MainActivity extends Activity {
                 bukaIntent(new Intent(Intent.ACTION_DIAL), nama);
                 break;
             case "Safari":
-                bukaIntent(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://www.google.com")), nama);
+                startActivity(new Intent(this, SafariActivity.class));
                 break;
             case "Pesan":
                 bukaIntent(new Intent(Intent.ACTION_VIEW,

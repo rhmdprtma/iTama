@@ -45,6 +45,7 @@ import android.widget.Toast;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
@@ -59,16 +60,20 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private boolean islandMelebar = false;
     private boolean senterNyala = false;
+    private boolean modeEdit = false;
     private FrameLayout panelKontrol;
     private FrameLayout panelCari;
     private FrameLayout panelKunci;
     private FrameLayout panelBantu;
     private FrameLayout panelFolder;
     private FrameLayout panelToko;
+    private FrameLayout panelHariIni;
     private LinearLayout daftarCari;
     private LinearLayout daftarFolder;
     private TextView judulFolder;
     private TextView ikonKunci;
+    private TextView tombolSelesai;
+    private List<View> semuaIkon = new ArrayList<>();
     private List<ResolveInfo> semuaApps = new ArrayList<>();
     private float sentuhAwalY = 0f;
 
@@ -100,6 +105,8 @@ public class MainActivity extends Activity {
     private void bangunLayar() {
         sembunyikanBarAndroid();
         islandMelebar = false;
+        modeEdit = false;
+        semuaIkon = new ArrayList<>();
         semuaApps = ambilAplikasi();
         List<ResolveInfo> apps = aplikasiTampil();
 
@@ -245,6 +252,34 @@ public class MainActivity extends Activity {
         kontrolParams.setMargins(dp(18), dp(48), 0, 0);
         root.addView(tombolKontrol, kontrolParams);
 
+        TextView tombolHariIni = tombolKaca("📅");
+        tombolHariIni.setOnClickListener(v -> tampilPanelHariIni());
+        FrameLayout.LayoutParams hariIniParams =
+                new FrameLayout.LayoutParams(dp(44), dp(44));
+        hariIniParams.gravity = Gravity.TOP | Gravity.START;
+        hariIniParams.setMargins(dp(18), dp(100), 0, 0);
+        root.addView(tombolHariIni, hariIniParams);
+
+        tombolSelesai = new TextView(this);
+        tombolSelesai.setText("Selesai");
+        tombolSelesai.setTextColor(Color.BLACK);
+        tombolSelesai.setTextSize(15);
+        tombolSelesai.setTypeface(Typeface.DEFAULT_BOLD);
+        tombolSelesai.setGravity(Gravity.CENTER);
+        tombolSelesai.setPadding(dp(20), dp(9), dp(20), dp(9));
+        GradientDrawable bgSelesai = new GradientDrawable();
+        bgSelesai.setCornerRadius(dp(22));
+        bgSelesai.setColor(Color.argb(225, 255, 255, 255));
+        tombolSelesai.setBackground(bgSelesai);
+        tombolSelesai.setVisibility(View.GONE);
+        tombolSelesai.setOnClickListener(v -> bangunLayar());
+        FrameLayout.LayoutParams selesaiParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        selesaiParams.gravity = Gravity.TOP | Gravity.END;
+        selesaiParams.setMargins(0, dp(48), dp(18), 0);
+        root.addView(tombolSelesai, selesaiParams);
+
         TextView jamKiri = new TextView(this);
         jamKiri.setText(jamSekarang());
         jamKiri.setTextColor(Color.WHITE);
@@ -296,6 +331,12 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
+        panelHariIni = buatPanelHariIni();
+        panelHariIni.setVisibility(View.GONE);
+        root.addView(panelHariIni, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
         panelBantu = buatPanelBantu();
         panelBantu.setVisibility(View.GONE);
         root.addView(panelBantu, new FrameLayout.LayoutParams(
@@ -309,6 +350,171 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(root);
+    }
+
+    // ---------- Today View ----------
+
+    private FrameLayout buatPanelHariIni() {
+        FrameLayout lapisan = new FrameLayout(this);
+        lapisan.setBackgroundColor(Color.argb(235, 22, 26, 48));
+
+        LinearLayout kolom = new LinearLayout(this);
+        kolom.setOrientation(LinearLayout.VERTICAL);
+        kolom.setPadding(dp(22), dp(54), dp(22), dp(30));
+
+        LinearLayout barisAtas = new LinearLayout(this);
+        barisAtas.setOrientation(LinearLayout.HORIZONTAL);
+        barisAtas.setGravity(Gravity.CENTER_VERTICAL);
+        TextView judul = new TextView(this);
+        judul.setText(sapaan());
+        judul.setTextColor(Color.WHITE);
+        judul.setTextSize(30);
+        judul.setTypeface(Typeface.DEFAULT_BOLD);
+        judul.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        barisAtas.addView(judul);
+        TextView tutup = new TextView(this);
+        tutup.setText("✕");
+        tutup.setTextColor(Color.WHITE);
+        tutup.setTextSize(18);
+        tutup.setGravity(Gravity.CENTER);
+        tutup.setBackground(kaca(dp(20)));
+        tutup.setOnClickListener(v -> sembunyiPanelHariIni());
+        barisAtas.addView(tutup, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        kolom.addView(barisAtas);
+
+        TextView tanggal = new TextView(this);
+        tanggal.setText(new SimpleDateFormat("EEEE, d MMMM yyyy",
+                new Locale("id", "ID")).format(new Date()));
+        tanggal.setTextColor(Color.parseColor("#C9D4FF"));
+        tanggal.setTextSize(15);
+        tanggal.setPadding(0, dp(6), 0, dp(18));
+        kolom.addView(tanggal);
+
+        LinearLayout daftar = new LinearLayout(this);
+        daftar.setOrientation(LinearLayout.VERTICAL);
+
+        daftar.addView(kartuHariIni("📅  KALENDER",
+                new SimpleDateFormat("d MMMM", new Locale("id", "ID"))
+                        .format(new Date()),
+                "Tidak ada acara hari ini", "#FF453A",
+                v -> aksiBawaan("Kalender")));
+        daftar.addView(kartuHariIni("🔋  BATERAI", baterai(),
+                "Ketuk buat pengaturan baterai", "#30D158",
+                v -> bukaIntent(new Intent(
+                        Settings.ACTION_BATTERY_SAVER_SETTINGS), "Baterai")));
+        daftar.addView(kartuHariIni("☀️  CUACA", "Hari Ini",
+                "Ketuk buat lihat cuaca", "#0A84FF",
+                v -> aksiBawaan("Cuaca")));
+        daftar.addView(kartuHariIni("🎵  MUSIK", "Tidak Diputar",
+                "Ketuk buat buka Musik", "#FC3C44",
+                v -> aksiBawaan("Musik")));
+        daftar.addView(kartuHariIni("💾  PENYIMPANAN", penyimpananBebas(),
+                "bebas dari " + penyimpananTotal(), "#64D2FF", null));
+        daftar.addView(kartuHariIni("📱  APLIKASI",
+                String.valueOf(semuaApps.size()),
+                "terpasang di HP ini", "#BF5AF2",
+                v -> {
+                    sembunyiPanelHariIni();
+                    tampilPanelCari();
+                }));
+
+        ScrollView gulir = new ScrollView(this);
+        gulir.addView(daftar);
+        kolom.addView(gulir, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        lapisan.addView(kolom, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        return lapisan;
+    }
+
+    private String sapaan() {
+        int jam = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        if (jam < 11) return "Selamat Pagi";
+        if (jam < 15) return "Selamat Siang";
+        if (jam < 19) return "Selamat Sore";
+        return "Selamat Malam";
+    }
+
+    private LinearLayout kartuHariIni(String atas, String tengah, String bawah,
+                                      String warna, View.OnClickListener aksi) {
+        LinearLayout kartu = new LinearLayout(this);
+        kartu.setOrientation(LinearLayout.VERTICAL);
+        kartu.setPadding(dp(20), dp(18), dp(20), dp(18));
+        kartu.setBackground(kaca(dp(28)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(6), 0, dp(6));
+        kartu.setLayoutParams(lp);
+        if (aksi != null) kartu.setOnClickListener(aksi);
+
+        TextView teksAtas = new TextView(this);
+        teksAtas.setText(atas);
+        teksAtas.setTextColor(Color.parseColor(warna));
+        teksAtas.setTextSize(13);
+        teksAtas.setTypeface(Typeface.DEFAULT_BOLD);
+        kartu.addView(teksAtas);
+
+        TextView teksTengah = new TextView(this);
+        teksTengah.setText(tengah);
+        teksTengah.setTextColor(Color.WHITE);
+        teksTengah.setTextSize(30);
+        teksTengah.setTypeface(Typeface.DEFAULT_BOLD);
+        teksTengah.setPadding(0, dp(6), 0, dp(4));
+        kartu.addView(teksTengah);
+
+        TextView teksBawah = new TextView(this);
+        teksBawah.setText(bawah);
+        teksBawah.setTextColor(Color.parseColor("#D6DCFF"));
+        teksBawah.setTextSize(14);
+        kartu.addView(teksBawah);
+
+        return kartu;
+    }
+
+    private void tampilPanelHariIni() {
+        panelHariIni.setVisibility(View.VISIBLE);
+        panelHariIni.setAlpha(0f);
+        panelHariIni.setTranslationX(-dp(80));
+        panelHariIni.animate().alpha(1f).translationX(0f)
+                .setDuration(320)
+                .setInterpolator(new DecelerateInterpolator())
+                .start();
+    }
+
+    private void sembunyiPanelHariIni() {
+        panelHariIni.animate().alpha(0f).translationX(-dp(80))
+                .setDuration(220)
+                .withEndAction(() -> panelHariIni.setVisibility(View.GONE))
+                .start();
+    }
+
+    // ---------- Mode edit (ikon goyang) ----------
+
+    private void masukModeEdit() {
+        if (modeEdit) return;
+        modeEdit = true;
+        tombolSelesai.setVisibility(View.VISIBLE);
+        for (int i = 0; i < semuaIkon.size(); i++) {
+            goyang(semuaIkon.get(i), i % 2 == 0);
+        }
+        Toast.makeText(this, "Mode edit bung, pencet Selesai kalo udah",
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private void goyang(View ikon, boolean keKanan) {
+        if (!modeEdit) {
+            ikon.setRotation(0f);
+            return;
+        }
+        ikon.animate()
+                .rotation(keKanan ? 2.2f : -2.2f)
+                .setDuration(130)
+                .withEndAction(() -> goyang(ikon, !keKanan))
+                .start();
     }
 
     private void kembaliTampilanAsli() {
@@ -358,13 +564,19 @@ public class MainActivity extends Activity {
         }
 
         kotak.setOnClickListener(v -> {
+            if (modeEdit) return;
             v.animate().scaleX(0.82f).scaleY(0.82f).setDuration(90)
                     .withEndAction(() -> v.animate()
                             .scaleX(1f).scaleY(1f).setDuration(160).start())
                     .start();
             v.postDelayed(() -> aksiBawaan(nama), 170);
         });
+        kotak.setOnLongClickListener(v -> {
+            masukModeEdit();
+            return true;
+        });
 
+        semuaIkon.add(kotak);
         return kotak;
     }
 
@@ -493,13 +705,20 @@ public class MainActivity extends Activity {
         label.setPadding(0, dp(5), 0, 0);
         kotak.addView(label);
 
-        kotak.setOnClickListener(v -> tampilPanelToko());
+        kotak.setOnClickListener(v -> {
+            if (!modeEdit) tampilPanelToko();
+        });
+        kotak.setOnLongClickListener(v -> {
+            masukModeEdit();
+            return true;
+        });
 
         GridLayout.LayoutParams p = new GridLayout.LayoutParams();
         p.width = 0;
         p.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
         kotak.setLayoutParams(p);
 
+        semuaIkon.add(kotak);
         return kotak;
     }
 
@@ -823,13 +1042,20 @@ public class MainActivity extends Activity {
         label.setPadding(0, dp(5), 0, 0);
         kotak.addView(label);
 
-        kotak.setOnClickListener(v -> tampilFolder(nama, kelompok));
+        kotak.setOnClickListener(v -> {
+            if (!modeEdit) tampilFolder(nama, kelompok);
+        });
+        kotak.setOnLongClickListener(v -> {
+            masukModeEdit();
+            return true;
+        });
 
         GridLayout.LayoutParams p = new GridLayout.LayoutParams();
         p.width = 0;
         p.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
         kotak.setLayoutParams(p);
 
+        semuaIkon.add(kotak);
         return kotak;
     }
 
@@ -1060,7 +1286,6 @@ public class MainActivity extends Activity {
         kolom.setGravity(Gravity.CENTER_HORIZONTAL);
         kolom.setPadding(dp(24), dp(16), dp(24), dp(24));
 
-        // Status bar atas
         LinearLayout statusBar = new LinearLayout(this);
         statusBar.setOrientation(LinearLayout.HORIZONTAL);
         TextView operator = new TextView(this);
@@ -1096,7 +1321,6 @@ public class MainActivity extends Activity {
         tanggal.setPadding(0, dp(14), 0, 0);
         kolom.addView(tanggal);
 
-        // Jam kaca gede
         TextView jam = new TextView(this);
         jam.setText(jamSekarang());
         jam.setTextColor(Color.argb(225, 255, 255, 255));
@@ -1106,7 +1330,6 @@ public class MainActivity extends Activity {
         jam.setShadowLayer(dp(18), 0, dp(4), Color.argb(120, 0, 0, 0));
         kolom.addView(jam);
 
-        // Widget di bawah jam
         LinearLayout barisWidget = new LinearLayout(this);
         barisWidget.setOrientation(LinearLayout.HORIZONTAL);
         barisWidget.setGravity(Gravity.CENTER);
@@ -1199,7 +1422,6 @@ public class MainActivity extends Activity {
     }
 
     private void sembunyiPanelKunci() {
-        // Face ID tiruan: gembok kebuka dulu
         ikonKunci.setText("🔓");
         ikonKunci.animate().scaleX(1.5f).scaleY(1.5f)
                 .setDuration(260)
@@ -2052,6 +2274,10 @@ public class MainActivity extends Activity {
         }
 
         kotak.setOnClickListener(v -> {
+            if (modeEdit) {
+                menuIkon(nama, paket);
+                return;
+            }
             v.animate().scaleX(0.82f).scaleY(0.82f).setDuration(90)
                     .withEndAction(() -> v.animate()
                             .scaleX(1f).scaleY(1f).setDuration(160).start())
@@ -2060,7 +2286,7 @@ public class MainActivity extends Activity {
         });
 
         kotak.setOnLongClickListener(v -> {
-            menuIkon(nama, paket);
+            masukModeEdit();
             return true;
         });
 
@@ -2071,6 +2297,7 @@ public class MainActivity extends Activity {
             kotak.setLayoutParams(p);
         }
 
+        semuaIkon.add(kotak);
         return kotak;
     }
 

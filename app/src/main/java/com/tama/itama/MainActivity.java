@@ -109,6 +109,8 @@ public class MainActivity extends Activity {
         jam.setGravity(Gravity.CENTER);
         isi.addView(jam);
 
+        isi.addView(buatBarisWidget());
+
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(4);
         grid.setPadding(0, dp(28), 0, 0);
@@ -138,7 +140,6 @@ public class MainActivity extends Activity {
         dockParams.setMargins(dp(16), 0, dp(16), dp(22));
         root.addView(dock, dockParams);
 
-        // Tombol Cari, pil kaca di atas dock kayak iPhone
         TextView tombolCari = new TextView(this);
         tombolCari.setText("🔍  Cari");
         tombolCari.setTextColor(Color.WHITE);
@@ -195,6 +196,63 @@ public class MainActivity extends Activity {
         t.setGravity(Gravity.CENTER);
         t.setBackground(kaca(dp(22)));
         return t;
+    }
+
+    // ---------- Widget ----------
+
+    private LinearLayout buatBarisWidget() {
+        LinearLayout baris = new LinearLayout(this);
+        baris.setOrientation(LinearLayout.HORIZONTAL);
+        baris.setPadding(0, dp(18), 0, 0);
+
+        String hari = new SimpleDateFormat("EEEE", new Locale("id", "ID"))
+                .format(new Date()).toUpperCase();
+        String tanggalBesar = new SimpleDateFormat("d", Locale.getDefault())
+                .format(new Date());
+        String bulan = new SimpleDateFormat("MMMM yyyy", new Locale("id", "ID"))
+                .format(new Date());
+
+        baris.addView(kartuWidget(hari, tanggalBesar, bulan, "#FF453A"));
+        baris.addView(kartuWidget("BATERAI", baterai(),
+                "Ketuk Dynamic Island", "#30D158"));
+
+        return baris;
+    }
+
+    private LinearLayout kartuWidget(String atas, String tengah,
+                                     String bawah, String warnaAtas) {
+        LinearLayout kartu = new LinearLayout(this);
+        kartu.setOrientation(LinearLayout.VERTICAL);
+        kartu.setPadding(dp(18), dp(16), dp(18), dp(16));
+        kartu.setBackground(kaca(dp(26)));
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMargins(dp(5), 0, dp(5), 0);
+        kartu.setLayoutParams(lp);
+
+        TextView teksAtas = new TextView(this);
+        teksAtas.setText(atas);
+        teksAtas.setTextColor(Color.parseColor(warnaAtas));
+        teksAtas.setTextSize(12);
+        teksAtas.setTypeface(Typeface.DEFAULT_BOLD);
+        kartu.addView(teksAtas);
+
+        TextView teksTengah = new TextView(this);
+        teksTengah.setText(tengah);
+        teksTengah.setTextColor(Color.WHITE);
+        teksTengah.setTextSize(34);
+        teksTengah.setTypeface(Typeface.DEFAULT_BOLD);
+        teksTengah.setPadding(0, dp(4), 0, dp(2));
+        kartu.addView(teksTengah);
+
+        TextView teksBawah = new TextView(this);
+        teksBawah.setText(bawah);
+        teksBawah.setTextColor(Color.parseColor("#D6DCFF"));
+        teksBawah.setTextSize(12);
+        kartu.addView(teksBawah);
+
+        return kartu;
     }
 
     // ---------- App Library + Spotlight ----------

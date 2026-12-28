@@ -602,7 +602,7 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(this, SettingsActivity.class));
                 break;
             case "Kamera":
-                bukaIntent(new Intent(MediaStore.ACTION_IMAGE_CAPTURE), nama);
+                startActivity(new Intent(this, CameraActivity.class));
                 break;
             case "Foto":
                 startActivity(new Intent(this, PhotosActivity.class));

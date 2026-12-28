@@ -1,155 +1,167 @@
 package com.tama.itama;
 
 import android.app.Activity;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.ViewGroup;
-import android.widget.ImageView;
+import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
-
-import java.io.InputStream;
+import android.widget.Toast;
 
 public class SettingsActivity extends Activity {
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        LinearLayout isi = new LinearLayout(this);
-        isi.setOrientation(LinearLayout.VERTICAL);
-        isi.setPadding(dp(20), dp(56), dp(20), dp(40));
-        isi.setBackgroundColor(Color.parseColor("#F2F2F7"));
-
-        TextView judul = new TextView(this);
-        judul.setText("Pengaturan");
-        judul.setTextColor(Color.BLACK);
-        judul.setTextSize(34);
-        judul.setPadding(0, 0, 0, dp(20));
-        isi.addView(judul);
-
-        // Kartu profil aplikasi
-        LinearLayout profil = kartu();
-        TextView namaApp = new TextView(this);
-        namaApp.setText("iTama");
-        namaApp.setTextColor(Color.BLACK);
-        namaApp.setTextSize(24);
-        profil.addView(namaApp);
-
-        TextView pembuat = new TextView(this);
-        pembuat.setText("Dibikin oleh Tama-ID");
-        pembuat.setTextColor(Color.GRAY);
-        pembuat.setTextSize(15);
-        profil.addView(pembuat);
-
-        TextView versi = new TextView(this);
-        versi.setText("Versi 1.0");
-        versi.setTextColor(Color.GRAY);
-        versi.setTextSize(13);
-        versi.setPadding(0, dp(4), 0, 0);
-        profil.addView(versi);
-        isi.addView(profil);
-
-        // About
-        isi.addView(judulBagian("TENTANG"));
-        LinearLayout about = kartu();
-        TextView isiAbout = new TextView(this);
-        isiAbout.setText(
-                "iTama adalah launcher Android dengan tampilan iPhone " +
-                "dan efek liquid glass.\n\n" +
-                "Tampilannya iPhone, fungsinya tetap Android. " +
-                "Aplikasi yang dibuka tetap aplikasi Android aslinya.\n\n" +
-                "Dibikin sendiri oleh Tama-ID, modal HP doang.");
-        isiAbout.setTextColor(Color.DKGRAY);
-        isiAbout.setTextSize(15);
-        isiAbout.setLineSpacing(0, 1.35f);
-        about.addView(isiAbout);
-        isi.addView(about);
-
-        // Dukung Tama-ID
-        isi.addView(judulBagian("DUKUNG TAMA-ID"));
-        LinearLayout dukung = kartu();
-        TextView isiDukung = new TextView(this);
-        isiDukung.setText(
-                "iTama dibikin sendiri sama Tama-ID, gratis buat semua orang.\n\n" +
-                "Kalo aplikasi ini ngebantu lu dan lu lagi ada rezeki lebih, " +
-                "lu boleh dukung gua lewat QRIS di bawah ini. " +
-                "Berapa pun, gua terima dengan senang hati.\n\n" +
-                "Nggak dukung juga nggak apa-apa, pake aja aplikasinya, " +
-                "itu udah bikin gua semangat.\n\n" +
-                "Makasih bung.");
-        isiDukung.setTextColor(Color.DKGRAY);
-        isiDukung.setTextSize(15);
-        isiDukung.setLineSpacing(0, 1.35f);
-        dukung.addView(isiDukung);
-
-        ImageView qris = new ImageView(this);
-        qris.setAdjustViewBounds(true);
-        qris.setPadding(0, dp(18), 0, dp(6));
-        try {
-            InputStream in = getAssets().open("qris.png");
-            Bitmap gambar = BitmapFactory.decodeStream(in);
-            in.close();
-            qris.setImageBitmap(gambar);
-        } catch (Exception e) {
-            TextView gagal = new TextView(this);
-            gagal.setText("Gambar QRIS nggak ketemu bung.");
-            gagal.setTextColor(Color.RED);
-            dukung.addView(gagal);
-        }
-        dukung.addView(qris, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        TextView petunjuk = new TextView(this);
-        petunjuk.setText("Scan pake aplikasi bank atau e-wallet lu");
-        petunjuk.setTextColor(Color.GRAY);
-        petunjuk.setTextSize(13);
-        petunjuk.setGravity(Gravity.CENTER);
-        dukung.addView(petunjuk);
-
-        isi.addView(dukung);
-
-        TextView kaki = new TextView(this);
-        kaki.setText("© 2026 Tama-ID");
-        kaki.setTextColor(Color.GRAY);
-        kaki.setTextSize(12);
-        kaki.setGravity(Gravity.CENTER);
-        kaki.setPadding(0, dp(28), 0, 0);
-        isi.addView(kaki);
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(isi);
-        setContentView(scroll);
-    }
+    private SharedPreferences prefs;
 
     private LinearLayout kartu() {
         LinearLayout k = new LinearLayout(this);
         k.setOrientation(LinearLayout.VERTICAL);
-        k.setPadding(dp(18), dp(16), dp(18), dp(16));
-        GradientDrawable d = new GradientDrawable();
-        d.setShape(GradientDrawable.RECTANGLE);
-        d.setCornerRadius(dp(16));
-        d.setColor(Color.WHITE);
-        k.setBackground(d);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(36f);
+        bg.setColor(Color.WHITE);
+        k.setBackground(bg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = 44;
+        k.setLayoutParams(lp);
         return k;
     }
 
-    private TextView judulBagian(String teks) {
-        TextView t = new TextView(this);
-        t.setText(teks);
-        t.setTextColor(Color.GRAY);
-        t.setTextSize(13);
-        t.setPadding(dp(18), dp(26), 0, dp(8));
-        return t;
+    private void baris(LinearLayout induk, String judul,
+                       String keterangan, View.OnClickListener aksi) {
+        LinearLayout baris = new LinearLayout(this);
+        baris.setOrientation(LinearLayout.HORIZONTAL);
+        baris.setGravity(Gravity.CENTER_VERTICAL);
+        baris.setPadding(44, 38, 44, 38);
+        baris.setClickable(true);
+        baris.setOnClickListener(aksi);
+
+        LinearLayout teks = new LinearLayout(this);
+        teks.setOrientation(LinearLayout.VERTICAL);
+        teks.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView tJudul = new TextView(this);
+        tJudul.setText(judul);
+        tJudul.setTextSize(17f);
+        tJudul.setTextColor(Color.BLACK);
+        teks.addView(tJudul);
+
+        TextView tKet = new TextView(this);
+        tKet.setText(keterangan);
+        tKet.setTextSize(13f);
+        tKet.setTextColor(Color.parseColor("#8E8E93"));
+        tKet.setPadding(0, 6, 0, 0);
+        teks.addView(tKet);
+
+        baris.addView(teks);
+
+        TextView panah = new TextView(this);
+        panah.setText("›");
+        panah.setTextSize(26f);
+        panah.setTextColor(Color.parseColor("#C7C7CC"));
+        baris.addView(panah);
+
+        induk.addView(baris);
     }
 
-    private int dp(int nilai) {
-        return Math.round(nilai * getResources().getDisplayMetrics().density);
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        prefs = getSharedPreferences("itama", MODE_PRIVATE);
+
+        LinearLayout kolom = new LinearLayout(this);
+        kolom.setOrientation(LinearLayout.VERTICAL);
+        kolom.setPadding(56, 120, 56, 100);
+        kolom.setBackgroundColor(Color.parseColor("#F2F2F7"));
+
+        TextView judul = new TextView(this);
+        judul.setText("Pengaturan");
+        judul.setTextSize(34f);
+        judul.setTypeface(Typeface.DEFAULT_BOLD);
+        judul.setTextColor(Color.BLACK);
+        judul.setPadding(8, 0, 0, 48);
+        kolom.addView(judul);
+
+        LinearLayout kartuTampilan = kartu();
+
+        baris(kartuTampilan, "Ganti Wallpaper",
+                "Pilih gambar dari galeri", v -> {
+                    Intent pilih = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    pilih.setType("image/*");
+                    pilih.addCategory(Intent.CATEGORY_OPENABLE);
+                    pilih.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    pilih.addFlags(
+                            Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    startActivityForResult(pilih, 77);
+                });
+
+        LinearLayout barisNama = new LinearLayout(this);
+        barisNama.setOrientation(LinearLayout.HORIZONTAL);
+        barisNama.setGravity(Gravity.CENTER_VERTICAL);
+        barisNama.setPadding(44, 38, 44, 38);
+
+        TextView tNama = new TextView(this);
+        tNama.setText("Tampilkan Nama Aplikasi");
+        tNama.setTextSize(17f);
+        tNama.setTextColor(Color.BLACK);
+        tNama.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        barisNama.addView(tNama);
+
+        Switch saklar = new Switch(this);
+        saklar.setChecked(prefs.getBoolean("tampil_nama", true));
+        saklar.setOnCheckedChangeListener((button, nyala) -> {
+            prefs.edit().putBoolean("tampil_nama", nyala).apply();
+            Toast.makeText(this,
+                    "Balik ke layar utama buat lihat hasilnya",
+                    Toast.LENGTH_SHORT).show();
+        });
+        barisNama.addView(saklar);
+        kartuTampilan.addView(barisNama);
+        kolom.addView(kartuTampilan);
+
+        LinearLayout kartuTentang = kartu();
+        baris(kartuTentang, "Tentang iTama", "Versi 1.0", v ->
+                startActivity(new Intent(this, AboutActivity.class)));
+        kolom.addView(kartuTentang);
+
+        TextView kaki = new TextView(this);
+        kaki.setText("iTama by Tama-ID");
+        kaki.setTextSize(13f);
+        kaki.setGravity(Gravity.CENTER);
+        kaki.setTextColor(Color.parseColor("#8E8E93"));
+        kolom.addView(kaki);
+
+        ScrollView gulir = new ScrollView(this);
+        gulir.setBackgroundColor(Color.parseColor("#F2F2F7"));
+        gulir.addView(kolom);
+        setContentView(gulir);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode,
+                                    Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 77 && resultCode == RESULT_OK && data != null) {
+            Uri uri = data.getData();
+            if (uri == null) return;
+            try {
+                getContentResolver().takePersistableUriPermission(uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception e) {
+            }
+            prefs.edit().putString("wallpaper_uri", uri.toString()).apply();
+            Toast.makeText(this, "Wallpaper diganti",
+                    Toast.LENGTH_SHORT).show();
+        }
     }
 }

@@ -68,5 +68,9 @@
             android:name=".MailActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ClockActivity"
+            android:exported="false" />
+
     </application>
 </manifest>

@@ -617,17 +617,11 @@ public class MainActivity extends Activity {
                         Uri.parse("https://www.google.com/search?q=cuaca+hari+ini")),
                         nama);
                 break;
-            case "Kalkulator":
-                if (!bukaPaket("com.google.android.calculator")) {
-                    Toast.makeText(this, "Kalkulator nggak ketemu bung",
-                            Toast.LENGTH_SHORT).show();
-                }
+                        case "Kalkulator":
+                startActivity(new Intent(this, CalculatorActivity.class));
                 break;
             case "Catatan":
-                Intent catatan = new Intent(Intent.ACTION_SEND);
-                catatan.setType("text/plain");
-                catatan.putExtra(Intent.EXTRA_TEXT, "");
-                bukaIntent(Intent.createChooser(catatan, "Catatan"), nama);
+                startActivity(new Intent(this, NotesActivity.class));
                 break;
             case "Pengingat":
             case "Kalender":

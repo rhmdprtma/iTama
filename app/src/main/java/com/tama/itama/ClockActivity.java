@@ -3,215 +3,281 @@ package com.tama.itama;
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
 public class ClockActivity extends Activity {
 
-    private final Handler handler = new Handler();
+    private static final String[][] KOTA = {
+            {"Bekasi", "Asia/Jakarta"}, {"Jakarta", "Asia/Jakarta"},
+            {"Makassar", "Asia/Makassar"}, {"Jayapura", "Asia/Jayapura"},
+            {"Singapura", "Asia/Singapore"}, {"Tokyo", "Asia/Tokyo"},
+            {"London", "Europe/London"}, {"New York", "America/New_York"},
+            {"Los Angeles", "America/Los_Angeles"}
+    };
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final ArrayList<TextView> jamKota = new ArrayList<>();
     private int tab = 0;
-    private long stopMulai = 0;
-    private long stopTotal = 0;
-    private boolean stopJalan = false;
-    private int timerSisa = 0;
-    private boolean timerJalan = false;
+    private long stopMulai, stopTotal;
+    private boolean stopJalan;
+    private long timerSisa;      // milidetik
+    private long timerSelesai;   // waktu habis menurut elapsedRealtime
+    private boolean timerJalan;
+    private Ringtone bunyi;
+    private TextView angka, tombolMulai;
 
     private final Runnable detak = new Runnable() {
         @Override
         public void run() {
-            tampil();
-            handler.postDelayed(this, 500);
+            segarkan();
+            handler.postDelayed(this, tab == 1 && stopJalan ? 30 : 200);
         }
     };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        tampil();
+        bangun();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         handler.post(detak);
     }
 
     @Override
-    protected void onDestroy() {
+    protected void onPause() {
         handler.removeCallbacks(detak);
-        super.onDestroy();
+        hentikanBunyi();
+        super.onPause();
     }
 
     private int dp(int v) {
-        return (int) (v * getResources().getDisplayMetrics().density);
+        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
-    private TextView teks(String s, int ukuran, int warna, boolean tebal) {
+    private TextView teks(String s, int ukuran, int warna) {
         TextView t = new TextView(this);
         t.setText(s);
         t.setTextSize(ukuran);
         t.setTextColor(warna);
-        if (tebal) t.setTypeface(Typeface.DEFAULT_BOLD);
         return t;
     }
 
-    private String jamDi(String zona) {
-        SimpleDateFormat f = new SimpleDateFormat("HH.mm", Locale.getDefault());
-        f.setTimeZone(TimeZone.getTimeZone(zona));
-        return f.format(new Date());
-    }
+    private void bangun() {
+        jamKota.clear();
+        angka = null;
+        tombolMulai = null;
 
-    private void tampil() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.BLACK);
-        root.setPadding(dp(20), dp(48), dp(20), dp(20));
+        root.setPadding(dp(20), dp(40), dp(20), dp(16));
+
+        TextView kembali = teks("‹  Kembali", 17, Color.parseColor("#FF9F0A"));
+        kembali.setPadding(0, dp(8), 0, dp(8));
+        kembali.setOnClickListener(v -> finish());
+        root.addView(kembali);
 
         String[] judulTab = {"Jam Dunia", "Stopwatch", "Timer"};
-        root.addView(teks(judulTab[tab], 34, Color.WHITE, true));
+        TextView judul = teks(judulTab[tab], 34, Color.WHITE);
+        judul.setTypeface(Typeface.DEFAULT_BOLD);
+        root.addView(judul);
 
         LinearLayout isi = new LinearLayout(this);
         isi.setOrientation(LinearLayout.VERTICAL);
-        isi.setPadding(0, dp(20), 0, 0);
-        root.addView(isi, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        isi.setGravity(tab == 0 ? Gravity.TOP : Gravity.CENTER);
+        root.addView(isi, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        if (tab == 0) {
-            String[][] kota = {
-                    {"Bekasi", "Asia/Jakarta"},
-                    {"Jakarta", "Asia/Jakarta"},
-                    {"Makassar", "Asia/Makassar"},
-                    {"Jayapura", "Asia/Jayapura"},
-                    {"Singapura", "Asia/Singapore"},
-                    {"Tokyo", "Asia/Tokyo"},
-                    {"London", "Europe/London"},
-                    {"New York", "America/New_York"},
-                    {"Los Angeles", "America/Los_Angeles"}
-            };
-            ScrollView scroll = new ScrollView(this);
-            LinearLayout daftar = new LinearLayout(this);
-            daftar.setOrientation(LinearLayout.VERTICAL);
-            scroll.addView(daftar);
-            isi.addView(scroll);
-            for (String[] k : kota) {
-                LinearLayout baris = new LinearLayout(this);
-                baris.setGravity(Gravity.CENTER_VERTICAL);
-                baris.setPadding(0, dp(12), 0, dp(12));
-                baris.addView(teks(k[0], 22, Color.WHITE, false),
-                        new LinearLayout.LayoutParams(0,
-                                LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-                baris.addView(teks(jamDi(k[1]), 44, Color.WHITE, false));
-                daftar.addView(baris);
-                View garis = new View(this);
-                garis.setBackgroundColor(Color.parseColor("#2C2C2E"));
-                daftar.addView(garis, new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
-            }
-        } else if (tab == 1) {
-            long ms = stopTotal + (stopJalan
-                    ? SystemClock.elapsedRealtime() - stopMulai : 0);
-            String waktu = String.format(Locale.getDefault(),
-                    "%02d:%02d.%02d", ms / 60000, (ms / 1000) % 60,
-                    (ms / 10) % 100);
-            TextView besar = teks(waktu, 64, Color.WHITE, false);
-            besar.setGravity(Gravity.CENTER);
-            besar.setPadding(0, dp(60), 0, dp(60));
-            isi.addView(besar);
-
-            LinearLayout tombol = new LinearLayout(this);
-            TextView reset = teks("Reset", 17, Color.WHITE, false);
-            reset.setGravity(Gravity.CENTER);
-            reset.setPadding(dp(20), dp(16), dp(20), dp(16));
-            reset.setOnClickListener(v -> {
-                stopJalan = false;
-                stopTotal = 0;
-                tampil();
-            });
-            tombol.addView(reset, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-
-            TextView mulai = teks(stopJalan ? "Stop" : "Mulai", 17,
-                    stopJalan ? Color.parseColor("#FF453A")
-                            : Color.parseColor("#30D158"), false);
-            mulai.setGravity(Gravity.CENTER);
-            mulai.setPadding(dp(20), dp(16), dp(20), dp(16));
-            mulai.setOnClickListener(v -> {
-                if (stopJalan) {
-                    stopTotal += SystemClock.elapsedRealtime() - stopMulai;
-                    stopJalan = false;
-                } else {
-                    stopMulai = SystemClock.elapsedRealtime();
-                    stopJalan = true;
-                }
-                tampil();
-            });
-            tombol.addView(mulai, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-            isi.addView(tombol);
-        } else {
-            if (timerJalan && timerSisa > 0) {
-                timerSisa--;
-                if (timerSisa == 0) timerJalan = false;
-            }
-            String waktu = String.format(Locale.getDefault(),
-                    "%02d:%02d", timerSisa / 60, timerSisa % 60);
-            TextView besar = teks(waktu, 72,
-                    Color.parseColor("#FF9F0A"), false);
-            besar.setGravity(Gravity.CENTER);
-            besar.setPadding(0, dp(40), 0, dp(30));
-            isi.addView(besar);
-
-            LinearLayout pilihan = new LinearLayout(this);
-            int[] menit = {1, 5, 10, 30};
-            for (int m : menit) {
-                TextView p = teks(m + " mnt", 16, Color.WHITE, false);
-                p.setGravity(Gravity.CENTER);
-                p.setPadding(dp(8), dp(12), dp(8), dp(12));
-                p.setOnClickListener(v -> {
-                    timerSisa = m * 60;
-                    timerJalan = false;
-                    tampil();
-                });
-                pilihan.addView(p, new LinearLayout.LayoutParams(0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-            }
-            isi.addView(pilihan);
-
-            TextView mulai = teks(timerJalan ? "Jeda" : "Mulai", 20,
-                    Color.parseColor("#30D158"), true);
-            mulai.setGravity(Gravity.CENTER);
-            mulai.setPadding(dp(20), dp(24), dp(20), dp(16));
-            mulai.setOnClickListener(v -> {
-                if (timerSisa > 0) timerJalan = !timerJalan;
-                tampil();
-            });
-            isi.addView(mulai);
-        }
+        if (tab == 0) isiDunia(isi);
+        else isiPenghitung(isi);
 
         LinearLayout bawah = new LinearLayout(this);
-        String[] namaTab = {"🌐 Dunia", "⏱ Stopwatch", "⏲ Timer"};
+        String[] namaTab = {"Jam Dunia", "Stopwatch", "Timer"};
         for (int i = 0; i < 3; i++) {
             final int idx = i;
             TextView t = teks(namaTab[i], 13,
-                    tab == i ? Color.parseColor("#FF9F0A")
-                            : Color.parseColor("#8E8E93"), false);
+                    Color.parseColor(tab == i ? "#FF9F0A" : "#8E8E93"));
             t.setGravity(Gravity.CENTER);
-            t.setPadding(0, dp(12), 0, dp(8));
+            t.setPadding(0, dp(14), 0, dp(12));
             t.setOnClickListener(v -> {
                 tab = idx;
-                tampil();
+                bangun();
             });
-            bawah.addView(t, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            bawah.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         }
         root.addView(bawah);
 
         setContentView(root);
+        segarkan();
+    }
+
+    private void isiDunia(LinearLayout isi) {
+        ScrollView gulir = new ScrollView(this);
+        LinearLayout daftar = new LinearLayout(this);
+        daftar.setOrientation(LinearLayout.VERTICAL);
+        gulir.addView(daftar);
+        isi.addView(gulir);
+
+        for (String[] k : KOTA) {
+            LinearLayout baris = new LinearLayout(this);
+            baris.setGravity(Gravity.CENTER_VERTICAL);
+            baris.setPadding(0, dp(10), 0, dp(10));
+            baris.addView(teks(k[0], 22, Color.WHITE),
+                    new LinearLayout.LayoutParams(0, -2, 1));
+            TextView jam = teks("", 44, Color.WHITE);
+            jam.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+            jamKota.add(jam);
+            baris.addView(jam);
+            daftar.addView(baris);
+
+            View garis = new View(this);
+            garis.setBackgroundColor(Color.parseColor("#2C2C2E"));
+            daftar.addView(garis, new LinearLayout.LayoutParams(-1, dp(1)));
+        }
+    }
+
+    private void isiPenghitung(LinearLayout isi) {
+        angka = teks("", 68, Color.WHITE);
+        angka.setTypeface(Typeface.MONOSPACE);
+        angka.setGravity(Gravity.CENTER);
+        angka.setPadding(0, 0, 0, dp(40));
+        isi.addView(angka, new LinearLayout.LayoutParams(-1, -2));
+
+        if (tab == 2) {
+            LinearLayout pilihan = new LinearLayout(this);
+            int[] menit = {1, 5, 10, 30};
+            for (int m : menit) {
+                TextView p = teks(m + " mnt", 16, Color.WHITE);
+                p.setGravity(Gravity.CENTER);
+                p.setPadding(0, dp(12), 0, dp(12));
+                p.setOnClickListener(v -> {
+                    hentikanBunyi();
+                    timerJalan = false;
+                    timerSisa = m * 60000L;
+                    segarkan();
+                });
+                pilihan.addView(p, new LinearLayout.LayoutParams(0, -2, 1));
+            }
+            isi.addView(pilihan);
+        }
+
+        LinearLayout tombol = new LinearLayout(this);
+        tombol.setGravity(Gravity.CENTER);
+        tombol.setPadding(0, dp(30), 0, 0);
+
+        TextView reset = bulat("Reset", "#333333");
+        reset.setOnClickListener(v -> {
+            if (tab == 1) {
+                stopJalan = false;
+                stopTotal = 0;
+            } else {
+                hentikanBunyi();
+                timerJalan = false;
+                timerSisa = 0;
+            }
+            segarkan();
+        });
+        tombol.addView(reset, new LinearLayout.LayoutParams(dp(84), dp(84)));
+
+        tombol.addView(new View(this), new LinearLayout.LayoutParams(dp(100), 1));
+
+        tombolMulai = bulat("Mulai", "#0A3D1C");
+        tombolMulai.setOnClickListener(v -> mulaiAtauJeda());
+        tombol.addView(tombolMulai, new LinearLayout.LayoutParams(dp(84), dp(84)));
+        isi.addView(tombol);
+    }
+
+    private TextView bulat(String s, String warna) {
+        TextView t = teks(s, 17, Color.WHITE);
+        t.setGravity(Gravity.CENTER);
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(Color.parseColor(warna));
+        t.setBackground(d);
+        return t;
+    }
+
+    private void mulaiAtauJeda() {
+        long kini = SystemClock.elapsedRealtime();
+        if (tab == 1) {
+            if (stopJalan) stopTotal += kini - stopMulai;
+            else stopMulai = kini;
+            stopJalan = !stopJalan;
+        } else if (timerJalan) {
+            timerSisa = timerSelesai - kini;
+            timerJalan = false;
+        } else if (timerSisa > 0) {
+            timerSelesai = kini + timerSisa;
+            timerJalan = true;
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+        handler.removeCallbacks(detak);
+        handler.post(detak);
+    }
+
+    private void segarkan() {
+        long kini = SystemClock.elapsedRealtime();
+
+        if (timerJalan && kini >= timerSelesai) {
+            timerJalan = false;
+            timerSisa = 0;
+            bunyi = RingtoneManager.getRingtone(this,
+                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
+            if (bunyi != null) bunyi.play();
+        }
+        if (!timerJalan) {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+
+        if (tab == 0) {
+            SimpleDateFormat f = new SimpleDateFormat("HH.mm", Locale.getDefault());
+            Date sekarang = new Date();
+            for (int i = 0; i < jamKota.size(); i++) {
+                f.setTimeZone(TimeZone.getTimeZone(KOTA[i][1]));
+                jamKota.get(i).setText(f.format(sekarang));
+            }
+            return;
+        }
+
+        boolean jalan;
+        if (tab == 1) {
+            jalan = stopJalan;
+            long ms = stopTotal + (stopJalan ? kini - stopMulai : 0);
+            angka.setText(String.format(Locale.US, "%02d:%02d.%02d",
+                    ms / 60000, ms / 1000 % 60, ms / 10 % 100));
+        } else {
+            jalan = timerJalan;
+            long ms = timerJalan ? timerSelesai - kini : timerSisa;
+            long detik = (ms + 999) / 1000;
+            angka.setText(String.format(Locale.US, "%02d:%02d", detik / 60, detik % 60));
+        }
+        tombolMulai.setText(jalan ? (tab == 1 ? "Stop" : "Jeda") : "Mulai");
+    }
+
+    private void hentikanBunyi() {
+        if (bunyi != null) {
+            bunyi.stop();
+            bunyi = null;
+        }
     }
 }

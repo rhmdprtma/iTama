@@ -1395,7 +1395,10 @@ private void menuHapus(String nama, android.view.View kotak) {
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         statusBar.addView(operator);
         TextView sinyal = new TextView(this);
-        sinyal.setText("▂▄▆█  " + (wifiNyala() ? "🛜  " : "") + baterai());
+        sinyal.setText("");
+        IkonStatus ikonStatus = new IkonStatus(wifiNyala(), persenAngka());
+        ikonStatus.setBounds(0, 0, dp(118), dp(20));
+        sinyal.setCompoundDrawables(ikonStatus, null, null, null);
         sinyal.setTextColor(Color.WHITE);
         sinyal.setTextSize(13);
         sinyal.setTypeface(Typeface.DEFAULT_BOLD);
@@ -2356,7 +2359,15 @@ private void menuHapus(String nama, android.view.View kotak) {
         return new SimpleDateFormat("HH.mm", Locale.getDefault())
                 .format(new Date());
     }
-
+    private int persenAngka() {
+        Intent status = registerReceiver(null,
+                new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        if (status == null) return 0;
+        int level = status.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+        int skala = status.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+        return (level >= 0 && skala > 0)
+                ? Math.round(level * 100f / skala) : 0;
+    }
     private String baterai() {
         Intent status = registerReceiver(null,
                 new IntentFilter(Intent.ACTION_BATTERY_CHANGED));

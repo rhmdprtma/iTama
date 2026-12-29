@@ -17,6 +17,13 @@ jobs:
       - name: Ambil kode
         uses: actions/checkout@v4
 
+      - name: Baca versi
+        id: versi
+        run: |
+          V=$(grep -oP 'versionName "\K[^"]+' app/build.gradle)
+          echo "versi=$V" >> "$GITHUB_OUTPUT"
+          echo "Versi iTama: $V"
+
       - name: Pasang Java 17
         uses: actions/setup-java@v4
         with:
@@ -65,13 +72,13 @@ jobs:
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK"
 
       - name: Siapkan nama APK
-        run: cp app/build/outputs/apk/release/app-release.apk iTama-v1.4.0.apk
+        run: cp app/build/outputs/apk/release/app-release.apk iTama-v${{ steps.versi.outputs.versi }}.apk
 
       - name: Unggah APK
         uses: actions/upload-artifact@v4
         with:
-          name: iTama-v1.4.0-APK
-          path: iTama-v1.4.0.apk
+          name: iTama-v${{ steps.versi.outputs.versi }}-APK
+          path: iTama-v${{ steps.versi.outputs.versi }}.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -79,27 +86,26 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.0
-          name: iTama v1.4.0
+          tag_name: v${{ steps.versi.outputs.versi }}
+          name: iTama v${{ steps.versi.outputs.versi }}
           body: |
-            iTama v1.4.0 by Tama-ID.
+            iTama v${{ steps.versi.outputs.versi }} by Tama-ID.
 
             iPhone-inspired Android Launcher.
             Minimum Android: 10 (API 29).
             Java 17.
 
             Baru di versi ini:
-            - Saklar Mode iPhone di Pengaturan.
-              Aktifkan untuk menjadikan iTama tampilan utama,
-              nonaktifkan untuk kembali ke tampilan Android asli.
-            - Ikon bawaan yang dihapus tidak muncul lagi
-              setelah aplikasi dibuka ulang.
-            - Tampilkan Lagi Aplikasi sekarang memulihkan
-              semua ikon, termasuk ikon bawaan.
+            - Sekarang bisa dipasang langsung, tanpa
+              mematikan Play Protect. Izin membaca SMS
+              sudah dicabut, jadi Google tidak lagi
+              memblokir iTama saat dipasang.
+            - Aplikasi Pesan sekarang membuka aplikasi
+              pesan bawaan HP kamu.
 
             Catatan: pengguna versi sebelum v1.3.0 perlu
             uninstall dulu sekali saja. Pengguna v1.3.0
-            bisa langsung update ditimpa.
-          files: iTama-v1.4.0.apk
+            ke atas bisa langsung update ditimpa.
+          files: iTama-v${{ steps.versi.outputs.versi }}.apk
           fail_on_unmatched_files: true
           make_latest: true

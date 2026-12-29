@@ -62,7 +62,7 @@ public class AboutActivity extends Activity {
         kolom.addView(logo);
 
         kolom.addView(teks("iTama", 40f, "#FFFFFF", true, 56));
-        kolom.addView(teks("Versi 1.0", 16f, "#C9D4FF", false, 10));
+        kolom.addView(teks("Versi 1.4.0", 16f, "#C9D4FF", false, 10));
 
         kolom.addView(teks(
                 "Launcher Android dengan tampilan iPhone dan efek liquid glass. "
@@ -77,6 +77,9 @@ public class AboutActivity extends Activity {
         kolom.addView(teks("Pengembang", 13f, "#9FB0E8", false, 90));
         kolom.addView(teks("Rahmad Pratama", 22f, "#FFFFFF", true, 8));
         kolom.addView(teks("by Tama-ID", 14f, "#C9D4FF", false, 8));
+        kolom.addView(teks("github.com/rhmdprtma/iTama", 13f, "#9FB0E8", false, 14));
+        kolom.addView(teks("Android 10 ke atas · Java 17", 13f, "#9FB0E8", false, 8));
+        kolom.addView(teks("Bukan produk Apple dan tidak berafiliasi dengan Apple Inc.", 12f, "#7E90CC", false, 28));
 
         TextView kembali = new TextView(this);
         kembali.setText("Kembali");

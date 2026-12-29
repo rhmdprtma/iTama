@@ -45,6 +45,20 @@
   @keyframes sweep { 0%{left:-80%} 55%,100%{left:130%} }
   .free { margin-top:14px; font-size:14px; opacity:.72; }
 
+  /* Kartu peringatan Play Protect */
+  .warn { max-width:520px; margin:26px auto 0; text-align:left;
+    background:rgba(255,193,7,.1); border:1px solid rgba(255,193,7,.45);
+    border-radius:20px; backdrop-filter:blur(12px); overflow:hidden; }
+  .warn summary { padding:16px 18px; font-size:15px; font-weight:700; cursor:pointer; list-style:none; }
+  .warn summary::-webkit-details-marker { display:none; }
+  .warn summary::after { content:"›"; float:right; font-size:20px; transition:transform .3s ease; }
+  .warn[open] summary::after { transform:rotate(90deg); }
+  .warn .isi { padding:0 18px 18px; font-size:14px; line-height:1.65; opacity:.94; }
+  .warn ol { margin:10px 0 10px 20px; }
+  .warn li { margin-bottom:6px; }
+  .warn .penting { margin-top:10px; padding:10px 12px; border-radius:12px;
+    background:rgba(255,255,255,.1); font-weight:600; }
+
   /* HP */
   .phone-wrap { perspective:1100px; margin-top:58px; }
   .phone { width:270px; height:548px; margin:0 auto; position:relative;
@@ -73,7 +87,6 @@
   .island.open .msg { opacity:1; }
   .hint { margin-top:14px; font-size:12px; opacity:.65; position:relative; z-index:1; }
 
-  /* Widget */
   .widgets { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px; text-align:left; }
   .widget { border-radius:22px; padding:13px 14px; height:104px;
     background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(14px); }
@@ -150,6 +163,24 @@
   <a class="download" href="https://github.com/rhmdprtma/iTama/releases/latest">Download Gratis</a>
   <p class="free">Gratis untuk semua. Tanpa iklan, tanpa langganan.</p>
 
+  <details class="warn">
+    <summary>⚠️ Muncul tulisan "Aplikasi diblokir" saat memasang?</summary>
+    <div class="isi">
+      <p>Tenang, iTama aman. Tulisan itu dari Google Play Protect, dan ini alasannya:</p>
+      <p style="margin-top:8px">iTama punya aplikasi <strong>Pesan</strong> yang menampilkan SMS asli kamu dengan tampilan ala iPhone. Untuk itu iTama butuh izin membaca SMS. Google otomatis memblokir aplikasi dari luar Play Store yang meminta izin SMS, karena izin itu sering disalahgunakan aplikasi penipuan pencuri kode OTP.</p>
+      <p style="margin-top:8px">iTama tidak mengirim SMS kamu ke mana pun. Semua kodenya terbuka dan bisa diperiksa siapa saja di GitHub.</p>
+      <p style="margin-top:12px"><strong>Cara memasang:</strong></p>
+      <ol>
+        <li>Buka <strong>Play Store</strong>, ketuk foto profil kamu</li>
+        <li>Ketuk <strong>Play Protect</strong>, lalu ketuk ikon gir ⚙️</li>
+        <li>Matikan <strong>Pindai aplikasi dengan Play Protect</strong></li>
+        <li>Pasang iTama seperti biasa</li>
+        <li>Setelah terpasang, <strong>nyalakan lagi</strong> Play Protect-nya</li>
+      </ol>
+      <p class="penting">Langkah terakhir penting ya, supaya HP kamu tetap terlindungi dari aplikasi lain.</p>
+    </div>
+  </details>
+
   <div class="phone-wrap">
     <div class="phone" id="phone">
       <div class="statusbar">
@@ -221,7 +252,6 @@
 </main>
 
 <script>
-  // Efek mengetik
   const texts = ["Pengalaman ala iPhone, di Android kamu.","Liquid glass yang bening dan hidup.","Dynamic Island beneran jalan.","Gratis. Tanpa iklan. Selamanya."];
   const typed = document.getElementById("typed");
   let ti = 0, ci = 0, deleting = false;
@@ -234,7 +264,6 @@
   }
   type();
 
-  // Jam dan tanggal asli di HP
   function updateClock() {
     const now = new Date();
     let h = now.getHours() % 12; if (h === 0) h = 12;
@@ -247,12 +276,10 @@
   updateClock();
   setInterval(updateClock, 10000);
 
-  // Dynamic Island
   document.getElementById("island").addEventListener("click", function () {
     this.classList.toggle("open");
   });
 
-  // Logo dan HP miring mengikuti jari / mouse
   const logo = document.getElementById("logo");
   const phone = document.getElementById("phone");
   document.addEventListener("pointermove", function (e) {
@@ -262,7 +289,6 @@
     phone.style.transform = "rotateY(" + x * 14 + "deg) rotateX(" + y * -10 + "deg)";
   });
 
-  // Kartu muncul saat di-scroll
   const io = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) { if (en.isIntersecting) en.target.classList.add("show"); });
   }, { threshold: .2 });

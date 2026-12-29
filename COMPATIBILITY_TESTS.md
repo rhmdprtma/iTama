@@ -1,46 +1,88 @@
-# iTama compatibility and release checks
+<div align="center">
 
-## Build configuration
+# 🧪 iTama Compatibility Tests
 
-- Minimum SDK: 29 (Android 10)
-- Compile SDK: 34
-- Target SDK: 34
-- Java source/target: 17
-- Application ID: `com.tama.itama`
+### Kompatibilitas dan pemeriksaan rilis
 
-## Changes in 1.2.0
+[[Versi](https://img.shields.io/badge/Versi-v1.4.0-007AFF?style=for-the-badge)](https://github.com/rhmdprtma/iTama/releases/latest)
+[[Android](https://img.shields.io/badge/Android-10%2B-30D158?style=for-the-badge&logo=android&logoColor=white)](#)
+[[Build](https://img.shields.io/badge/Build-GitHub_Actions-FF9F0A?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/rhmdprtma/iTama/actions)
 
-- Replaced broad file-list access with Android Storage Access Framework document selection.
-- Added Android 14+ partial-photo access handling.
-- Added URI read/write grants and pending-media finalization for external camera capture.
-- Changed music playback to asynchronous preparation and added safer player cleanup.
-- Removed broad `QUERY_ALL_PACKAGES`; launcher app discovery is declared through `<queries>`.
-- Added runtime camera permission handling for the flashlight and selects a camera that actually has a flash.
-- Avoided building the launcher view twice during the initial Activity lifecycle.
-- Corrected the in-app update check version to `v1.2.0`.
+[⬅️ Kembali ke README](README.md) · [⬇️ Download iTama](https://github.com/rhmdprtma/iTama/releases/latest)
 
-## Required device test matrix
+</div>
 
-These checks must be run on real devices or emulators before calling the release stable:
+---
 
-- [ ] Android 10 (API 29): set iTama as default Home; open apps; choose wallpaper; browse a document; open photos and music.
-- [ ] Android 11–12 (API 30–32): repeat launcher and storage checks; verify permission denial/re-grant behavior.
-- [ ] Android 13 (API 33): grant/revoke photo and audio permissions; verify media lists.
-- [ ] Android 14 (API 34): test full photo access and selected-photo access separately.
-- [ ] Android 15–16: verify launcher startup, edge layout, app discovery, notifications, and system settings shortcuts.
-- [ ] Test flashlight on a device with flash and on a device without flash.
-- [ ] Test camera capture with at least two different camera applications.
-- [ ] Test music playback, pause/resume, next/previous, and completion.
-- [ ] Test reboot, default-launcher selection, returning from Settings, and low-memory recovery.
-- [ ] Check logcat for crashes, permission exceptions, and leaked Activity/MediaPlayer instances.
+## ⚙️ Konfigurasi Build
 
-## Known platform boundaries
+| Pengaturan | Nilai |
+| --- | --- |
+| Minimum SDK | 29 (Android 10) |
+| Compile SDK | 34 |
+| Target SDK | 34 |
+| Java | 17 |
+| Application ID | `com.tama.itama` |
+| Build dan rilis | GitHub Actions, APK ditandatangani keystore resmi |
 
-- iTama is an Android launcher, not iOS. It cannot replace Android firmware, the vendor System UI, or privileged lock-screen/system components on ordinary non-rooted devices.
-- Wi-Fi, Bluetooth, airplane mode, mobile data, rotation, and some other protected settings open Android's own settings screens where Android does not permit a third-party launcher to toggle them directly.
-- SMS inbox access is subject to Android restricted-permission behavior and Google Play policy. A full SMS replacement requires the platform's default-SMS role and its required components.
-- Device-specific behavior still depends on the manufacturer, Android build, and available hardware.
+## 🆕 Perubahan per Versi
 
-## Verification status
+### v1.4.0
+- Saklar **Mode iPhone** di Pengaturan: aktifkan untuk menjadikan iTama tampilan utama, nonaktifkan untuk kembali ke tampilan Android asli.
+- Ikon bawaan yang dihapus tidak muncul lagi setelah aplikasi dibuka ulang.
+- **Tampilkan Lagi Aplikasi** sekarang memulihkan semua ikon, termasuk ikon bawaan.
+- File rilis bernama `iTama-v1.4.0.apk`.
 
-The manifest XML and source-level structural checks were run during preparation. A complete Android Gradle build and physical-device test have **not** been run in this environment because the Android SDK and Gradle executable are unavailable here. GitHub Actions must complete successfully, followed by the device test matrix above, before this version is considered verified.
+### v1.3.0
+- APK rilis ditandatangani dengan keystore resmi Tama-ID, sehingga update berikutnya bisa langsung ditimpa.
+- Pengguna versi sebelum v1.3.0 perlu uninstall dulu sekali saja.
+
+### v1.2.0
+- Akses file diganti ke Android Storage Access Framework.
+- Penanganan akses foto sebagian di Android 14+.
+- Izin baca/tulis URI dan penyelesaian media untuk kamera eksternal.
+- Pemutaran musik asinkron dengan pembersihan player yang lebih aman.
+- Izin luas `QUERY_ALL_PACKAGES` dihapus; pencarian aplikasi dideklarasikan lewat `<queries>`.
+- Izin kamera runtime untuk senter, memilih kamera yang benar-benar punya flash.
+- Tampilan launcher tidak lagi dibangun dua kali saat Activity pertama kali jalan.
+- Versi pada pemeriksaan update diperbaiki ke `v1.2.0`.
+
+## 📱 Matriks Tes Perangkat
+
+Pemeriksaan ini harus dijalankan di HP asli atau emulator sebelum rilis disebut stabil:
+
+- [ ] **Android 10 (API 29)**: jadikan iTama Home utama; buka aplikasi; pilih wallpaper; jelajahi dokumen; buka foto dan musik.
+- [ ] **Android 11–12 (API 30–32)**: ulangi tes launcher dan penyimpanan; periksa perilaku izin ditolak lalu diberikan lagi.
+- [ ] **Android 13 (API 33)**: berikan dan cabut izin foto dan audio; periksa daftar media.
+- [ ] **Android 14 (API 34)**: tes akses foto penuh dan akses foto terpilih secara terpisah.
+- [ ] **Android 15–16**: periksa startup launcher, tata letak tepi layar, pencarian aplikasi, notifikasi, dan pintasan pengaturan sistem.
+- [ ] Tes senter di HP ber-flash dan HP tanpa flash.
+- [ ] Tes ambil foto dengan minimal dua aplikasi kamera berbeda.
+- [ ] Tes musik: putar, jeda/lanjut, berikutnya/sebelumnya, dan selesai.
+- [ ] Tes restart HP, pemilihan launcher utama, kembali dari Pengaturan, dan pemulihan memori rendah.
+- [ ] Periksa logcat: crash, pengecualian izin, dan kebocoran Activity/MediaPlayer.
+
+## 🚧 Batas Platform
+
+- iTama adalah launcher Android, bukan iOS. Ia tidak bisa mengganti firmware Android, System UI bawaan pabrik, atau komponen lock screen istimewa di HP non-root biasa.
+- Wi-Fi, Bluetooth, mode pesawat, data seluler, rotasi, dan beberapa pengaturan terlindungi membuka layar pengaturan Android sendiri, karena Android tidak mengizinkan launcher pihak ketiga mengubahnya langsung.
+- Akses kotak masuk SMS tunduk pada aturan izin terbatas Android dan kebijakan Google Play. Pengganti SMS penuh membutuhkan peran default-SMS beserta komponen wajibnya.
+- Perilaku tiap HP tetap bergantung pada pabrikan, versi Android, dan perangkat keras yang tersedia.
+
+## ✅ Status Verifikasi
+
+| Pemeriksaan | Status |
+| --- | --- |
+| Struktur manifest dan kode sumber | ✅ Diperiksa |
+| Build APK rilis di GitHub Actions | ✅ Berhasil, APK `iTama-v1.4.0.apk` terbit |
+| Tes matriks perangkat di atas | ⏳ Belum dijalankan satu per satu |
+
+Rilis dianggap terverifikasi penuh setelah matriks tes perangkat selesai dijalankan.
+
+---
+
+<div align="center">
+
+[⬅️ Kembali ke README](README.md) · Dibuat oleh **Tama-ID**
+
+</div>

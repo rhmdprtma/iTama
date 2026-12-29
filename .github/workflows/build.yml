@@ -67,7 +67,7 @@ jobs:
       - name: Unggah APK
         uses: actions/upload-artifact@v4
         with:
-          name: iTama-v1.3.0-APK
+          name: iTama-v1.4.0-APK
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
@@ -76,21 +76,27 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.0
-          name: iTama v1.3.0
+          tag_name: v1.4.0
+          name: iTama v1.4.0
           body: |
-            iTama v1.3.0 by Tama-ID.
+            iTama v1.4.0 by Tama-ID.
 
             iPhone-inspired Android Launcher.
             Minimum Android: 10 (API 29).
             Java 17.
 
-            Tampilan bergaya iPhone,
-            dengan fungsi yang berjalan melalui Android.
+            Baru di versi ini:
+            - Saklar Mode iPhone di Pengaturan.
+              Aktifkan untuk menjadikan iTama tampilan utama,
+              nonaktifkan untuk kembali ke tampilan Android asli.
+            - Ikon bawaan yang dihapus tidak muncul lagi
+              setelah aplikasi dibuka ulang.
+            - Tampilkan Lagi Aplikasi sekarang memulihkan
+              semua ikon, termasuk ikon bawaan.
 
-            Catatan: versi ini pertama kali memakai tanda tangan resmi.
-            Pengguna versi lama perlu uninstall dulu sekali ini saja,
-            update berikutnya bisa langsung ditimpa.
+            Catatan: pengguna versi sebelum v1.3.0 perlu
+            uninstall dulu sekali saja. Pengguna v1.3.0
+            bisa langsung update ditimpa.
           files: app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
           make_latest: true

@@ -113,67 +113,67 @@ public class SettingsActivity extends Activity {
 
         // Jaringan
         LinearLayout grup1 = grup();
-        grup1.addView(baris("✈️", "#FF9F0A", "Mode Pesawat", "",
+        grup1.addView(baris("#FF9F0A", "Mode Pesawat", "",
                 v -> buka(Settings.ACTION_AIRPLANE_MODE_SETTINGS)));
         grup1.addView(garis());
-        grup1.addView(baris("🛜", "#0A84FF", "Wi-Fi", "",
+        grup1.addView(baris("#0A84FF", "Wi-Fi", "",
                 v -> buka(Settings.ACTION_WIFI_SETTINGS)));
         grup1.addView(garis());
-        grup1.addView(baris("🔵", "#0A84FF", "Bluetooth", "",
+        grup1.addView(baris("#0A84FF", "Bluetooth", "",
                 v -> buka(Settings.ACTION_BLUETOOTH_SETTINGS)));
         grup1.addView(garis());
-        grup1.addView(baris("📶", "#30D158", "Seluler", "",
+        grup1.addView(baris("#30D158", "Seluler", "",
                 v -> buka(Settings.ACTION_DATA_ROAMING_SETTINGS)));
         kolom.addView(grup1);
 
         // Pemberitahuan dan bunyi
         LinearLayout grup2 = grup();
-        grup2.addView(baris("🔔", "#FF453A", "Pemberitahuan", "",
+        grup2.addView(baris("#FF453A", "Pemberitahuan", "",
                 v -> buka("android.settings.NOTIFICATION_SETTINGS")));
         grup2.addView(garis());
-        grup2.addView(baris("🔊", "#FF453A", "Bunyi & Haptik", "",
+        grup2.addView(baris("#FF453A", "Bunyi & Haptik", "",
                 v -> buka(Settings.ACTION_SOUND_SETTINGS)));
         grup2.addView(garis());
-        grup2.addView(baris("🌙", "#5E5CE6", "Fokus", "",
+        grup2.addView(baris("#5E5CE6", "Fokus", "",
                 v -> buka(Settings.ACTION_SETTINGS)));
         grup2.addView(garis());
-        grup2.addView(baris("⏳", "#5E5CE6", "Durasi Layar", "",
+        grup2.addView(baris("#5E5CE6", "Durasi Layar", "",
                 v -> buka(Settings.ACTION_SETTINGS)));
         kolom.addView(grup2);
 
         // Umum
         LinearLayout grup3 = grup();
-        grup3.addView(baris("⚙️", "#8E8E93", "Umum", "",
+        grup3.addView(baris("#8E8E93", "Umum", "",
                 v -> buka(Settings.ACTION_SETTINGS)));
         grup3.addView(garis());
-        grup3.addView(baris("🎛️", "#8E8E93", "Pusat Kontrol", "",
+        grup3.addView(baris("#8E8E93", "Pusat Kontrol", "",
                 v -> toast("Buka dari layar utama bung")));
         grup3.addView(garis());
-        grup3.addView(baris("☀️", "#0A84FF", "Tampilan & Kecerahan", "",
+        grup3.addView(baris("#0A84FF", "Tampilan & Kecerahan", "",
                 v -> buka(Settings.ACTION_DISPLAY_SETTINGS)));
         grup3.addView(garis());
-        grup3.addView(baris("🖼️", "#64D2FF", "Wallpaper", "Ganti",
+        grup3.addView(baris("#64D2FF", "Wallpaper", "Ganti",
                 v -> pilihWallpaper()));
         grup3.addView(garis());
-        grup3.addView(baris("♿", "#0A84FF", "Aksesibilitas", "",
+        grup3.addView(baris("#0A84FF", "Aksesibilitas", "",
                 v -> buka(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         kolom.addView(grup3);
 
         // iTama
         LinearLayout grup4 = grup();
         boolean modeIphone = isModeIphoneAktif();
-        grup4.addView(baris("📱", "#30D158", "Mode iPhone",
+        grup4.addView(baris("#30D158", "Mode iPhone",
                 modeIphone ? "Aktif" : "Nonaktif",
                 v -> ubahModeIphone(modeIphone)));
         grup4.addView(garis());
         boolean tampilNama = prefs.getBoolean("tampil_nama", true);
-        grup4.addView(baris("🏷️", "#30D158", "Nama Aplikasi",
+        grup4.addView(baris("#30D158", "Nama Aplikasi",
                 tampilNama ? "Tampil" : "Sembunyi", v -> {
                     prefs.edit().putBoolean("tampil_nama", !tampilNama).apply();
                     bangunLayar();
                 }));
         grup4.addView(garis());
-        grup4.addView(baris("👁️", "#BF5AF2", "Tampilkan Lagi Aplikasi",
+        grup4.addView(baris("#BF5AF2", "Tampilkan Lagi Aplikasi",
                 "", v -> {
                     prefs.edit()
                             .putStringSet("sembunyi", new HashSet<>())
@@ -182,22 +182,22 @@ public class SettingsActivity extends Activity {
                     toast("Semua aplikasi ditampilkan lagi bung");
                 }));
         grup4.addView(garis());
-        grup4.addView(baris("🔋", "#30D158", "Baterai", "",
+        grup4.addView(baris("#30D158", "Baterai", "",
                 v -> buka(Settings.ACTION_BATTERY_SAVER_SETTINGS)));
         grup4.addView(garis());
-        grup4.addView(baris("💾", "#8E8E93", "Penyimpanan", "",
+        grup4.addView(baris("#8E8E93", "Penyimpanan", "",
                 v -> buka(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)));
         grup4.addView(garis());
-        grup4.addView(baris("🔒", "#0A84FF", "Privasi & Keamanan", "",
+        grup4.addView(baris("#0A84FF", "Privasi & Keamanan", "",
                 v -> buka(Settings.ACTION_PRIVACY_SETTINGS)));
         kolom.addView(grup4);
 
         // Tentang + kembali asli
         LinearLayout grup5 = grup();
-        grup5.addView(baris("ℹ️", "#8E8E93", "Tentang", "iTama",
+        grup5.addView(baris("#8E8E93", "Tentang", "iTama",
                 v -> toast("iTama, beneran jadi iPhone bung")));
         grup5.addView(garis());
-        grup5.addView(baris("↩️", "#FF453A", "Kembali ke Tampilan Asli", "",
+        grup5.addView(baris("#FF453A", "Kembali ke Tampilan Asli", "",
                 v -> kembaliTampilanAsli()));
         kolom.addView(grup5);
 
@@ -314,7 +314,7 @@ public class SettingsActivity extends Activity {
         return p;
     }
 
-    private LinearLayout baris(String emoji, String warna, String nama,
+    private LinearLayout baris(String warna, String nama,
                                String keterangan, View.OnClickListener aksi) {
         LinearLayout b = new LinearLayout(this);
         b.setOrientation(LinearLayout.HORIZONTAL);
@@ -325,9 +325,7 @@ public class SettingsActivity extends Activity {
         getTheme().resolveAttribute(android.R.attr.selectableItemBackground, sorot, true);
         b.setBackgroundResource(sorot.resourceId);
 
-        TextView ikon = new TextView(this);
-                ikon.setTextSize(17);
-        ikon.setGravity(Gravity.CENTER);
+        View ikon = new View(this);
         ikon.setBackground(new IkonBaris(nama, Color.parseColor(warna)));
         b.addView(ikon, new LinearLayout.LayoutParams(dp(34), dp(34)));
 

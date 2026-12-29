@@ -1,3 +1,4 @@
+```yaml
 name: Rakit APK iTama
 
 on:
@@ -10,6 +11,7 @@ permissions:
 
 jobs:
   build:
+    name: Build iTama APK
     runs-on: ubuntu-latest
 
     steps:
@@ -20,35 +22,60 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
+          cache: gradle
 
       - name: Siapkan Android SDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
 
       - name: Pasang Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.7
+          gradle-version: '8.7'
+
+      - name: Periksa konfigurasi
+        run: |
+          test -f settings.gradle
+          test -f build.gradle
+          test -f app/build.gradle
+          test -f app/src/main/AndroidManifest.xml
 
       - name: Rakit APK
         run: gradle assembleDebug --stacktrace
 
+      - name: Validasi APK
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK"
+
       - name: Unggah APK
         uses: actions/upload-artifact@v4
         with:
-          name: iTama-APK
+          name: iTama-v1.2.0-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Terbitkan Release
+        if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0
-          name: iTama v1.0
+          tag_name: v1.2.0
+          name: iTama v1.2.0
           body: |
-            iTama versi 1.0 by Tama-ID.
+            iTama v1.2.0 by Tama-ID.
 
-            Launcher Android tampilan iPhone dengan liquid glass.
-            Tampilannya iPhone, fungsinya tetap Android.
+            iPhone-inspired Android Launcher.
+            Minimum Android: 10 (API 29).
+            Java 17.
+
+            Tampilan bergaya iPhone,
+            dengan fungsi yang berjalan melalui Android.
           files: app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
+          make_latest: true

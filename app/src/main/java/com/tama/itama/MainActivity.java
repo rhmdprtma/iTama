@@ -400,7 +400,10 @@ public class MainActivity extends Activity {
         };
 
         TextView statusKanan = new TextView(this);
-        statusKanan.setText("▂▄▆█  " + (wifiNyala() ? "🛜  " : "") + baterai());
+        statusKanan.setText("");
+        IkonStatus ikonStatus = new IkonStatus(wifiNyala(), persenAngka());
+        ikonStatus.setBounds(0, 0, dp(118), dp(20));
+        statusKanan.setCompoundDrawables(ikonStatus, null, null, null);
         statusKanan.setTextColor(Color.WHITE);
         statusKanan.setTextSize(13);
         statusKanan.setTypeface(Typeface.DEFAULT_BOLD);

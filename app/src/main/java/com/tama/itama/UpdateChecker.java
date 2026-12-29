@@ -18,7 +18,7 @@ public class UpdateChecker {
     // Nomor versi yang lagi dipake aplikasi ini.
     // Nanti tiap ngeluarin pembaruan, angka ini dinaikin,
     // barengan sama tag_name di build.yml.
-    private static final String VERSI_SEKARANG = "v1.2.0";
+    private static final String VERSI_SEKARANG = "v1.4.0";
 
     private static final String ALAMAT =
             "https://api.github.com/repos/rhmdprtma/iTama/releases/latest";

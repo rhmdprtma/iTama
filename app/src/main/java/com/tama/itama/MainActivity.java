@@ -576,7 +576,11 @@ public class MainActivity extends Activity {
             masukModeEdit();
             return true;
         });
-
+        if (getSharedPreferences("itama", MODE_PRIVATE)
+                .getStringSet("tersembunyi", new java.util.HashSet<>())
+                .contains(nama)) {
+            kotak.setVisibility(android.view.View.GONE);
+        }
         semuaIkon.add(kotak);
         return kotak;
     }

@@ -2,138 +2,189 @@ package com.tama.itama;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.ContactsContract;
 import android.view.Gravity;
-import android.widget.GridLayout;
+import android.view.HapticFeedbackConstants;
+import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class PhoneActivity extends Activity {
 
     private TextView nomorView;
+    private TextView tambahKontak;
+    private TextView hapus;
     private String nomor = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        tampil();
-    }
 
-    private void tampil() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.WHITE);
-        root.setPadding(dp(32), dp(64), dp(32), dp(32));
         root.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.setBackgroundColor(gelap() ? Color.BLACK : Color.WHITE);
+        root.setPadding(dp(16), dp(40), dp(16), dp(24));
 
-        nomorView = new TextView(this);
-        nomorView.setText(nomor.isEmpty() ? " " : nomor);
-        nomorView.setTextSize(36);
-        nomorView.setTextColor(Color.BLACK);
+        TextView kembali = teks("‹  Kembali", 17, Color.parseColor("#007AFF"));
+        kembali.setPadding(dp(8), dp(8), dp(8), dp(8));
+        kembali.setOnClickListener(v -> finish());
+        root.addView(kembali, new LinearLayout.LayoutParams(-1, -2));
+
+        nomorView = teks("", 36, warnaTeks());
         nomorView.setGravity(Gravity.CENTER);
-        root.addView(nomorView);
+        nomorView.setSingleLine(true);
+        root.addView(nomorView, new LinearLayout.LayoutParams(-1, 0, 1f));
 
-        TextView tambahKontak = new TextView(this);
-        tambahKontak.setText(nomor.isEmpty() ? " " : "Tambah ke Kontak");
-        tambahKontak.setTextSize(15);
-        tambahKontak.setTextColor(Color.parseColor("#007AFF"));
-        tambahKontak.setGravity(Gravity.CENTER);
-        tambahKontak.setPadding(0, dp(6), 0, dp(24));
+        tambahKontak = teks("Tambah ke Kontak", 15, Color.parseColor("#007AFF"));
+        tambahKontak.setPadding(dp(12), dp(6), dp(12), dp(14));
+        tambahKontak.setOnClickListener(v -> simpanKontak());
         root.addView(tambahKontak);
 
+        // Ukuran tombol mengikuti lebar layar
+        int ukuran = Math.min(dp(78),
+                (getResources().getDisplayMetrics().widthPixels - dp(32)) / 3 - dp(20));
+
         String[][] tombol = {
-                {"1", ""}, {"2", "ABC"}, {"3", "DEF"},
+                {"1", " "}, {"2", "ABC"}, {"3", "DEF"},
                 {"4", "GHI"}, {"5", "JKL"}, {"6", "MNO"},
                 {"7", "PQRS"}, {"8", "TUV"}, {"9", "WXYZ"},
-                {"*", ""}, {"0", "+"}, {"#", ""}
+                {"*", " "}, {"0", "+"}, {"#", " "}
         };
-        GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(3);
-        for (String[] t : tombol) {
+
+        LinearLayout baris = null;
+        for (int i = 0; i < tombol.length; i++) {
+            if (i % 3 == 0) {
+                baris = new LinearLayout(this);
+                root.addView(baris);
+            }
+            final String angka = tombol[i][0];
+
             LinearLayout sel = new LinearLayout(this);
             sel.setOrientation(LinearLayout.VERTICAL);
             sel.setGravity(Gravity.CENTER);
-            GradientDrawable bg = new GradientDrawable();
-            bg.setShape(GradientDrawable.OVAL);
-            bg.setColor(Color.parseColor("#E5E5EA"));
-            sel.setBackground(bg);
+            sel.setBackground(bulat(gelap() ? "#333333" : "#E5E5EA"));
 
-            TextView angka = new TextView(this);
-            angka.setText(t[0]);
-            angka.setTextSize(30);
-            angka.setTextColor(Color.BLACK);
-            angka.setGravity(Gravity.CENTER);
-            sel.addView(angka);
+            TextView besar = teks(angka, 30, warnaTeks());
+            besar.setIncludeFontPadding(false);
+            sel.addView(besar);
+            TextView kecil = teks(tombol[i][1], 10, warnaTeks());
+            kecil.setIncludeFontPadding(false);
+            sel.addView(kecil);
 
-            if (!t[1].isEmpty()) {
-                TextView huruf = new TextView(this);
-                huruf.setText(t[1]);
-                huruf.setTextSize(10);
-                huruf.setTextColor(Color.parseColor("#3A3A3C"));
-                huruf.setGravity(Gravity.CENTER);
-                sel.addView(huruf);
+            sel.setOnClickListener(v -> ketik(v, angka));
+            if (angka.equals("0")) {
+                sel.setOnLongClickListener(v -> {
+                    ketik(v, "+");
+                    return true;
+                });
             }
 
-            final String nilai = t[0];
-            sel.setOnClickListener(v -> {
-                if (nomor.length() < 20) nomor += nilai;
-                tampil();
-            });
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
-            lp.width = dp(76);
-            lp.height = dp(76);
-            lp.setMargins(dp(12), dp(7), dp(12), dp(7));
-            sel.setLayoutParams(lp);
-            grid.addView(sel);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ukuran, ukuran);
+            lp.setMargins(dp(10), dp(6), dp(10), dp(6));
+            baris.addView(sel, lp);
         }
-        root.addView(grid);
 
         LinearLayout bawah = new LinearLayout(this);
         bawah.setGravity(Gravity.CENTER);
-        bawah.setPadding(0, dp(14), 0, 0);
+        bawah.setPadding(0, dp(10), 0, 0);
 
-        TextView kosong = new TextView(this);
-        bawah.addView(kosong, new LinearLayout.LayoutParams(dp(100),
-                LinearLayout.LayoutParams.WRAP_CONTENT));
+        bawah.addView(new View(this), new LinearLayout.LayoutParams(ukuran + dp(20), 1));
 
-        TextView panggil = new TextView(this);
-        panggil.setText("📞");
-        panggil.setTextSize(30);
-        panggil.setGravity(Gravity.CENTER);
-        GradientDrawable hijau = new GradientDrawable();
-        hijau.setShape(GradientDrawable.OVAL);
-        hijau.setColor(Color.parseColor("#34C759"));
-        panggil.setBackground(hijau);
-        panggil.setOnClickListener(v -> {
-            if (!nomor.isEmpty()) {
-                startActivity(new Intent(Intent.ACTION_DIAL,
-                        Uri.parse("tel:" + Uri.encode(nomor))));
-            }
-        });
-        bawah.addView(panggil, new LinearLayout.LayoutParams(dp(76), dp(76)));
+        ImageView panggil = new ImageView(this);
+        panggil.setImageResource(android.R.drawable.ic_menu_call);
+        panggil.setColorFilter(Color.WHITE);
+        panggil.setScaleType(ImageView.ScaleType.CENTER);
+        panggil.setBackground(bulat("#34C759"));
+        panggil.setOnClickListener(v -> panggil());
+        bawah.addView(panggil, new LinearLayout.LayoutParams(ukuran, ukuran));
 
-        TextView hapus = new TextView(this);
-        hapus.setText(nomor.isEmpty() ? "" : "⌫");
-        hapus.setTextSize(28);
-        hapus.setTextColor(Color.BLACK);
+        hapus = teks("⌫", 28, Color.GRAY);
         hapus.setGravity(Gravity.CENTER);
         hapus.setOnClickListener(v -> {
-            if (!nomor.isEmpty()) {
-                nomor = nomor.substring(0, nomor.length() - 1);
-                tampil();
-            }
+            if (!nomor.isEmpty()) nomor = nomor.substring(0, nomor.length() - 1);
+            segarkan();
         });
-        bawah.addView(hapus, new LinearLayout.LayoutParams(dp(100),
-                LinearLayout.LayoutParams.WRAP_CONTENT));
+        hapus.setOnLongClickListener(v -> {
+            nomor = "";
+            segarkan();
+            return true;
+        });
+        bawah.addView(hapus, new LinearLayout.LayoutParams(ukuran + dp(20), ukuran));
 
         root.addView(bawah);
         setContentView(root);
+        segarkan();
+    }
+
+    private void ketik(View v, String isi) {
+        v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        if (nomor.length() < 20) nomor += isi;
+        segarkan();
+    }
+
+    private void segarkan() {
+        nomorView.setText(nomor);
+        int tampak = nomor.isEmpty() ? View.INVISIBLE : View.VISIBLE;
+        tambahKontak.setVisibility(tampak);
+        hapus.setVisibility(tampak);
+    }
+
+    private void panggil() {
+        if (nomor.isEmpty()) return;
+        try {
+            startActivity(new Intent(Intent.ACTION_DIAL,
+                    Uri.parse("tel:" + Uri.encode(nomor))));
+        } catch (Exception e) {
+            Toast.makeText(this, "Nggak ada aplikasi telepon", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void simpanKontak() {
+        try {
+            Intent i = new Intent(Intent.ACTION_INSERT,
+                    ContactsContract.Contacts.CONTENT_URI);
+            i.putExtra(ContactsContract.Intents.Insert.PHONE, nomor);
+            startActivity(i);
+        } catch (Exception e) {
+            Toast.makeText(this, "Nggak ada aplikasi kontak", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private boolean gelap() {
+        return (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private int warnaTeks() {
+        return gelap() ? Color.WHITE : Color.BLACK;
+    }
+
+    private GradientDrawable bulat(String warna) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(Color.parseColor(warna));
+        return d;
+    }
+
+    private TextView teks(String s, int ukuran, int warna) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(ukuran);
+        t.setTextColor(warna);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        if (s.length() < 5) t.setGravity(Gravity.CENTER);
+        return t;
     }
 
     private int dp(int v) {
-        return (int) (v * getResources().getDisplayMetrics().density);
+        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 }

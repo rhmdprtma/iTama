@@ -42,21 +42,33 @@ jobs:
           test -f build.gradle
           test -f app/build.gradle
           test -f app/src/main/AndroidManifest.xml
+          test -f itama.keystore.enc
+
+      - name: Buka kunci keystore
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 \
+            -in itama.keystore.enc \
+            -out itama.keystore \
+            -pass env:SIGNING_PASSWORD
 
       - name: Rakit APK
-        run: gradle assembleDebug --stacktrace
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: gradle assembleRelease --stacktrace
 
       - name: Validasi APK
         run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
+          APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK"
 
       - name: Unggah APK
         uses: actions/upload-artifact@v4
         with:
-          name: iTama-v1.2.0-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: iTama-v1.3.0-APK
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -64,10 +76,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.0
-          name: iTama v1.2.0
+          tag_name: v1.3.0
+          name: iTama v1.3.0
           body: |
-            iTama v1.2.0 by Tama-ID.
+            iTama v1.3.0 by Tama-ID.
 
             iPhone-inspired Android Launcher.
             Minimum Android: 10 (API 29).
@@ -75,6 +87,10 @@ jobs:
 
             Tampilan bergaya iPhone,
             dengan fungsi yang berjalan melalui Android.
-          files: app/build/outputs/apk/debug/app-debug.apk
+
+            Catatan: versi ini pertama kali memakai tanda tangan resmi.
+            Pengguna versi lama perlu uninstall dulu sekali ini saja,
+            update berikutnya bisa langsung ditimpa.
+          files: app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
           make_latest: true

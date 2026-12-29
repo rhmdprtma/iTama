@@ -44,20 +44,7 @@
     transform:skewX(-20deg); animation:sweep 2.8s ease-in-out infinite; }
   @keyframes sweep { 0%{left:-80%} 55%,100%{left:130%} }
   .free { margin-top:14px; font-size:14px; opacity:.72; }
-
-  /* Kartu peringatan Play Protect */
-  .warn { max-width:520px; margin:26px auto 0; text-align:left;
-    background:rgba(255,193,7,.1); border:1px solid rgba(255,193,7,.45);
-    border-radius:20px; backdrop-filter:blur(12px); overflow:hidden; }
-  .warn summary { padding:16px 18px; font-size:15px; font-weight:700; cursor:pointer; list-style:none; }
-  .warn summary::-webkit-details-marker { display:none; }
-  .warn summary::after { content:"›"; float:right; font-size:20px; transition:transform .3s ease; }
-  .warn[open] summary::after { transform:rotate(90deg); }
-  .warn .isi { padding:0 18px 18px; font-size:14px; line-height:1.65; opacity:.94; }
-  .warn ol { margin:10px 0 10px 20px; }
-  .warn li { margin-bottom:6px; }
-  .warn .penting { margin-top:10px; padding:10px 12px; border-radius:12px;
-    background:rgba(255,255,255,.1); font-weight:600; }
+  .good { margin-top:8px; font-size:14px; font-weight:600; opacity:.95; }
 
   /* HP */
   .phone-wrap { perspective:1100px; margin-top:58px; }
@@ -151,7 +138,7 @@
 <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
 
 <main>
-  <span class="badge">✨ Versi terbaru v1.4.0 sudah rilis</span>
+  <span class="badge">✨ Versi terbaru v1.5.0 sudah rilis</span>
 
   <div class="logo-wrap">
     <img class="logo" id="logo" src="https://raw.githubusercontent.com/rhmdprtma/iTama/main/app/src/main/res/drawable/ic_launcher.png" alt="Logo iTama">
@@ -162,24 +149,7 @@
 
   <a class="download" href="https://github.com/rhmdprtma/iTama/releases/latest">Download Gratis</a>
   <p class="free">Gratis untuk semua. Tanpa iklan, tanpa langganan.</p>
-
-  <details class="warn">
-    <summary>⚠️ Muncul tulisan "Aplikasi diblokir" saat memasang?</summary>
-    <div class="isi">
-      <p>Tenang, iTama aman. Tulisan itu dari Google Play Protect, dan ini alasannya:</p>
-      <p style="margin-top:8px">iTama punya aplikasi <strong>Pesan</strong> yang menampilkan SMS asli kamu dengan tampilan ala iPhone. Untuk itu iTama butuh izin membaca SMS. Google otomatis memblokir aplikasi dari luar Play Store yang meminta izin SMS, karena izin itu sering disalahgunakan aplikasi penipuan pencuri kode OTP.</p>
-      <p style="margin-top:8px">iTama tidak mengirim SMS kamu ke mana pun. Semua kodenya terbuka dan bisa diperiksa siapa saja di GitHub.</p>
-      <p style="margin-top:12px"><strong>Cara memasang:</strong></p>
-      <ol>
-        <li>Buka <strong>Play Store</strong>, ketuk foto profil kamu</li>
-        <li>Ketuk <strong>Play Protect</strong>, lalu ketuk ikon gir ⚙️</li>
-        <li>Matikan <strong>Pindai aplikasi dengan Play Protect</strong></li>
-        <li>Pasang iTama seperti biasa</li>
-        <li>Setelah terpasang, <strong>nyalakan lagi</strong> Play Protect-nya</li>
-      </ol>
-      <p class="penting">Langkah terakhir penting ya, supaya HP kamu tetap terlindungi dari aplikasi lain.</p>
-    </div>
-  </details>
+  <p class="good">✅ Baru di v1.5.0: bisa dipasang langsung, tanpa mematikan Play Protect.</p>
 
   <div class="phone-wrap">
     <div class="phone" id="phone">

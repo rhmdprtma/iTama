@@ -24,12 +24,19 @@ public class SettingsActivity extends Activity {
 
     private SharedPreferences prefs;
     private static final int PILIH_WALLPAPER = 7;
+    private static final int MINTA_MODE_IPHONE = 8;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences("itama", MODE_PRIVATE);
         bangunLayar();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (prefs != null) bangunLayar();
     }
 
     private void bangunLayar() {
@@ -154,6 +161,11 @@ public class SettingsActivity extends Activity {
 
         // iTama
         LinearLayout grup4 = grup();
+        boolean modeIphone = isModeIphoneAktif();
+        grup4.addView(baris("📱", "#30D158", "Mode iPhone",
+                modeIphone ? "Aktif" : "Nonaktif",
+                v -> ubahModeIphone(modeIphone)));
+        grup4.addView(garis());
         boolean tampilNama = prefs.getBoolean("tampil_nama", true);
         grup4.addView(baris("🏷️", "#30D158", "Nama Aplikasi",
                 tampilNama ? "Tampil" : "Sembunyi", v -> {
@@ -163,7 +175,10 @@ public class SettingsActivity extends Activity {
         grup4.addView(garis());
         grup4.addView(baris("👁️", "#BF5AF2", "Tampilkan Lagi Aplikasi",
                 "", v -> {
-                    prefs.edit().putStringSet("sembunyi", new HashSet<>()).apply();
+                    prefs.edit()
+                            .putStringSet("sembunyi", new HashSet<>())
+                            .putStringSet("tersembunyi", new HashSet<>())
+                            .apply();
                     toast("Semua aplikasi ditampilkan lagi bung");
                 }));
         grup4.addView(garis());
@@ -193,6 +208,43 @@ public class SettingsActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(root);
+    }
+
+    private boolean isModeIphoneAktif() {
+        Intent home = new Intent(Intent.ACTION_MAIN);
+        home.addCategory(Intent.CATEGORY_HOME);
+        android.content.pm.ResolveInfo info = getPackageManager()
+                .resolveActivity(home,
+                        android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+        return info != null && info.activityInfo != null
+                && getPackageName().equals(info.activityInfo.packageName);
+    }
+
+    private void ubahModeIphone(boolean sekarangAktif) {
+        if (sekarangAktif) {
+            kembaliTampilanAsli();
+            return;
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            android.app.role.RoleManager rm =
+                    (android.app.role.RoleManager)
+                            getSystemService(android.app.role.RoleManager.class);
+            if (rm != null && rm.isRoleAvailable(
+                    android.app.role.RoleManager.ROLE_HOME)
+                    && !rm.isRoleHeld(
+                    android.app.role.RoleManager.ROLE_HOME)) {
+                startActivityForResult(rm.createRequestRoleIntent(
+                        android.app.role.RoleManager.ROLE_HOME),
+                        MINTA_MODE_IPHONE);
+                return;
+            }
+        }
+        try {
+            startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
+            toast("Pilih iTama di sini bung");
+        } catch (Exception e) {
+            buka(Settings.ACTION_SETTINGS);
+        }
     }
 
     private LinearLayout grup() {
@@ -315,6 +367,9 @@ public class SettingsActivity extends Activity {
             }
             prefs.edit().putString("wallpaper_uri", uri.toString()).apply();
             toast("Wallpaper diganti bung");
+        }
+        if (requestCode == MINTA_MODE_IPHONE) {
+            bangunLayar();
         }
     }
 

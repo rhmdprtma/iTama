@@ -4,7 +4,7 @@
 
 ### Kompatibilitas dan pemeriksaan rilis
 
-[[Versi](https://img.shields.io/badge/Versi-v1.4.0-007AFF?style=for-the-badge)](https://github.com/rhmdprtma/iTama/releases/latest)
+[[Versi](https://img.shields.io/badge/Versi-v1.5.0-007AFF?style=for-the-badge)](https://github.com/rhmdprtma/iTama/releases/latest)
 [[Android](https://img.shields.io/badge/Android-10%2B-30D158?style=for-the-badge&logo=android&logoColor=white)](#)
 [[Build](https://img.shields.io/badge/Build-GitHub_Actions-FF9F0A?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/rhmdprtma/iTama/actions)
 
@@ -26,6 +26,13 @@
 | Build dan rilis | GitHub Actions, APK ditandatangani keystore resmi |
 
 ## 🆕 Perubahan per Versi
+
+### v1.5.0
+- Status bar digambar ulang pakai kanvas (`IkonStatus`): batang sinyal membulat, lengkung Wi-Fi, persen baterai, dan isi baterai mengikuti persen asli. Berlaku di Home Screen dan layar kunci.
+- Kalender ala iOS: judul bulan merah dengan tahun tipis, lingkaran hari ini bulat penuh, titik penanda acara di bawah tanggal, tombol **Hari Ini**, dan kartu acara membulat. Acara lama tetap terbaca.
+- Jam diperbarui: Jam Dunia menampilkan keterangan hari dan selisih jam tiap kota, Stopwatch mendukung **Lap** dengan penanda lap tercepat dan terlambat, Timer punya tombol **+1 mnt / −1 mnt** dan tombol Mulai berubah merah saat berjalan.
+- Ikon baris Pengaturan (`IkonBaris`) diperluas: Umum, Aksesibilitas, Waktu Layar, Pusat Kontrol, Siri, Pencarian, Tentang, Pembaruan Perangkat Lunak, Penyimpanan, Tanggal & Waktu, Bahasa, dan ikon aplikasi bawaan. Wallpaper, Fokus, dan Privasi & Keamanan digambar ulang.
+- File rilis bernama `iTama-v1.5.0.apk`.
 
 ### v1.4.0
 - Saklar **Mode iPhone** di Pengaturan: aktifkan untuk menjadikan iTama tampilan utama, nonaktifkan untuk kembali ke tampilan Android asli.
@@ -62,6 +69,16 @@ Pemeriksaan ini harus dijalankan di HP asli atau emulator sebelum rilis disebut 
 - [ ] Tes restart HP, pemilihan launcher utama, kembali dari Pengaturan, dan pemulihan memori rendah.
 - [ ] Periksa logcat: crash, pengecualian izin, dan kebocoran Activity/MediaPlayer.
 
+### Tes v1.5.0
+
+- [ ] Status bar Home Screen dan layar kunci: sinyal, Wi-Fi, persen, dan isi baterai tampil utuh, tidak kepotong, di wallpaper terang maupun gelap.
+- [ ] Status bar saat Wi-Fi mati dan saat baterai di bawah 20%: ikon tetap rapi, persen sesuai baterai asli.
+- [ ] Kalender: pindah bulan maju/mundur, tombol **Hari Ini**, pilih tanggal, simpan dan hapus acara, titik acara muncul, acara versi sebelumnya tetap terbaca.
+- [ ] Jam Dunia: keterangan hari dan selisih jam benar untuk kota yang beda hari.
+- [ ] Stopwatch: Mulai, Lap berkali-kali, Stop, Reset; lap tercepat hijau dan terlambat merah.
+- [ ] Timer: preset menit, **+1 mnt / −1 mnt**, Jeda, Batal, bunyi saat habis, layar tetap menyala saat berjalan.
+- [ ] Pengaturan: semua baris berikon gambar, tidak ada yang jatuh ke ikon lingkaran default.
+
 ## 🚧 Batas Platform
 
 - iTama adalah launcher Android, bukan iOS. Ia tidak bisa mengganti firmware Android, System UI bawaan pabrik, atau komponen lock screen istimewa di HP non-root biasa.
@@ -74,7 +91,7 @@ Pemeriksaan ini harus dijalankan di HP asli atau emulator sebelum rilis disebut 
 | Pemeriksaan | Status |
 | --- | --- |
 | Struktur manifest dan kode sumber | ✅ Diperiksa |
-| Build APK rilis di GitHub Actions | ✅ Berhasil, APK `iTama-v1.4.0.apk` terbit |
+| Build APK rilis di GitHub Actions | ⏳ v1.5.0 belum dirilis, terakhir berhasil v1.4.0 |
 | Tes matriks perangkat di atas | ⏳ Belum dijalankan satu per satu |
 
 Rilis dianggap terverifikasi penuh setelah matriks tes perangkat selesai dijalankan.

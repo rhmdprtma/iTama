@@ -26,6 +26,7 @@ Tampilannya iPhone, fungsinya tetap Android.
 - 🏷️ **Nama aplikasi**: bisa ditampilkan atau disembunyikan.
 - 👁️ **Sembunyikan aplikasi**: tekan lama ikon untuk menghapusnya dari Home Screen, tampilkan lagi kapan saja dari Pengaturan.
 - 🔔 **Badge notifikasi** dan widget bergaya iOS.
+- 💬 **Pesan ala iMessage**: SMS asli kamu, ditampilkan dengan gaya iPhone.
 
 ## ⬇️ Cara Install
 
@@ -36,6 +37,24 @@ Tampilannya iPhone, fungsinya tetap Android.
 5. Pilih **iTama** pada pop-up Android. Selesai, HP kamu jadi iPhone. 🍎
 
 > Mau balik ke tampilan Android? Buka Pengaturan iTama, nonaktifkan **Mode iPhone**, lalu pilih launcher bawaan HP kamu.
+
+## ⚠️ Muncul tulisan "Aplikasi diblokir" saat memasang?
+
+Tenang, iTama aman. Tulisan itu muncul dari Google Play Protect, dan ini alasannya:
+
+iTama punya aplikasi **Pesan** bawaan yang menampilkan SMS asli kamu dengan tampilan ala iPhone. Untuk itu iTama butuh izin membaca SMS. Google secara otomatis memblokir aplikasi dari luar Play Store yang meminta izin SMS, karena izin itu sering disalahgunakan aplikasi penipuan pencuri kode OTP.
+
+iTama tidak mengirim SMS kamu ke mana pun. Semua kode iTama terbuka dan bisa diperiksa siapa saja di repo ini, termasuk bagian yang membaca SMS di `MessagesActivity.java`.
+
+### Cara memasang
+
+1. Buka **Play Store**, ketuk foto profil kamu.
+2. Ketuk **Play Protect**, lalu ketuk ikon gir ⚙️.
+3. Matikan **Pindai aplikasi dengan Play Protect**.
+4. Pasang iTama seperti biasa.
+5. Setelah iTama terpasang, **nyalakan lagi** Play Protect-nya dengan cara yang sama.
+
+> Langkah 5 penting ya, supaya HP kamu tetap terlindungi dari aplikasi lain.
 
 ## 📋 Syarat
 

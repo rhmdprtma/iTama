@@ -2172,7 +2172,7 @@ private void menuHapus(String nama, android.view.View kotak) {
         return baris;
     }
 
-    private LinearLayout saklarKontrol(String ikon, String nama, boolean nyala,
+        private LinearLayout saklarKontrol(String ikon, String nama, boolean nyala,
                                        View.OnClickListener aksi) {
         LinearLayout kotak = new LinearLayout(this);
         kotak.setOrientation(LinearLayout.VERTICAL);
@@ -2181,26 +2181,24 @@ private void menuHapus(String nama, android.view.View kotak) {
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         kotak.setOnClickListener(aksi);
 
+        String n = nama.toLowerCase();
+        int warna = Color.parseColor("#0A84FF");
+        if (n.contains("pesawat")) warna = Color.parseColor("#FF9F0A");
+        else if (n.contains("fokus") || n.contains("jangan ganggu"))
+            warna = Color.parseColor("#5E5CE6");
+        else if (n.contains("gelap")) warna = Color.parseColor("#1C1C1E");
+        else if (n.contains("senter")) warna = Color.parseColor("#0A84FF");
+        else if (n.contains("kamera")) warna = Color.parseColor("#48484A");
+        else if (n.contains("rotasi") || n.contains("kunci"))
+            warna = Color.parseColor("#FF453A");
+
         TextView lingkaran = new TextView(this);
         lingkaran.setText(ikon);
-        lingkaran.setTextSize(24);
+        lingkaran.setTextSize(26);
+        lingkaran.setTextColor(Color.WHITE);
         lingkaran.setGravity(Gravity.CENTER);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(nyala
-                ? Color.parseColor("#0A84FF")
-                : Color.argb(90, 255, 255, 255));
-        lingkaran.setBackground(bg);
-        kotak.addView(lingkaran, new LinearLayout.LayoutParams(dp(62), dp(62)));
-
-        TextView label = new TextView(this);
-        label.setText(nama);
-        label.setTextColor(Color.WHITE);
-        label.setTextSize(11);
-        label.setGravity(Gravity.CENTER);
-        label.setPadding(0, dp(6), 0, 0);
-        kotak.addView(label);
-
+        lingkaran.setBackground(new KacaBulat(nyala, warna));
+        kotak.addView(lingkaran, new LinearLayout.LayoutParams(dp(68), dp(68)));
         return kotak;
     }
 

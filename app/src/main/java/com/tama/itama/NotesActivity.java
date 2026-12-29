@@ -1,19 +1,21 @@
 package com.tama.itama;
 
 import android.app.Activity;
-import android.content.SharedPreferences;
+import android.app.AlertDialog;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -28,12 +30,26 @@ public class NotesActivity extends Activity {
     private final ArrayList<String> isiList = new ArrayList<>();
     private final ArrayList<Long> waktuList = new ArrayList<>();
     private int editIndex = -1;
+    private EditText editor;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         muat();
         tampilDaftar();
+    }
+
+    // Catatan tersimpan otomatis walaupun pindah aplikasi
+    @Override
+    protected void onPause() {
+        super.onPause();
+        simpanEditor();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (editor != null) tutupEditor();
+        else super.onBackPressed();
     }
 
     private void muat() {
@@ -67,8 +83,50 @@ public class NotesActivity extends Activity {
         }
     }
 
+    private void simpanEditor() {
+        if (editor == null) return;
+        String isi = editor.getText().toString().trim();
+        if (editIndex >= 0) {
+            if (isi.equals(isiList.get(editIndex).trim())) return;
+            isiList.remove(editIndex);
+            waktuList.remove(editIndex);
+            editIndex = -1;
+        }
+        if (!isi.isEmpty()) {
+            isiList.add(0, isi);
+            waktuList.add(0, System.currentTimeMillis());
+            editIndex = 0;
+        }
+        simpan();
+    }
+
+    private void tutupEditor() {
+        simpanEditor();
+        tampilDaftar();
+    }
+
+    private boolean gelap() {
+        return (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private int warnaLatar() {
+        return gelap() ? Color.BLACK : Color.parseColor("#F2F2F7");
+    }
+
+    private int warnaTeks() {
+        return gelap() ? Color.WHITE : Color.BLACK;
+    }
+
+    private GradientDrawable kartu() {
+        GradientDrawable d = new GradientDrawable();
+        d.setCornerRadius(dp(12));
+        d.setColor(gelap() ? Color.parseColor("#1C1C1E") : Color.WHITE);
+        return d;
+    }
+
     private int dp(int v) {
-        return (int) (v * getResources().getDisplayMetrics().density);
+        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
     private TextView teks(String s, int ukuran, int warna, boolean tebal) {
@@ -80,139 +138,139 @@ public class NotesActivity extends Activity {
         return t;
     }
 
-    private void tampilDaftar() {
-        editIndex = -1;
+    private LinearLayout halaman() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.WHITE);
-        root.setPadding(dp(20), dp(48), dp(20), dp(20));
+        root.setBackgroundColor(warnaLatar());
+        root.setPadding(dp(20), dp(40), dp(20), dp(16));
+        return root;
+    }
 
-        TextView judul = teks("Catatan", 34, Color.BLACK, true);
-        root.addView(judul);
+    private void tampilDaftar() {
+        editor = null;
+        editIndex = -1;
+        LinearLayout root = halaman();
+        root.addView(teks("Catatan", 34, warnaTeks(), true));
 
-        TextView jumlah = teks(isiList.size() + " Catatan", 14,
-                Color.parseColor("#8E8E93"), false);
-        jumlah.setPadding(0, dp(4), 0, dp(16));
-        root.addView(jumlah);
+        EditText cari = new EditText(this);
+        cari.setHint("Cari");
+        cari.setSingleLine(true);
+        cari.setTextSize(16);
+        cari.setTextColor(warnaTeks());
+        cari.setHintTextColor(Color.GRAY);
+        cari.setPadding(dp(14), dp(10), dp(14), dp(10));
+        cari.setBackground(kartu());
+        LinearLayout.LayoutParams lpCari = new LinearLayout.LayoutParams(-1, -2);
+        lpCari.setMargins(0, dp(10), 0, dp(14));
+        root.addView(cari, lpCari);
 
-        ScrollView scroll = new ScrollView(this);
+        ScrollView gulir = new ScrollView(this);
         LinearLayout daftar = new LinearLayout(this);
         daftar.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(daftar);
-        root.addView(scroll, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
-
-        if (isiList.isEmpty()) {
-            TextView kosong = teks("Belum ada catatan.\nTap ikon pensil di bawah buat bikin baru.",
-                    16, Color.parseColor("#8E8E93"), false);
-            kosong.setGravity(Gravity.CENTER);
-            kosong.setPadding(0, dp(80), 0, 0);
-            daftar.addView(kosong);
-        }
-
-        SimpleDateFormat fmt = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-        for (int i = 0; i < isiList.size(); i++) {
-            final int idx = i;
-            String isi = isiList.get(i).trim();
-            String baris1 = isi.split("\n")[0];
-            if (baris1.length() > 40) baris1 = baris1.substring(0, 40) + "...";
-
-            LinearLayout item = new LinearLayout(this);
-            item.setOrientation(LinearLayout.VERTICAL);
-            item.setPadding(dp(4), dp(12), dp(4), dp(12));
-
-            item.addView(teks(baris1.isEmpty() ? "Catatan Baru" : baris1,
-                    17, Color.BLACK, true));
-            item.addView(teks(fmt.format(new Date(waktuList.get(i))) + "  " +
-                            isi.replace("\n", " "),
-                    14, Color.parseColor("#8E8E93"), false));
-
-            item.setOnClickListener(v -> tampilEditor(idx));
-            item.setOnLongClickListener(v -> {
-                isiList.remove(idx);
-                waktuList.remove(idx);
-                simpan();
-                Toast.makeText(this, "Catatan dihapus", Toast.LENGTH_SHORT).show();
-                tampilDaftar();
-                return true;
-            });
-            daftar.addView(item);
-
-            View garis = new View(this);
-            garis.setBackgroundColor(Color.parseColor("#E5E5EA"));
-            daftar.addView(garis, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
-        }
+        gulir.addView(daftar);
+        root.addView(gulir, new LinearLayout.LayoutParams(-1, 0, 1));
 
         LinearLayout bawah = new LinearLayout(this);
-        bawah.setGravity(Gravity.END);
-        TextView pensil = teks("🖊", 26, Color.parseColor("#E8B400"), false);
-        pensil.setPadding(dp(16), dp(10), dp(4), dp(10));
-        pensil.setOnClickListener(v -> tampilEditor(-1));
-        bawah.addView(pensil);
+        bawah.setGravity(Gravity.CENTER_VERTICAL);
+        TextView jumlah = teks(isiList.size() + " Catatan", 13, Color.GRAY, false);
+        bawah.addView(jumlah, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView baru = teks("＋ Baru", 17, Color.parseColor("#E8A600"), true);
+        baru.setPadding(dp(16), dp(12), dp(4), dp(8));
+        baru.setOnClickListener(v -> tampilEditor(-1));
+        bawah.addView(baru);
         root.addView(bawah);
+
+        isiDaftar(daftar, "");
+        cari.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            public void onTextChanged(CharSequence s, int a, int b, int c) {
+                isiDaftar(daftar, s.toString());
+            }
+            public void afterTextChanged(Editable s) { }
+        });
 
         setContentView(root);
     }
 
+    private void isiDaftar(LinearLayout daftar, String kata) {
+        daftar.removeAllViews();
+        String dicari = kata.toLowerCase(Locale.getDefault());
+        SimpleDateFormat fmt = new SimpleDateFormat("dd/MM/yy", Locale.getDefault());
+
+        for (int i = 0; i < isiList.size(); i++) {
+            final int idx = i;
+            String isi = isiList.get(i).trim();
+            if (!isi.toLowerCase(Locale.getDefault()).contains(dicari)) continue;
+            String[] pecah = isi.split("\n", 2);
+
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.VERTICAL);
+            item.setPadding(dp(16), dp(12), dp(16), dp(12));
+            item.setBackground(kartu());
+
+            TextView judul = teks(pecah[0], 17, warnaTeks(), true);
+            judul.setSingleLine(true);
+            judul.setEllipsize(TextUtils.TruncateAt.END);
+            item.addView(judul);
+
+            String sisa = pecah.length > 1 ? pecah[1].replace("\n", " ") : "";
+            TextView ket = teks(fmt.format(new Date(waktuList.get(i))) + "  " + sisa,
+                    14, Color.GRAY, false);
+            ket.setSingleLine(true);
+            ket.setEllipsize(TextUtils.TruncateAt.END);
+            item.addView(ket);
+
+            item.setOnClickListener(v -> tampilEditor(idx));
+            item.setOnLongClickListener(v -> {
+                new AlertDialog.Builder(this)
+                        .setMessage("Hapus catatan ini?")
+                        .setPositiveButton("Hapus", (d, w) -> {
+                            isiList.remove(idx);
+                            waktuList.remove(idx);
+                            simpan();
+                            tampilDaftar();
+                        })
+                        .setNegativeButton("Batal", null)
+                        .show();
+                return true;
+            });
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.setMargins(0, 0, 0, dp(8));
+            daftar.addView(item, lp);
+        }
+
+        if (daftar.getChildCount() == 0) {
+            TextView kosong = teks("Tidak ada catatan", 16, Color.GRAY, false);
+            kosong.setGravity(Gravity.CENTER);
+            kosong.setPadding(0, dp(60), 0, 0);
+            daftar.addView(kosong);
+        }
+    }
+
     private void tampilEditor(int idx) {
         editIndex = idx;
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.WHITE);
-        root.setPadding(dp(20), dp(48), dp(20), dp(20));
+        LinearLayout root = halaman();
 
-        LinearLayout atas = new LinearLayout(this);
-        TextView kembali = teks("‹ Catatan", 17,
-                Color.parseColor("#E8B400"), false);
-        kembali.setOnClickListener(v -> tampilDaftar());
-        atas.addView(kembali);
-        root.addView(atas);
+        TextView kembali = teks("‹ Catatan", 17, Color.parseColor("#E8A600"), false);
+        kembali.setPadding(0, dp(8), dp(16), dp(12));
+        kembali.setOnClickListener(v -> tutupEditor());
+        root.addView(kembali);
 
-        EditText editor = new EditText(this);
+        editor = new EditText(this);
         editor.setHint("Mulai nulis...");
         editor.setTextSize(17);
-        editor.setTextColor(Color.BLACK);
+        editor.setTextColor(warnaTeks());
+        editor.setHintTextColor(Color.GRAY);
         editor.setBackgroundColor(Color.TRANSPARENT);
         editor.setGravity(Gravity.TOP);
         if (idx >= 0) {
             editor.setText(isiList.get(idx));
             editor.setSelection(editor.getText().length());
         }
-        root.addView(editor, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
-
-        TextView simpanBtn = teks("Selesai", 17,
-                Color.parseColor("#E8B400"), true);
-        simpanBtn.setGravity(Gravity.END);
-        simpanBtn.setPadding(dp(16), dp(12), dp(4), dp(12));
-        simpanBtn.setOnClickListener(v -> {
-            String isi = editor.getText().toString().trim();
-            if (!isi.isEmpty()) {
-                if (editIndex >= 0) {
-                    isiList.set(editIndex, isi);
-                    waktuList.set(editIndex, System.currentTimeMillis());
-                } else {
-                    isiList.add(0, isi);
-                    waktuList.add(0, System.currentTimeMillis());
-                }
-                simpan();
-            }
-            tampilDaftar();
-        });
-        root.addView(simpanBtn);
+        root.addView(editor, new LinearLayout.LayoutParams(-1, 0, 1));
 
         setContentView(root);
         editor.requestFocus();
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (editIndex != -2) {
-            tampilDaftar();
-            editIndex = -2;
-        } else {
-            super.onBackPressed();
-        }
     }
 }

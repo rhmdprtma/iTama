@@ -564,7 +564,7 @@ public class MainActivity extends Activity {
         }
 
         kotak.setOnClickListener(v -> {
-            if (modeEdit) return;
+            if (modeEdit) { menuHapus(nama, kotak); return; }
             v.animate().scaleX(0.82f).scaleY(0.82f).setDuration(90)
                     .withEndAction(() -> v.animate()
                             .scaleX(1f).scaleY(1f).setDuration(160).start())
@@ -579,7 +579,22 @@ public class MainActivity extends Activity {
         semuaIkon.add(kotak);
         return kotak;
     }
-
+private void menuHapus(String nama, android.view.View kotak) {
+    new android.app.AlertDialog.Builder(this)
+        .setTitle(nama)
+        .setItems(new String[]{"Hapus dari layar utama", "Batal"}, (d, pilih) -> {
+            if (pilih == 0) {
+                kotak.setVisibility(android.view.View.GONE);
+                android.content.SharedPreferences sp =
+                    getSharedPreferences("itama", MODE_PRIVATE);
+                java.util.Set<String> tersembunyi =
+                    new java.util.HashSet<>(sp.getStringSet("tersembunyi", new java.util.HashSet<>()));
+                tersembunyi.add(nama);
+                sp.edit().putStringSet("tersembunyi", tersembunyi).apply();
+            }
+        })
+        .show();
+}
     private void aksiBawaan(String nama) {
         switch (nama) {
             case "Telepon":

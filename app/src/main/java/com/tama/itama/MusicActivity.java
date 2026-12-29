@@ -176,6 +176,7 @@ public class MusicActivity extends Activity {
         if (idx < 0) idx = uriLagu.size() - 1;
         if (idx >= uriLagu.size()) idx = 0;
         indexSekarang = idx;
+        final int laguIdx = idx;
         if (player != null) {
             try { player.reset(); } catch (Exception ignored) { }
             player.release();
@@ -190,7 +191,7 @@ public class MusicActivity extends Activity {
             next.setOnPreparedListener(mp -> {
                 if (player != next || isFinishing()) return;
                 mp.start();
-                sekarang.setText(judulLagu.get(idx));
+                sekarang.setText(judulLagu.get(laguIdx));
                 tombolPutar.setText("⏸");
             });
             next.setOnCompletionListener(mp -> {

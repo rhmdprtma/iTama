@@ -29,6 +29,15 @@ public class AboutActivity extends Activity {
         return t;
     }
 
+    private String versiSaya() {
+        try {
+            return getPackageManager()
+                    .getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -62,7 +71,7 @@ public class AboutActivity extends Activity {
         kolom.addView(logo);
 
         kolom.addView(teks("iTama", 40f, "#FFFFFF", true, 56));
-        kolom.addView(teks("Versi 1.4.0", 16f, "#C9D4FF", false, 10));
+        kolom.addView(teks("Versi " + versiSaya(), 16f, "#C9D4FF", false, 10));
 
         kolom.addView(teks(
                 "Launcher Android dengan tampilan iPhone dan efek liquid glass. "

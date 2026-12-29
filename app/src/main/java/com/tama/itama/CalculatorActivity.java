@@ -13,6 +13,7 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -22,8 +23,8 @@ public class CalculatorActivity extends Activity {
     private TextView layar;
     private TextView tombolHapus;
     private final Map<String, TextView> tombolOperator = new HashMap<>();
+    private final ArrayList<String> rumus = new ArrayList<>();
     private String angkaSekarang = "0";
-    private double angkaSimpan = 0;
     private String operator = "";
     private boolean mulaiBaru = true;
     private float awalGeser;
@@ -130,15 +131,13 @@ public class CalculatorActivity extends Activity {
     private void pencet(String tombol) {
         switch (tombol) {
             case "AC":
-                if (tombolHapus.getText().equals("C")) {
-                    angkaSekarang = "0";
-                    mulaiBaru = true;
-                } else {
-                    angkaSekarang = "0";
-                    angkaSimpan = 0;
+                // "C" hanya menghapus angka, "AC" menghapus semuanya
+                if (!tombolHapus.getText().equals("C")) {
+                    rumus.clear();
                     operator = "";
-                    mulaiBaru = true;
                 }
+                angkaSekarang = "0";
+                mulaiBaru = true;
                 break;
             case "+/-":
                 if (angkaSekarang.startsWith("-")) {
@@ -148,7 +147,7 @@ public class CalculatorActivity extends Activity {
                 }
                 break;
             case "%":
-                angkaSekarang = format(ambilAngka() / 100);
+                angkaSekarang = format(angkaDari(angkaSekarang) / 100);
                 break;
             case ",":
                 if (mulaiBaru) {
@@ -162,13 +161,21 @@ public class CalculatorActivity extends Activity {
             case "×":
             case "-":
             case "+":
-                if (!mulaiBaru) hitung();
-                angkaSimpan = ambilAngka();
+                if (mulaiBaru && !operator.isEmpty()) {
+                    rumus.remove(rumus.size() - 1); // ganti operator
+                } else {
+                    rumus.add(angkaSekarang);
+                }
+                rumus.add(tombol);
                 operator = tombol;
                 mulaiBaru = true;
                 break;
             case "=":
-                hitung();
+                if (!rumus.isEmpty()) {
+                    rumus.add(angkaSekarang);
+                    hitung();
+                    rumus.clear();
+                }
                 operator = "";
                 mulaiBaru = true;
                 break;
@@ -201,27 +208,35 @@ public class CalculatorActivity extends Activity {
         segarkan("");
     }
 
+    // Kali dan bagi dihitung lebih dulu, seperti di iPhone
     private void hitung() {
-        if (operator.isEmpty()) return;
-        double sekarang = ambilAngka();
-        if (operator.equals("÷") && sekarang == 0) {
-            angkaSekarang = "Error";
-            operator = "";
-            return;
+        double total = 0;
+        double suku = angkaDari(rumus.get(0));
+        String tanda = "+";
+        for (int i = 1; i + 1 < rumus.size(); i += 2) {
+            String op = rumus.get(i);
+            double n = angkaDari(rumus.get(i + 1));
+            if (op.equals("×")) {
+                suku *= n;
+            } else if (op.equals("÷")) {
+                if (n == 0) {
+                    angkaSekarang = "Error";
+                    return;
+                }
+                suku /= n;
+            } else {
+                total += tanda.equals("+") ? suku : -suku;
+                tanda = op;
+                suku = n;
+            }
         }
-        double hasil = sekarang;
-        switch (operator) {
-            case "+": hasil = angkaSimpan + sekarang; break;
-            case "-": hasil = angkaSimpan - sekarang; break;
-            case "×": hasil = angkaSimpan * sekarang; break;
-            case "÷": hasil = angkaSimpan / sekarang; break;
-        }
-        angkaSekarang = format(hasil);
+        total += tanda.equals("+") ? suku : -suku;
+        angkaSekarang = format(total);
     }
 
-    private double ambilAngka() {
+    private double angkaDari(String s) {
         try {
-            return Double.parseDouble(angkaSekarang.replace(",", "."));
+            return Double.parseDouble(s.replace(",", "."));
         } catch (Exception e) {
             return 0;
         }

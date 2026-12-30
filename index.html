@@ -9,219 +9,280 @@
 <style>
     * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:#070b1d; color:#fff; overflow-x:hidden; text-align:center; }
-
   .orb { position:fixed; border-radius:50%; filter:blur(70px); opacity:.55; z-index:0; pointer-events:none; }
   .orb1 { width:340px;height:340px;background:#3b82f6; top:-80px; left:-80px; animation:float 11s ease-in-out infinite; }
   .orb2 { width:300px;height:300px;background:#8b5cf6; top:35%; right:-100px; animation:float 13s ease-in-out infinite reverse; }
   .orb3 { width:260px;height:260px;background:#06b6d4; bottom:-90px; left:25%; animation:float 15s ease-in-out infinite; }
   @keyframes float { 0%,100%{transform:translate(0,0)} 50%{transform:translate(50px,60px)} }
-
   main { position:relative; z-index:1; padding:56px 20px 40px; }
-  .badge { display:inline-block; padding:7px 16px; border-radius:999px; font-size:13px; font-weight:600;
-    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(10px); margin-bottom:26px; }
-
+  .badge { display:inline-block; padding:7px 16px; border-radius:999px; font-size:13px; font-weight:600; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(10px); margin-bottom:26px; }
   .logo-wrap { perspective:800px; display:block; }
-  .logo { width:150px;height:150px;border-radius:34px; box-shadow:0 25px 60px rgba(99,102,241,.55);
-    transition:transform .25s ease; animation:pop .8s cubic-bezier(.2,1.6,.4,1) both; }
+  .logo { width:150px;height:150px;border-radius:34px; box-shadow:0 25px 60px rgba(99,102,241,.55); transition:transform .25s ease; animation:pop .8s cubic-bezier(.2,1.6,.4,1) both; }
   @keyframes pop { from{transform:scale(.5);opacity:0} to{transform:scale(1);opacity:1} }
-
-  h1 { font-size:clamp(48px,12vw,76px); letter-spacing:-2px; margin-top:22px;
-    background:linear-gradient(90deg,#7dd3fc,#a78bfa,#67e8f9,#7dd3fc); background-size:300% 100%;
-    -webkit-background-clip:text; background-clip:text; color:transparent; animation:shine-text 6s linear infinite; }
+  h1 { font-size:clamp(48px,12vw,76px); letter-spacing:-2px; margin-top:22px; background:linear-gradient(90deg,#7dd3fc,#a78bfa,#67e8f9,#7dd3fc); background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shine-text 6s linear infinite; }
   @keyframes shine-text { to{background-position:300% 0} }
-
   .tagline { font-size:19px; opacity:.88; margin-top:6px; min-height:28px; }
   .cursor { animation:blink 1s steps(1) infinite; }
   @keyframes blink { 50%{opacity:0} }
-
-  .download { position:relative; overflow:hidden; display:inline-block; margin-top:30px; padding:17px 44px;
-    font-size:18px; font-weight:700; color:#fff; text-decoration:none;
-    background:linear-gradient(90deg,#3b82f6,#8b5cf6); border-radius:999px;
-    box-shadow:0 14px 34px rgba(99,102,241,.55); transition:transform .2s ease; }
+  .download { position:relative; overflow:hidden; display:inline-block; margin-top:30px; padding:17px 44px; font-size:18px; font-weight:700; color:#fff; text-decoration:none; background:linear-gradient(90deg,#3b82f6,#8b5cf6); border-radius:999px; box-shadow:0 14px 34px rgba(99,102,241,.55); transition:transform .2s ease; }
   .download:active { transform:scale(.95); }
-  .download::after { content:""; position:absolute; top:0; left:-80%; width:50%; height:100%;
-    background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
-    transform:skewX(-20deg); animation:sweep 2.8s ease-in-out infinite; }
+  .download::after { content:""; position:absolute; top:0; left:-80%; width:50%; height:100%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent); transform:skewX(-20deg); animation:sweep 2.8s ease-in-out infinite; }
   @keyframes sweep { 0%{left:-80%} 55%,100%{left:130%} }
   .free { margin-top:14px; font-size:14px; opacity:.72; }
   .good { margin-top:8px; font-size:14px; font-weight:600; opacity:.95; }
-
-  /* HP */
+  .stats { margin-top:10px; font-size:13px; opacity:.8; }
+  .stats b { color:#7dd3fc; }
   .phone-wrap { perspective:1100px; margin-top:58px; }
-  .phone { width:270px; height:548px; margin:0 auto; position:relative;
-    background:linear-gradient(165deg,#1e2a78,#5b21b6 58%,#0e7490);
-    border:10px solid #111; border-radius:48px; overflow:hidden;
-    box-shadow:0 35px 80px rgba(0,0,0,.65), inset 0 0 0 2px rgba(255,255,255,.15);
-    padding:12px 16px; transition:transform .3s ease; animation:bob 5s ease-in-out infinite; }
+  .phone { width:270px; height:548px; margin:0 auto; position:relative; background:linear-gradient(165deg,#1e2a78,#5b21b6 58%,#0e7490); border:10px solid #111; border-radius:48px; overflow:hidden; box-shadow:0 35px 80px rgba(0,0,0,.65), inset 0 0 0 2px rgba(255,255,255,.15); padding:12px 16px; transition:transform .3s ease; animation:bob 5s ease-in-out infinite; }
   @keyframes bob { 0%,100%{translate:0 0} 50%{translate:0 -12px} }
-  .phone::before { content:""; position:absolute; inset:0; pointer-events:none;
-    background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 42%); }
-
-  .statusbar { display:flex; justify-content:space-between; align-items:center;
-    font-size:13px; font-weight:700; padding:2px 8px 0; position:relative; }
+  .phone::before { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 42%); z-index:5; }
+  .statusbar { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; padding:2px 8px 0; position:relative; }
   .statusbar .right { display:flex; align-items:center; gap:5px; font-size:11px; }
   .battery { width:23px; height:11px; border:1.5px solid rgba(255,255,255,.8); border-radius:3.5px; padding:1.5px; }
   .battery i { display:block; height:100%; width:78%; background:#fff; border-radius:1.5px; }
-
-  .island { position:absolute; top:10px; left:50%; transform:translateX(-50%);
-    width:92px; height:27px; background:#000; border-radius:999px; cursor:pointer; z-index:3;
-    display:flex; align-items:center; justify-content:center; gap:8px; font-size:12px;
-    overflow:hidden; white-space:nowrap; transition:all .45s cubic-bezier(.2,1.4,.4,1); }
+  .island { position:absolute; top:10px; left:50%; transform:translateX(-50%); width:92px; height:27px; background:#000; border-radius:999px; cursor:pointer; z-index:3; display:flex; align-items:center; justify-content:center; gap:8px; font-size:12px; overflow:hidden; white-space:nowrap; transition:all .45s cubic-bezier(.2,1.4,.4,1); }
   .island.open { width:216px; height:58px; border-radius:27px; }
   .island .dot { width:9px;height:9px;border-radius:50%;background:#22c55e; flex:none; animation:pulse 1.6s infinite; }
   @keyframes pulse { 50%{opacity:.35} }
   .island .msg { opacity:0; transition:opacity .3s .15s; }
   .island.open .msg { opacity:1; }
   .hint { margin-top:14px; font-size:12px; opacity:.65; position:relative; z-index:1; }
-
+  .cc-btn { margin-top:16px; padding:11px 24px; border-radius:999px; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.12); backdrop-filter:blur(10px); color:#fff; font-size:14px; font-weight:700; cursor:pointer; }
+  .cc-btn:active { transform:scale(.95); }
+  .cc { position:absolute; inset:0; z-index:4; padding:54px 20px 20px; background:rgba(10,12,30,.45); backdrop-filter:blur(22px) saturate(1.5); -webkit-backdrop-filter:blur(22px) saturate(1.5); opacity:0; pointer-events:none; transform:translateY(-24px); transition:all .45s cubic-bezier(.2,1.2,.4,1); }
+  .cc.open { opacity:1; pointer-events:auto; transform:translateY(0); }
+  .cc-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px 8px; }
+  .tgl { width:52px; height:52px; margin:0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; cursor:pointer; background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.2)); border:1px solid rgba(255,255,255,.45); box-shadow:inset 0 1px 1px rgba(255,255,255,.6), 0 6px 14px rgba(0,0,0,.3); transition:all .25s ease; }
+  .tgl:active { transform:scale(.9); }
+  .tgl.on { background:linear-gradient(180deg,#3fa9ff,#0a84ff); }
+  .tgl.on.orange { background:linear-gradient(180deg,#ffb340,#ff9f0a); }
+  .tgl.on.purple { background:linear-gradient(180deg,#7d7aff,#5e5ce6); }
+  .tgl.on.dark { background:linear-gradient(180deg,#3a3a3c,#1c1c1e); }
+  .cc-sliders { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:24px; }
+  .cc-slider { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); border-radius:22px; padding:14px; font-size:13px; font-weight:700; text-align:left; }
+  .cc-slider input { width:100%; margin-top:10px; accent-color:#fff; }
+  .cc-music { margin-top:14px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); border-radius:22px; padding:14px; text-align:left; font-size:13px; }
+  .cc-music b { display:block; font-size:14px; }
+  .cc-music span { opacity:.75; }
   .widgets { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px; text-align:left; }
-  .widget { border-radius:22px; padding:13px 14px; height:104px;
-    background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(14px); }
+  .widget { border-radius:22px; padding:13px 14px; height:104px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(14px); }
   .widget .day { color:#ff9f0a; font-size:11px; font-weight:700; text-transform:uppercase; }
   .widget .date { font-size:30px; font-weight:800; line-height:1.1; }
   .widget .sub { font-size:11px; opacity:.85; }
   .widget .temp { font-size:30px; font-weight:300; line-height:1.1; }
   .widget .city { font-size:12px; font-weight:700; }
-
   .apps { display:grid; grid-template-columns:repeat(4,1fr); gap:18px 6px; margin-top:22px; }
   .app { font-size:9px; line-height:1.2; text-shadow:0 1px 4px rgba(0,0,0,.5); transition:transform .15s ease; }
   .app:active { transform:scale(.88); }
-  .app .ic, .dock .ic { width:44px; height:44px; margin:0 auto 5px; border-radius:11px;
-    display:flex; align-items:center; justify-content:center;
-    box-shadow:inset 0 1px 1px rgba(255,255,255,.45), 0 4px 10px rgba(0,0,0,.3); }
+  .app .ic, .dock .ic { width:44px; height:44px; margin:0 auto 5px; border-radius:11px; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 1px 1px rgba(255,255,255,.45), 0 4px 10px rgba(0,0,0,.3); }
   .app svg, .dock svg { width:27px; height:27px; fill:#fff; }
-
   .ic-camera{background:linear-gradient(180deg,#f4f4f6,#c9c9d1)} .ic-camera svg{fill:#3a3a3c}
-  .ic-photos{background:#fff}
-  .ic-music{background:linear-gradient(180deg,#fc5c7d,#fa2d48)}
-  .ic-maps{background:linear-gradient(180deg,#a8e063,#38b24a)}
-  .ic-clock{background:#111}
+  .ic-photos{background:#fff} .ic-music{background:linear-gradient(180deg,#fc5c7d,#fa2d48)}
+  .ic-maps{background:linear-gradient(180deg,#a8e063,#38b24a)} .ic-clock{background:#111}
   .ic-weather{background:linear-gradient(180deg,#3a7bd5,#00d2ff)}
   .ic-notes{background:linear-gradient(180deg,#fff3b0 0 32%,#fff 32%)} .ic-notes svg{fill:#8e8e93}
   .ic-settings{background:linear-gradient(180deg,#e8e8ec,#aeaeb2)} .ic-settings svg{fill:#48484a}
-  .ic-store{background:linear-gradient(180deg,#19c2fb,#1c6ef2)}
-  .ic-wallet{background:#111}
-  .ic-safari{background:#fff}
-  .ic-health{background:#fff} .ic-health svg{fill:#fa2d48}
-  .ic-phone{background:linear-gradient(180deg,#67e06b,#1db954)}
-  .ic-msg{background:linear-gradient(180deg,#67e06b,#12b76a)}
-
+  .ic-store{background:linear-gradient(180deg,#19c2fb,#1c6ef2)} .ic-wallet{background:#111}
+  .ic-safari{background:#fff} .ic-health{background:#fff} .ic-health svg{fill:#fa2d48}
+  .ic-phone{background:linear-gradient(180deg,#67e06b,#1db954)} .ic-msg{background:linear-gradient(180deg,#67e06b,#12b76a)}
   .dots { display:flex; justify-content:center; gap:7px; margin-top:18px; }
   .dots i { width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45); }
   .dots i.on { background:#fff; }
-  .search { margin:10px auto 0; width:92px; padding:5px 0; border-radius:999px; font-size:12px; font-weight:600;
-    background:rgba(255,255,255,.25); border:1px solid rgba(255,255,255,.3); backdrop-filter:blur(10px); }
-
-  .dock { position:absolute; left:12px; right:12px; bottom:12px;
-    background:rgba(255,255,255,.24); border:1px solid rgba(255,255,255,.3);
-    border-radius:26px; padding:9px 10px;
-    display:grid; grid-template-columns:repeat(4,1fr); gap:6px; backdrop-filter:blur(14px); }
+  .search { margin:10px auto 0; width:92px; padding:5px 0; border-radius:999px; font-size:12px; font-weight:600; background:rgba(255,255,255,.25); border:1px solid rgba(255,255,255,.3); backdrop-filter:blur(10px); }
+  .dock { position:absolute; left:12px; right:12px; bottom:12px; background:rgba(255,255,255,.24); border:1px solid rgba(255,255,255,.3); border-radius:26px; padding:9px 10px; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; backdrop-filter:blur(14px); }
   .dock .ic { width:42px;height:42px;margin:0;border-radius:11px; justify-self:center; }
   .dock svg { width:25px;height:25px; }
-
-  .features { max-width:760px; margin:70px auto 0; display:grid; gap:14px;
-    grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); }
-  .card { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16);
-    border-radius:22px; padding:24px 18px; backdrop-filter:blur(12px);
-    opacity:0; transform:translateY(34px); transition:opacity .7s ease, transform .7s ease; }
+  .about { max-width:760px; margin:64px auto 0; text-align:left; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); border-radius:28px; padding:32px 26px; backdrop-filter:blur(12px); }
+  .about .kicker, .ba .kicker, .faq .kicker { font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#7dd3fc; }
+  .about h2, .ba h2, .faq h2 { font-size:30px; letter-spacing:-.5px; margin:8px 0 12px; }
+  .about p { font-size:15px; line-height:1.7; opacity:.88; }
+  .about p + p { margin-top:12px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+  .chip { padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); }
+  .dev { display:flex; align-items:center; gap:16px; margin-top:26px; padding-top:24px; border-top:1px solid rgba(255,255,255,.14); }
+  .dev img { width:62px; height:62px; border-radius:50%; border:2px solid rgba(255,255,255,.35); }
+  .dev .name { font-size:18px; font-weight:800; }
+  .dev .role { font-size:13px; opacity:.75; margin-top:2px; line-height:1.5; }
+  .dev a { margin-left:auto; flex:none; padding:10px 18px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28); color:#fff; text-decoration:none; font-size:14px; font-weight:700; }
+  .ba { max-width:760px; margin:70px auto 0; }
+  .ba p { font-size:14px; opacity:.8; margin-bottom:22px; }
+  .ba-box { position:relative; width:270px; height:480px; margin:0 auto; border:10px solid #111; border-radius:44px; overflow:hidden; box-shadow:0 30px 70px rgba(0,0,0,.6); }
+  .ba-side { position:absolute; inset:0; padding:34px 18px 18px; }
+  .ba-before { background:linear-gradient(180deg,#37474f,#546e7a); }
+  .ba-after { background:linear-gradient(165deg,#1e2a78,#5b21b6 58%,#0e7490); clip-path:inset(0 0 0 50%); }
+  .ba-tag { position:absolute; top:14px; font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(0,0,0,.45); z-index:2; }
+  .ba-before .ba-tag { left:14px; } .ba-after .ba-tag { right:14px; }
+  .ba-clock { font-size:40px; font-weight:300; margin-top:26px; }
+  .ba-date { font-size:13px; opacity:.85; }
+  .ba-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px 8px; margin-top:44px; font-size:20px; }
+  .ba-grid i { width:46px; height:46px; margin:0 auto; display:flex; align-items:center; justify-content:center; font-style:normal; background:rgba(255,255,255,.92); }
+  .ba-before .ba-grid i { border-radius:50%; }
+  .ba-after .ba-grid i { border-radius:12px; box-shadow:inset 0 1px 1px rgba(255,255,255,.5), 0 4px 10px rgba(0,0,0,.3); }
+  .ba-google { position:absolute; left:18px; right:18px; bottom:22px; background:#fff; color:#5f6368; border-radius:999px; padding:11px 16px; font-size:13px; text-align:left; }
+  .ba-dock { position:absolute; left:14px; right:14px; bottom:16px; background:rgba(255,255,255,.24); border:1px solid rgba(255,255,255,.3); border-radius:24px; padding:9px; display:flex; justify-content:space-around; font-size:20px; backdrop-filter:blur(12px); }
+  .ba input { width:270px; margin-top:20px; accent-color:#8b5cf6; }
+  .features { max-width:760px; margin:70px auto 0; display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); }
+  .card { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); border-radius:22px; padding:24px 18px; backdrop-filter:blur(12px); opacity:0; transform:translateY(34px); transition:opacity .7s ease, transform .7s ease; }
   .card.show { opacity:1; transform:translateY(0); }
   .card .icon { font-size:32px; display:block; margin-bottom:10px; }
   .card h3 { font-size:17px; margin-bottom:6px; }
   .card p { font-size:14px; opacity:.82; line-height:1.55; }
-
+  .faq { max-width:760px; margin:70px auto 0; text-align:left; }
+  .faq details { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); border-radius:18px; padding:18px 20px; margin-top:12px; backdrop-filter:blur(12px); }
+  .faq summary { font-weight:700; font-size:15px; cursor:pointer; list-style:none; }
+  .faq summary::-webkit-details-marker { display:none; }
+  .faq summary::after { content:"+"; float:right; font-size:20px; opacity:.7; }
+  .faq details[open] summary::after { content:"–"; }
+  .faq details p { margin-top:12px; font-size:14px; line-height:1.65; opacity:.85; }
   footer { margin-top:70px; font-size:13px; opacity:.65; line-height:1.8; }
   footer a { color:#a5b4fc; }
 </style>
 </head>
 <body>
-
 <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
-
 <main>
-  <span class="badge">✨ Versi terbaru v1.5.0 sudah rilis</span>
-
-  <div class="logo-wrap">
-    <img class="logo" id="logo" src="https://raw.githubusercontent.com/rhmdprtma/iTama/main/app/src/main/res/drawable/ic_launcher.png" alt="Logo iTama">
-  </div>
-
+  <span class="badge" id="badge">✨ Versi terbaru sudah rilis</span>
+  <div class="logo-wrap"><img class="logo" id="logo" src="https://raw.githubusercontent.com/rhmdprtma/iTama/main/app/src/main/res/drawable/ic_launcher.png" alt="Logo iTama"></div>
   <h1>iTama</h1>
   <p class="tagline"><span id="typed"></span><span class="cursor">|</span></p>
-
-  <a class="download" href="https://github.com/rhmdprtma/iTama/releases/latest">Download Gratis</a>
+  <a class="download" id="download" href="https://github.com/rhmdprtma/iTama/releases/latest">Download Gratis</a>
   <p class="free">Gratis untuk semua. Tanpa iklan, tanpa langganan.</p>
-  <p class="good">✅ Baru di v1.5.0: bisa dipasang langsung, tanpa mematikan Play Protect.</p>
+  <p class="good">✅ Bisa dipasang langsung, tanpa mematikan Play Protect.</p>
+  <p class="stats" id="stats">Memuat data unduhan…</p>
 
   <div class="phone-wrap">
     <div class="phone" id="phone">
-      <div class="statusbar">
-        <span id="clock">9:41</span>
-        <span class="right">📶 5G <span class="battery"><i></i></span></span>
-      </div>
-
-      <div class="island" id="island">
-        <span class="dot"></span>
-        <span class="msg">🎵 Lagi muter lagu favorit</span>
-      </div>
-
+      <div class="statusbar"><span id="clock">9:41</span><span class="right">📶 5G <span class="battery"><i></i></span></span></div>
+      <div class="island" id="island"><span class="dot"></span><span class="msg">🎵 Lagi muter lagu favorit</span></div>
       <div class="widgets">
-        <div class="widget">
-          <div class="day" id="wday">Selasa</div>
-          <div class="date" id="wdate">29</div>
-          <div class="sub">Tidak ada acara</div>
-        </div>
-        <div class="widget">
-          <div class="city">Semarang</div>
-          <div class="temp">31°</div>
-          <div class="sub">☀️ Cerah · 26° / 33°</div>
-        </div>
+        <div class="widget"><div class="day" id="wday">Selasa</div><div class="date" id="wdate">29</div><div class="sub">Tidak ada acara</div></div>
+        <div class="widget"><div class="city">Pontianak</div><div class="temp">31°</div><div class="sub">☀️ Cerah · 26° / 33°</div></div>
       </div>
-
-      <div class="apps">
-        <div class="app"><div class="ic ic-camera"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm8 11a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0-2a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></div>Kamera</div>
-        <div class="app"><div class="ic ic-photos"><svg viewBox="0 0 24 24"><g opacity=".85"><ellipse cx="12" cy="6" rx="2.4" ry="3.6" fill="#f7c948"/><ellipse cx="12" cy="18" rx="2.4" ry="3.6" fill="#38b24a"/><ellipse cx="6" cy="12" rx="3.6" ry="2.4" fill="#fa2d48"/><ellipse cx="18" cy="12" rx="3.6" ry="2.4" fill="#1c6ef2"/><ellipse cx="7.8" cy="7.8" rx="2.4" ry="3.4" transform="rotate(-45 7.8 7.8)" fill="#f97316"/><ellipse cx="16.2" cy="16.2" rx="2.4" ry="3.4" transform="rotate(-45 16.2 16.2)" fill="#06b6d4"/><ellipse cx="16.2" cy="7.8" rx="2.4" ry="3.4" transform="rotate(45 16.2 7.8)" fill="#a855f7"/><ellipse cx="7.8" cy="16.2" rx="2.4" ry="3.4" transform="rotate(45 7.8 16.2)" fill="#ec4899"/></g></svg></div>Foto</div>
-        <div class="app"><div class="ic ic-music"><svg viewBox="0 0 24 24"><path d="M9 18.5A2.5 2.5 0 1 1 6.5 16c.54 0 1.04.17 1.5.47V5l11-2v12.5a2.5 2.5 0 1 1-2-2.45V6.1L9 7.6v10.9z"/></svg></div>Musik</div>
-        <div class="app"><div class="ic ic-maps"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7zm0 9.5A2.5 2.5 0 1 0 12 6.5a2.5 2.5 0 0 0 0 5z"/></svg></div>Peta</div>
-
-        <div class="app"><div class="ic ic-clock"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff"/><path d="M12 7v5l3.5 2" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>Jam</div>
-        <div class="app"><div class="ic ic-weather"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.4" fill="#ffd60a"/><path d="M7 20h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.2 13 3.6 3.6 0 0 0 7 20z"/></svg></div>Cuaca</div>
-        <div class="app"><div class="ic ic-notes"><svg viewBox="0 0 24 24"><path d="M5 10h14v2H5zm0 4h14v2H5zm0 4h9v2H5z"/></svg></div>Catatan</div>
-        <div class="app"><div class="ic ic-settings"><svg viewBox="0 0 24 24"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5zm9.4 5.1 2-1.2-2-3.4-2.3.9a8 8 0 0 0-1.7-1L17 6.4h-4l-.4 2.5a8 8 0 0 0-1.7 1l-2.3-.9-2 3.4 2 1.2a8 8 0 0 0 0 2l-2 1.2 2 3.4 2.3-.9a8 8 0 0 0 1.7 1l.4 2.5h4l.4-2.5a8 8 0 0 0 1.7-1l2.3.9 2-3.4-2-1.2a8 8 0 0 0 0-2z" transform="scale(.92) translate(1 1)"/></svg></div>Pengaturan</div>
-
-        <div class="app"><div class="ic ic-store"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 3.6L18 5.4l-2.2 3.8H20l-3 3 3 3h-4.2L18 19l-4.2-1.2L12 21l-1.8-3.2L6 19l2.2-3.8H4l3-3-3-3h4.2L6 5.4l4.2 1.2z"/></svg></div>App Store</div>
-        <div class="app"><div class="ic ic-wallet"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="3" rx="1.5" fill="#ffd60a"/><rect x="3" y="11" width="18" height="3" rx="1.5" fill="#fa2d48"/><rect x="3" y="15" width="18" height="3" rx="1.5" fill="#1c6ef2"/></svg></div>Dompet</div>
-        <div class="app"><div class="ic ic-safari"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#1c6ef2" stroke-width="1.6"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fa2d48"/><path d="M15.5 8.5l-7 7 5-2z" fill="#e5e5ea"/></svg></div>Safari</div>
-        <div class="app"><div class="ic ic-health"><svg viewBox="0 0 24 24"><path d="M12 21C7 16.5 3 13.3 3 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 3.3c0 4-4 7.2-9 11.7z"/></svg></div>Sehat</div>
-      </div>
-
+      <div class="apps" id="apps"></div>
       <div class="dots"><i class="on"></i><i></i><i></i></div>
       <div class="search">🔍 Cari</div>
-
-      <div class="dock">
-        <div class="ic ic-phone"><svg viewBox="0 0 24 24"><path d="M6.6 3h3l1.5 4.5-2 1.5a12 12 0 0 0 5.9 5.9l1.5-2L21 14.4v3A2.6 2.6 0 0 1 18.2 20 16.5 16.5 0 0 1 4 5.8 2.6 2.6 0 0 1 6.6 3z"/></svg></div>
-        <div class="ic ic-msg"><svg viewBox="0 0 24 24"><path d="M12 3a9 7.5 0 0 1 9 7.5 9 7.5 0 0 1-9 7.5c-1.2 0-2.4-.2-3.4-.6L4 19l1.2-3.4A7.4 7.4 0 0 1 3 10.5 9 7.5 0 0 1 12 3z"/></svg></div>
-        <div class="ic ic-safari"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#1c6ef2" stroke-width="1.6"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fa2d48"/></svg></div>
-        <div class="ic ic-music"><svg viewBox="0 0 24 24"><path d="M9 18.5A2.5 2.5 0 1 1 6.5 16c.54 0 1.04.17 1.5.47V5l11-2v12.5a2.5 2.5 0 1 1-2-2.45V6.1L9 7.6v10.9z"/></svg></div>
+      <div class="dock" id="dock"></div>
+      <div class="cc" id="cc">
+        <div class="cc-grid" id="ccGrid"></div>
+        <div class="cc-sliders">
+          <div class="cc-slider">☀️ Kecerahan<input type="range" value="80"></div>
+          <div class="cc-slider">🔊 Volume<input type="range" value="55"></div>
+        </div>
+        <div class="cc-music"><b>🎵 Lagu Favorit</b><span>Tama-ID · lagi diputar</span></div>
       </div>
     </div>
     <p class="hint">Tap Dynamic Island-nya 👆</p>
+    <button class="cc-btn" id="ccBtn">🎛️ Coba Pusat Kontrol</button>
   </div>
+
+  <section class="about">
+    <span class="kicker">Kenalan Dulu</span>
+    <h2>Apa itu iTama?</h2>
+    <p>iTama adalah <strong>launcher Android</strong> yang mengubah tampilan HP kamu jadi seperti iPhone. Layar utama, ikon, dock, widget, Dynamic Island, sampai Pusat Kontrolnya dibuat mengikuti gaya iOS terbaru, lengkap dengan efek <strong>liquid glass</strong> yang bening dan hidup.</p>
+    <p>Dibuat native dan ringan, jadi tetap mulus di HP kelas menengah. Tanpa iklan, tanpa langganan, tanpa fitur yang dikunci. Semua yang kamu lihat di HP di atas, itu yang kamu dapat.</p>
+    <div class="chips">
+      <span class="chip">🫧 Liquid Glass</span><span class="chip">🏝️ Dynamic Island</span>
+      <span class="chip">🎛️ Pusat Kontrol</span><span class="chip">⚡ Native dan Ringan</span>
+      <span class="chip">🎁 Gratis Selamanya</span>
+    </div>
+    <div class="dev">
+      <img src="https://github.com/rhmdprtma.png" alt="Foto Tama-ID">
+      <div><div class="name">Tama-ID</div>
+      <div class="role">Developer iTama<br>Free to Use. Free to Learn. Built with Purpose.</div></div>
+      <a href="https://github.com/rhmdprtma">GitHub</a>
+    </div>
+  </section>
+
+  <section class="ba">
+    <span class="kicker">Before / After</span>
+    <h2>Geser, lihat bedanya</h2>
+    <p>Kiri tampilan Android bawaan, kanan sesudah pakai iTama.</p>
+    <div class="ba-box">
+      <div class="ba-side ba-before"><span class="ba-tag">SEBELUM</span>
+        <div class="ba-clock" id="baClock">09:41</div><div class="ba-date">Rabu, 30 Desember</div>
+        <div class="ba-grid"><i>📷</i><i>🖼️</i><i>🎵</i><i>🗺️</i><i>⏰</i><i>🌤️</i><i>📝</i><i>⚙️</i></div>
+        <div class="ba-google">G&nbsp;&nbsp;Telusuri…</div>
+      </div>
+      <div class="ba-side ba-after" id="baAfter"><span class="ba-tag">iTAMA</span>
+        <div class="ba-clock" id="baClock2">9:41</div><div class="ba-date">Rabu, 30 Desember</div>
+        <div class="ba-grid"><i>📷</i><i>🌸</i><i>🎵</i><i>🗺️</i><i>⏰</i><i>🌤️</i><i>📝</i><i>⚙️</i></div>
+        <div class="ba-dock"><span>📞</span><span>💬</span><span>🧭</span><span>🎵</span></div>
+      </div>
+    </div>
+    <input type="range" id="baRange" min="0" max="100" value="50">
+  </section>
 
   <div class="features">
     <div class="card"><span class="icon">🫧</span><h3>Liquid Glass</h3><p>Tampilan kaca bening yang hidup, mengikuti gaya iOS terbaru.</p></div>
     <div class="card"><span class="icon">🏝️</span><h3>Dynamic Island</h3><p>Notifikasi dan aktivitas tampil di pulau dinamis ala iPhone.</p></div>
+    <div class="card"><span class="icon">🎛️</span><h3>Pusat Kontrol</h3><p>Tombol kaca bulat untuk Wi-Fi, senter, mode pesawat, dan lainnya.</p></div>
     <div class="card"><span class="icon">⚡</span><h3>Ringan dan Cepat</h3><p>Dibuat native, jalan mulus bahkan di HP kelas menengah.</p></div>
     <div class="card"><span class="icon">🎁</span><h3>Gratis Selamanya</h3><p>Tanpa iklan, tanpa langganan, tanpa fitur dikunci.</p></div>
   </div>
 
+  <section class="faq">
+    <span class="kicker">Sering Ditanyakan</span>
+    <h2>FAQ</h2>
+    <details><summary>Aman nggak dipasang?</summary>
+      <p>Aman. iTama open source, kodenya bisa dilihat siapa saja di GitHub. Tidak ada iklan, tidak ada pelacak, dan tidak meminta izin yang aneh-aneh.</p></details>
+    <details><summary>Kenapa Play Protect sempat ngomong?</summary>
+      <p>Karena iTama dipasang dari luar Play Store, Android memang selalu memberi peringatan untuk aplikasi baru. Sejak v1.5.0 iTama sudah bisa dipasang langsung tanpa mematikan Play Protect.</p></details>
+    <details><summary>Gimana cara jadiin launcher utama?</summary>
+      <p>Pasang APK-nya, buka iTama, lalu tekan tombol Home. Android akan bertanya mau pakai launcher yang mana, pilih iTama dan pilih "Selalu".</p></details>
+    <details><summary>HP saya kuat nggak?</summary>
+      <p>iTama dibuat native dan ringan, jadi jalan mulus bahkan di HP kelas menengah. Kalau HP kamu bisa jalanin Android modern, iTama bisa jalan.</p></details>
+    <details><summary>Bisa balik ke tampilan lama?</summary>
+      <p>Bisa kapan saja. Tinggal ganti lagi aplikasi Home bawaan di Pengaturan, atau hapus iTama seperti aplikasi biasa. Tidak ada yang diubah permanen.</p></details>
+  </section>
+
   <footer>
     <p><strong>iTama by Tama-ID</strong><br>Free to Use. Free to Learn. Built with Purpose.</p>
-    <p><a href="https://github.com/rhmdprtma/iTama">GitHub</a> ·
-       <a href="https://github.com/rhmdprtma/iTama/blob/main/LICENSE">Lisensi</a></p>
+    <p><a href="https://github.com/rhmdprtma/iTama">GitHub</a> · <a href="https://github.com/rhmdprtma/iTama/blob/main/LICENSE">Lisensi</a></p>
     <p>Bukan produk Apple dan tidak berafiliasi dengan Apple Inc.</p>
   </footer>
 </main>
 
 <script>
+  const icons = [
+    ["ic-camera","Kamera","M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm8 11a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z"],
+    ["ic-photos","Foto","M12 3a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3zm6 6a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3zM6 9a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3zm6 6a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3z"],
+    ["ic-music","Musik","M9 18.5A2.5 2.5 0 1 1 6.5 16c.54 0 1.04.17 1.5.47V5l11-2v12.5a2.5 2.5 0 1 1-2-2.45V6.1L9 7.6v10.9z"],
+    ["ic-maps","Peta","M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7zm0 9.5A2.5 2.5 0 1 0 12 6.5a2.5 2.5 0 0 0 0 5z"],
+    ["ic-clock","Jam","M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5h-2v6l5 3 1-1.7-4-2.3z"],
+    ["ic-weather","Cuaca","M7 20h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.2 13 3.6 3.6 0 0 0 7 20z"],
+    ["ic-notes","Catatan","M5 10h14v2H5zm0 4h14v2H5zm0 4h9v2H5z"],
+    ["ic-settings","Pengaturan","M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5zM19.4 13.6l2-1.2-2-3.4-2.3.9a8 8 0 0 0-1.7-1L15 6.4h-4l-.4 2.5a8 8 0 0 0-1.7 1l-2.3-.9-2 3.4 2 1.2a8 8 0 0 0 0 2l-2 1.2 2 3.4 2.3-.9a8 8 0 0 0 1.7 1l.4 2.5h4l.4-2.5a8 8 0 0 0 1.7-1l2.3.9 2-3.4-2-1.2a8 8 0 0 0 0-2z"],
+    ["ic-store","App Store","M12 3l1.8 3.6L18 5.4l-2.2 3.8H20l-3 3 3 3h-4.2L18 19l-4.2-1.2L12 21l-1.8-3.2L6 19l2.2-3.8H4l3-3-3-3h4.2L6 5.4l4.2 1.2z"],
+    ["ic-wallet","Dompet","M3 7h18v3H3zm0 4h18v3H3zm0 4h18v3H3z"],
+    ["ic-safari","Safari","M15.5 8.5l-2 5-5 2 2-5z"],
+    ["ic-health","Sehat","M12 21C7 16.5 3 13.3 3 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 3.3c0 4-4 7.2-9 11.7z"]
+  ];
+  document.getElementById("apps").innerHTML = icons.map(function(a){
+    return '<div class="app"><div class="ic '+a[0]+'"><svg viewBox="0 0 24 24"><path d="'+a[2]+'"/></svg></div>'+a[1]+'</div>';
+  }).join("");
+  const dockIcons = [icons[2], icons[10], icons[1], icons[0]];
+  document.getElementById("dock").innerHTML = dockIcons.map(function(a){
+    return '<div class="ic '+a[0]+'"><svg viewBox="0 0 24 24"><path d="'+a[2]+'"/></svg></div>';
+  }).join("");
+
+  const toggles = [
+    ["✈️","orange",false],["📶","",true],["🛜","",true],["🔵","",true],
+    ["🌙","purple",false],["🔦","",false],["📷","dark",false],["🔒","",false]
+  ];
+  const ccGrid = document.getElementById("ccGrid");
+  toggles.forEach(function(t){
+    const d = document.createElement("div");
+    d.className = "tgl " + t[1] + (t[2] ? " on" : "");
+    d.textContent = t[0];
+    d.addEventListener("click", function(){ d.classList.toggle("on"); });
+    ccGrid.appendChild(d);
+  });
+  const cc = document.getElementById("cc"), ccBtn = document.getElementById("ccBtn");
+  ccBtn.addEventListener("click", function(){
+    const open = cc.classList.toggle("open");
+    ccBtn.textContent = open ? "✕ Tutup Pusat Kontrol" : "🎛️ Coba Pusat Kontrol";
+  });
+
   const texts = ["Pengalaman ala iPhone, di Android kamu.","Liquid glass yang bening dan hidup.","Dynamic Island beneran jalan.","Gratis. Tanpa iklan. Selamanya."];
   const typed = document.getElementById("typed");
   let ti = 0, ci = 0, deleting = false;
@@ -237,33 +298,51 @@
   function updateClock() {
     const now = new Date();
     let h = now.getHours() % 12; if (h === 0) h = 12;
-    document.getElementById("clock").textContent =
-      h + ":" + String(now.getMinutes()).padStart(2, "0");
+    const jam = h + ":" + String(now.getMinutes()).padStart(2, "0");
+    document.getElementById("clock").textContent = jam;
+    document.getElementById("baClock").textContent = String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
+    document.getElementById("baClock2").textContent = jam;
     const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
     document.getElementById("wday").textContent = days[now.getDay()];
     document.getElementById("wdate").textContent = now.getDate();
   }
-  updateClock();
-  setInterval(updateClock, 10000);
+  updateClock(); setInterval(updateClock, 10000);
 
-  document.getElementById("island").addEventListener("click", function () {
-    this.classList.toggle("open");
+  document.getElementById("island").addEventListener("click", function(){ this.classList.toggle("open"); });
+
+  const baRange = document.getElementById("baRange"), baAfter = document.getElementById("baAfter");
+  baRange.addEventListener("input", function(){
+    baAfter.style.clipPath = "inset(0 0 0 " + baRange.value + "%)";
   });
 
-  const logo = document.getElementById("logo");
-  const phone = document.getElementById("phone");
-  document.addEventListener("pointermove", function (e) {
-    const x = e.clientX / innerWidth - .5;
-    const y = e.clientY / innerHeight - .5;
-    logo.style.transform = "rotateY(" + x * 22 + "deg) rotateX(" + y * -22 + "deg)";
-    phone.style.transform = "rotateY(" + x * 14 + "deg) rotateX(" + y * -10 + "deg)";
+  const logo = document.getElementById("logo"), phone = document.getElementById("phone");
+  document.addEventListener("pointermove", function(e){
+    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+    logo.style.transform = "rotateY(" + x*22 + "deg) rotateX(" + y*-22 + "deg)";
+    phone.style.transform = "rotateY(" + x*14 + "deg) rotateX(" + y*-10 + "deg)";
   });
 
-  const io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) { if (en.isIntersecting) en.target.classList.add("show"); });
-  }, { threshold: .2 });
-  document.querySelectorAll(".card").forEach(function (c) { io.observe(c); });
+  const io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if (en.isIntersecting) en.target.classList.add("show"); });
+  }, { threshold:.2 });
+  document.querySelectorAll(".card").forEach(function(c){ io.observe(c); });
+
+  fetch("https://api.github.com/repos/rhmdprtma/iTama/releases")
+    .then(function(r){ return r.json(); })
+    .then(function(rels){
+      let total = 0;
+      rels.forEach(function(rel){ (rel.assets||[]).forEach(function(a){ total += a.download_count; }); });
+      const latest = rels[0];
+      const apk = (latest.assets||[]).find(function(a){ return a.name.endsWith(".apk"); });
+      if (apk) {
+        document.getElementById("download").href = apk.browser_download_url;
+        document.getElementById("badge").textContent = "✨ Versi terbaru " + latest.tag_name + " sudah rilis";
+        document.getElementById("stats").innerHTML =
+          "Sudah diunduh <b>" + total.toLocaleString("id-ID") + " kali</b> · " +
+          latest.tag_name + " · " + (apk.size/1048576).toFixed(1).replace(".",",") + " MB";
+      }
+    })
+    .catch(function(){ document.getElementById("stats").textContent = ""; });
 </script>
-
 </body>
 </html>

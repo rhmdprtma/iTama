@@ -33,14 +33,22 @@
   .stats { margin-top:10px; font-size:13px; opacity:.8; }
   .stats b { color:#7dd3fc; }
   .phone-wrap { perspective:1100px; margin-top:58px; }
-  .phone { width:270px; height:548px; margin:0 auto; position:relative; background:linear-gradient(165deg,#1e2a78,#5b21b6 58%,#0e7490); border:10px solid #111; border-radius:48px; overflow:hidden; box-shadow:0 35px 80px rgba(0,0,0,.65), inset 0 0 0 2px rgba(255,255,255,.15); padding:12px 16px; transition:transform .3s ease; animation:bob 5s ease-in-out infinite; }
+  .wallpaper { background:
+    radial-gradient(220px 220px at 85% 8%, rgba(56,189,248,.85), transparent 65%),
+    radial-gradient(260px 260px at 8% 30%, rgba(168,85,247,.8), transparent 65%),
+    radial-gradient(240px 240px at 90% 78%, rgba(236,72,153,.65), transparent 65%),
+    radial-gradient(200px 200px at 15% 95%, rgba(34,211,238,.7), transparent 65%),
+    linear-gradient(165deg,#1e2a78,#5b21b6 58%,#0e7490); }
+  .phone { width:270px; height:548px; margin:0 auto; position:relative; border:10px solid #111; border-radius:48px; overflow:hidden; box-shadow:0 35px 80px rgba(0,0,0,.65), inset 0 0 0 2px rgba(255,255,255,.15); padding:12px 16px; transition:transform .3s ease; animation:bob 5s ease-in-out infinite; }
   @keyframes bob { 0%,100%{translate:0 0} 50%{translate:0 -12px} }
   .phone::before { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 42%); z-index:5; }
-  .statusbar { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; padding:2px 8px 0; position:relative; }
-  .statusbar .right { display:flex; align-items:center; gap:5px; font-size:11px; }
-  .battery { width:23px; height:11px; border:1.5px solid rgba(255,255,255,.8); border-radius:3.5px; padding:1.5px; }
-  .battery i { display:block; height:100%; width:78%; background:#fff; border-radius:1.5px; }
-  .island { position:absolute; top:10px; left:50%; transform:translateX(-50%); width:92px; height:27px; background:#000; border-radius:999px; cursor:pointer; z-index:3; display:flex; align-items:center; justify-content:center; gap:8px; font-size:12px; overflow:hidden; white-space:nowrap; transition:all .45s cubic-bezier(.2,1.4,.4,1); }
+  .statusbar { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; padding:3px 10px 0 14px; position:relative; }
+  .statusbar .right { display:flex; align-items:center; gap:6px; }
+  .statusbar svg { display:block; fill:#fff; }
+  .battery { width:25px; height:12px; border:1.5px solid rgba(255,255,255,.55); border-radius:4px; padding:1.5px; position:relative; }
+  .battery::after { content:""; position:absolute; right:-4.5px; top:2.5px; width:2.5px; height:4px; border-radius:2px; background:rgba(255,255,255,.55); }
+  .battery i { display:block; height:100%; width:78%; background:#fff; border-radius:2px; }
+  .island { position:absolute; top:10px; left:50%; transform:translateX(-50%); width:84px; height:25px; background:#000; border-radius:999px; cursor:pointer; z-index:3; display:flex; align-items:center; justify-content:center; gap:8px; font-size:12px; overflow:hidden; white-space:nowrap; transition:all .45s cubic-bezier(.2,1.4,.4,1); }
   .island.open { width:216px; height:58px; border-radius:27px; }
   .island .dot { width:9px;height:9px;border-radius:50%;background:#22c55e; flex:none; animation:pulse 1.6s infinite; }
   @keyframes pulse { 50%{opacity:.35} }
@@ -49,21 +57,32 @@
   .hint { margin-top:14px; font-size:12px; opacity:.65; position:relative; z-index:1; }
   .cc-btn { margin-top:16px; padding:11px 24px; border-radius:999px; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.12); backdrop-filter:blur(10px); color:#fff; font-size:14px; font-weight:700; cursor:pointer; }
   .cc-btn:active { transform:scale(.95); }
-  .cc { position:absolute; inset:0; z-index:4; padding:54px 20px 20px; background:rgba(10,12,30,.45); backdrop-filter:blur(22px) saturate(1.5); -webkit-backdrop-filter:blur(22px) saturate(1.5); opacity:0; pointer-events:none; transform:translateY(-24px); transition:all .45s cubic-bezier(.2,1.2,.4,1); }
+  .cc { position:absolute; inset:0; z-index:4; padding:50px 16px 20px; background:rgba(10,12,30,.4); backdrop-filter:blur(24px) saturate(1.6); -webkit-backdrop-filter:blur(24px) saturate(1.6); opacity:0; pointer-events:none; transform:translateY(-24px); transition:all .45s cubic-bezier(.2,1.2,.4,1); }
   .cc.open { opacity:1; pointer-events:auto; transform:translateY(0); }
-  .cc-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px 8px; }
-  .tgl { width:52px; height:52px; margin:0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; cursor:pointer; background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.2)); border:1px solid rgba(255,255,255,.45); box-shadow:inset 0 1px 1px rgba(255,255,255,.6), 0 6px 14px rgba(0,0,0,.3); transition:all .25s ease; }
+  .cc-top { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .cc-box { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); border-radius:26px; padding:12px; }
+  .cc-conn { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tgl { width:44px; height:44px; margin:0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; background:rgba(120,120,128,.45); transition:all .25s ease; }
+  .tgl svg { width:22px; height:22px; fill:#fff; }
   .tgl:active { transform:scale(.9); }
-  .tgl.on { background:linear-gradient(180deg,#3fa9ff,#0a84ff); }
-  .tgl.on.orange { background:linear-gradient(180deg,#ffb340,#ff9f0a); }
-  .tgl.on.purple { background:linear-gradient(180deg,#7d7aff,#5e5ce6); }
-  .tgl.on.dark { background:linear-gradient(180deg,#3a3a3c,#1c1c1e); }
-  .cc-sliders { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:24px; }
-  .cc-slider { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); border-radius:22px; padding:14px; font-size:13px; font-weight:700; text-align:left; }
-  .cc-slider input { width:100%; margin-top:10px; accent-color:#fff; }
-  .cc-music { margin-top:14px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); border-radius:22px; padding:14px; text-align:left; font-size:13px; }
-  .cc-music b { display:block; font-size:14px; }
-  .cc-music span { opacity:.75; }
+  .tgl.on { background:#0a84ff; }
+  .tgl.on.orange { background:#ff9f0a; }
+  .tgl.on.purple { background:#5e5ce6; }
+  .tgl.on.dark { background:#fff; } .tgl.on.dark svg { fill:#000; }
+  .cc-music { text-align:left; display:flex; flex-direction:column; }
+  .cc-music .art { width:44px; height:44px; border-radius:10px; background:linear-gradient(180deg,#fc5c7d,#fa2d48); display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
+  .cc-music .art svg { width:24px; height:24px; fill:#fff; }
+  .cc-music b { font-size:13px; }
+  .cc-music span { font-size:11px; opacity:.75; }
+  .cc-music .controls { display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:8px; }
+  .cc-music .controls svg { width:22px; height:22px; fill:#fff; }
+  .cc-music .controls .play svg { width:28px; height:28px; }
+  .cc-mid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .cc-toggles { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-content:center; }
+  .cc-pills { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .pill { position:relative; height:150px; border-radius:26px; overflow:hidden; background:rgba(120,120,128,.4); border:1px solid rgba(255,255,255,.25); cursor:pointer; }
+  .pill .fill { position:absolute; left:0; right:0; bottom:0; background:#fff; }
+  .pill svg { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); width:24px; height:24px; fill:#3a3a3c; z-index:1; }
   .widgets { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px; text-align:left; }
   .widget { border-radius:22px; padding:13px 14px; height:104px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(14px); }
   .widget .day { color:#ff9f0a; font-size:11px; font-weight:700; text-transform:uppercase; }
@@ -74,8 +93,8 @@
   .apps { display:grid; grid-template-columns:repeat(4,1fr); gap:18px 6px; margin-top:22px; }
   .app { font-size:9px; line-height:1.2; text-shadow:0 1px 4px rgba(0,0,0,.5); transition:transform .15s ease; }
   .app:active { transform:scale(.88); }
-  .app .ic, .dock .ic { width:44px; height:44px; margin:0 auto 5px; border-radius:11px; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 1px 1px rgba(255,255,255,.45), 0 4px 10px rgba(0,0,0,.3); }
-  .app svg, .dock svg { width:27px; height:27px; fill:#fff; }
+  .app .ic, .dock .ic, .ba-grid .ic, .ba-dock .ic { width:44px; height:44px; margin:0 auto 5px; border-radius:11px; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 1px 1px rgba(255,255,255,.45), 0 4px 10px rgba(0,0,0,.3); }
+  .app svg, .dock svg, .ba-grid svg, .ba-dock svg { width:27px; height:27px; fill:#fff; }
   .ic-camera{background:linear-gradient(180deg,#f4f4f6,#c9c9d1)} .ic-camera svg{fill:#3a3a3c}
   .ic-photos{background:#fff} .ic-music{background:linear-gradient(180deg,#fc5c7d,#fa2d48)}
   .ic-maps{background:linear-gradient(180deg,#a8e063,#38b24a)} .ic-clock{background:#111}
@@ -90,8 +109,8 @@
   .dots i.on { background:#fff; }
   .search { margin:10px auto 0; width:92px; padding:5px 0; border-radius:999px; font-size:12px; font-weight:600; background:rgba(255,255,255,.25); border:1px solid rgba(255,255,255,.3); backdrop-filter:blur(10px); }
   .dock { position:absolute; left:12px; right:12px; bottom:12px; background:rgba(255,255,255,.24); border:1px solid rgba(255,255,255,.3); border-radius:26px; padding:9px 10px; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; backdrop-filter:blur(14px); }
-  .dock .ic { width:42px;height:42px;margin:0;border-radius:11px; justify-self:center; }
-  .dock svg { width:25px;height:25px; }
+  .dock .ic, .ba-dock .ic { width:42px;height:42px;margin:0;border-radius:11px; justify-self:center; }
+  .dock svg, .ba-dock svg { width:25px;height:25px; }
   .about { max-width:760px; margin:64px auto 0; text-align:left; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); border-radius:28px; padding:32px 26px; backdrop-filter:blur(12px); }
   .about .kicker, .ba .kicker, .faq .kicker { font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#7dd3fc; }
   .about h2, .ba h2, .faq h2 { font-size:30px; letter-spacing:-.5px; margin:8px 0 12px; }
@@ -109,17 +128,17 @@
   .ba-box { position:relative; width:270px; height:480px; margin:0 auto; border:10px solid #111; border-radius:44px; overflow:hidden; box-shadow:0 30px 70px rgba(0,0,0,.6); }
   .ba-side { position:absolute; inset:0; padding:34px 18px 18px; }
   .ba-before { background:linear-gradient(180deg,#37474f,#546e7a); }
-  .ba-after { background:linear-gradient(165deg,#1e2a78,#5b21b6 58%,#0e7490); clip-path:inset(0 0 0 50%); }
+  .ba-after { clip-path:inset(0 0 0 50%); }
   .ba-tag { position:absolute; top:14px; font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(0,0,0,.45); z-index:2; }
   .ba-before .ba-tag { left:14px; } .ba-after .ba-tag { right:14px; }
   .ba-clock { font-size:40px; font-weight:300; margin-top:26px; }
   .ba-date { font-size:13px; opacity:.85; }
-  .ba-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px 8px; margin-top:44px; font-size:20px; }
-  .ba-grid i { width:46px; height:46px; margin:0 auto; display:flex; align-items:center; justify-content:center; font-style:normal; background:rgba(255,255,255,.92); }
-  .ba-before .ba-grid i { border-radius:50%; }
-  .ba-after .ba-grid i { border-radius:12px; box-shadow:inset 0 1px 1px rgba(255,255,255,.5), 0 4px 10px rgba(0,0,0,.3); }
+  .ba-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px 8px; margin-top:44px; }
+  .ba-before .ba-grid i { width:46px; height:46px; margin:0 auto; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:20px; background:rgba(255,255,255,.92); border-radius:50%; }
+  .ba-after .ba-grid { margin-top:34px; }
+  .ba-after .app { font-size:9px; }
   .ba-google { position:absolute; left:18px; right:18px; bottom:22px; background:#fff; color:#5f6368; border-radius:999px; padding:11px 16px; font-size:13px; text-align:left; }
-  .ba-dock { position:absolute; left:14px; right:14px; bottom:16px; background:rgba(255,255,255,.24); border:1px solid rgba(255,255,255,.3); border-radius:24px; padding:9px; display:flex; justify-content:space-around; font-size:20px; backdrop-filter:blur(12px); }
+  .ba-dock { position:absolute; left:14px; right:14px; bottom:16px; background:rgba(255,255,255,.24); border:1px solid rgba(255,255,255,.3); border-radius:24px; padding:9px; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; backdrop-filter:blur(12px); }
   .ba input { width:270px; margin-top:20px; accent-color:#8b5cf6; }
   .features { max-width:760px; margin:70px auto 0; display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); }
   .card { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); border-radius:22px; padding:24px 18px; backdrop-filter:blur(12px); opacity:0; transform:translateY(34px); transition:opacity .7s ease, transform .7s ease; }
@@ -151,8 +170,11 @@
   <p class="stats" id="stats">Memuat data unduhan…</p>
 
   <div class="phone-wrap">
-    <div class="phone" id="phone">
-      <div class="statusbar"><span id="clock">9:41</span><span class="right">📶 5G <span class="battery"><i></i></span></span></div>
+    <div class="phone wallpaper" id="phone">
+      <div class="statusbar"><span id="clock">9:41</span><span class="right">
+        <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+        <svg width="16" height="12" viewBox="0 0 24 18"><path d="M12 15.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM12 9.2c2 0 3.9.8 5.3 2.2l-2 2a4.7 4.7 0 0 0-6.6 0l-2-2A7.5 7.5 0 0 1 12 9.2zM12 2.8c3.6 0 7 1.4 9.5 4l-2 2A10.6 10.6 0 0 0 12 5.6c-2.8 0-5.5 1.1-7.5 3.2l-2-2A13.4 13.4 0 0 1 12 2.8z" transform="translate(0,-2.4)"/></svg>
+        <span class="battery"><i></i></span></span></div>
       <div class="island" id="island"><span class="dot"></span><span class="msg">🎵 Lagi muter lagu favorit</span></div>
       <div class="widgets">
         <div class="widget"><div class="day" id="wday">Selasa</div><div class="date" id="wdate">29</div><div class="sub">Tidak ada acara</div></div>
@@ -163,12 +185,27 @@
       <div class="search">🔍 Cari</div>
       <div class="dock" id="dock"></div>
       <div class="cc" id="cc">
-        <div class="cc-grid" id="ccGrid"></div>
-        <div class="cc-sliders">
-          <div class="cc-slider">☀️ Kecerahan<input type="range" value="80"></div>
-          <div class="cc-slider">🔊 Volume<input type="range" value="55"></div>
+        <div class="cc-top">
+          <div class="cc-box cc-conn" id="ccConn"></div>
+          <div class="cc-box cc-music">
+            <div class="art"><svg viewBox="0 0 24 24"><path d="M9 18.5A2.5 2.5 0 1 1 6.5 16c.54 0 1.04.17 1.5.47V5l11-2v12.5a2.5 2.5 0 1 1-2-2.45V6.1L9 7.6v10.9z"/></svg></div>
+            <b>Lagu Favorit</b><span>Tama-ID</span>
+            <div class="controls">
+              <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L19 6v12z"/></svg>
+              <span class="play"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg></span>
+              <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM5 6l9.5 6L5 18z"/></svg>
+            </div>
+          </div>
         </div>
-        <div class="cc-music"><b>🎵 Lagu Favorit</b><span>Tama-ID · lagi diputar</span></div>
+        <div class="cc-mid">
+          <div class="cc-toggles" id="ccToggles"></div>
+          <div class="cc-pills">
+            <div class="pill" data-level="80"><div class="fill" style="height:80%"></div>
+              <svg viewBox="0 0 24 24"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM3.5 4.9l1.4-1.4 2.2 2.1-1.4 1.5zm13.4 13.4l1.4-1.4 2.2 2.1-1.4 1.5zM19.1 3.5l1.4 1.4-2.1 2.2-1.5-1.4zM5.7 16.9l1.4 1.4-2.1 2.2-1.5-1.4z"/></svg></div>
+            <div class="pill" data-level="55"><div class="fill" style="height:55%"></div>
+              <svg viewBox="0 0 24 24"><path d="M4 9v6h4l6 5V4L8 9H4zm13.5 3a3.5 3.5 0 0 0-2-3.2v6.4a3.5 3.5 0 0 0 2-3.2z"/></svg></div>
+          </div>
+        </div>
       </div>
     </div>
     <p class="hint">Tap Dynamic Island-nya 👆</p>
@@ -203,10 +240,9 @@
         <div class="ba-grid"><i>📷</i><i>🖼️</i><i>🎵</i><i>🗺️</i><i>⏰</i><i>🌤️</i><i>📝</i><i>⚙️</i></div>
         <div class="ba-google">G&nbsp;&nbsp;Telusuri…</div>
       </div>
-      <div class="ba-side ba-after" id="baAfter"><span class="ba-tag">iTAMA</span>
-        <div class="ba-clock" id="baClock2">9:41</div><div class="ba-date">Rabu, 30 Desember</div>
-        <div class="ba-grid"><i>📷</i><i>🌸</i><i>🎵</i><i>🗺️</i><i>⏰</i><i>🌤️</i><i>📝</i><i>⚙️</i></div>
-        <div class="ba-dock"><span>📞</span><span>💬</span><span>🧭</span><span>🎵</span></div>
+      <div class="ba-side ba-after wallpaper" id="baAfter"><span class="ba-tag">iTAMA</span>
+        <div class="ba-grid" id="baApps"></div>
+        <div class="ba-dock" id="baDock"></div>
       </div>
     </div>
     <input type="range" id="baRange" min="0" max="100" value="50">
@@ -255,28 +291,61 @@
     ["ic-store","App Store","M12 3l1.8 3.6L18 5.4l-2.2 3.8H20l-3 3 3 3h-4.2L18 19l-4.2-1.2L12 21l-1.8-3.2L6 19l2.2-3.8H4l3-3-3-3h4.2L6 5.4l4.2 1.2z"],
     ["ic-wallet","Dompet","M3 7h18v3H3zm0 4h18v3H3zm0 4h18v3H3z"],
     ["ic-safari","Safari","M15.5 8.5l-2 5-5 2 2-5z"],
-    ["ic-health","Sehat","M12 21C7 16.5 3 13.3 3 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 3.3c0 4-4 7.2-9 11.7z"]
+    ["ic-health","Sehat","M12 21C7 16.5 3 13.3 3 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 3.3c0 4-4 7.2-9 11.7z"],
+    ["ic-phone","Telepon","M6.6 10.8a15.6 15.6 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"],
+    ["ic-msg","Pesan","M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.5 5.1 3.8 6.6L5 22l4.2-2.1c.9.2 1.8.3 2.8.3 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"]
   ];
-  document.getElementById("apps").innerHTML = icons.map(function(a){
-    return '<div class="app"><div class="ic '+a[0]+'"><svg viewBox="0 0 24 24"><path d="'+a[2]+'"/></svg></div>'+a[1]+'</div>';
-  }).join("");
-  const dockIcons = [icons[2], icons[10], icons[1], icons[0]];
-  document.getElementById("dock").innerHTML = dockIcons.map(function(a){
-    return '<div class="ic '+a[0]+'"><svg viewBox="0 0 24 24"><path d="'+a[2]+'"/></svg></div>';
-  }).join("");
+  function appHTML(a){ return '<div class="app"><div class="ic '+a[0]+'"><svg viewBox="0 0 24 24"><path d="'+a[2]+'"/></svg></div>'+a[1]+'</div>'; }
+  function dockHTML(a){ return '<div class="ic '+a[0]+'"><svg viewBox="0 0 24 24"><path d="'+a[2]+'"/></svg></div>'; }
+  document.getElementById("apps").innerHTML = icons.slice(0,12).map(appHTML).join("");
+  const dockIcons = [icons[12], icons[10], icons[13], icons[2]];
+  document.getElementById("dock").innerHTML = dockIcons.map(dockHTML).join("");
+  document.getElementById("baApps").innerHTML = icons.slice(0,12).map(appHTML).join("");
+  document.getElementById("baDock").innerHTML = dockIcons.map(dockHTML).join("");
 
-  const toggles = [
-    ["✈️","orange",false],["📶","",true],["🛜","",true],["🔵","",true],
-    ["🌙","purple",false],["🔦","",false],["📷","dark",false],["🔒","",false]
-  ];
-  const ccGrid = document.getElementById("ccGrid");
-  toggles.forEach(function(t){
+  const P = {
+    plane:"M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z",
+    cell:"M3 18h3v3H3zm5-4h3v7H8zm5-4h3v11h-3zm5-5h3v16h-3z",
+    wifi:"M12 17.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM12 11.2c2 0 3.9.8 5.3 2.2l-2 2a4.7 4.7 0 0 0-6.6 0l-2-2A7.5 7.5 0 0 1 12 11.2zM12 4.8c3.6 0 7 1.4 9.5 4l-2 2A10.6 10.6 0 0 0 12 7.6c-2.8 0-5.5 1.1-7.5 3.2l-2-2A13.4 13.4 0 0 1 12 4.8z",
+    bt:"M17.7 7.3L12 2v7.6L7.7 5.3 6.3 6.7 12 12.4l5.7 5.7-1.4 1.4L12 15.2V22l5.7-5.3-4.2-4.3zM12 5.8l2.8 2.5L12 10.8zm0 7.4l2.8 2.5L12 18.2z",
+    moon:"M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 1 0 11 11z",
+    torch:"M9 2h6v3l1 2v13a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V7l1-2zm3 15a1.6 1.6 0 1 0 0 3.2A1.6 1.6 0 0 0 12 17z",
+    camera:icons[0][2],
+    lock:"M12 2a5 5 0 0 1 5 5v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v3h6V7a3 3 0 0 0-3-3z"
+  };
+  function makeToggle(path, cls, on){
     const d = document.createElement("div");
-    d.className = "tgl " + t[1] + (t[2] ? " on" : "");
-    d.textContent = t[0];
+    d.className = "tgl " + cls + (on ? " on" : "");
+    d.innerHTML = '<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
     d.addEventListener("click", function(){ d.classList.toggle("on"); });
-    ccGrid.appendChild(d);
+    return d;
+  }
+  const conn = document.getElementById("ccConn");
+  conn.appendChild(makeToggle(P.plane,"orange",false));
+  conn.appendChild(makeToggle(P.cell,"",true));
+  conn.appendChild(makeToggle(P.wifi,"",true));
+  conn.appendChild(makeToggle(P.bt,"",true));
+  const tg = document.getElementById("ccToggles");
+  tg.appendChild(makeToggle(P.moon,"purple",false));
+  tg.appendChild(makeToggle(P.lock,"dark",false));
+  tg.appendChild(makeToggle(P.torch,"",false));
+  tg.appendChild(makeToggle(P.camera,"",false));
+
+  document.querySelectorAll(".pill").forEach(function(pill){
+    function set(e){
+      const r = pill.getBoundingClientRect();
+      const y = (e.touches ? e.touches[0].clientY : e.clientY);
+      let lvl = Math.round((1 - (y - r.top) / r.height) * 100);
+      lvl = Math.max(4, Math.min(100, lvl));
+      pill.querySelector(".fill").style.height = lvl + "%";
+    }
+    pill.addEventListener("pointerdown", function(e){ set(e);
+      function move(ev){ set(ev); }
+      function up(){ removeEventListener("pointermove",move); removeEventListener("pointerup",up); }
+      addEventListener("pointermove",move); addEventListener("pointerup",up);
+    });
   });
+
   const cc = document.getElementById("cc"), ccBtn = document.getElementById("ccBtn");
   ccBtn.addEventListener("click", function(){
     const open = cc.classList.toggle("open");
@@ -298,10 +367,8 @@
   function updateClock() {
     const now = new Date();
     let h = now.getHours() % 12; if (h === 0) h = 12;
-    const jam = h + ":" + String(now.getMinutes()).padStart(2, "0");
-    document.getElementById("clock").textContent = jam;
+    document.getElementById("clock").textContent = h + ":" + String(now.getMinutes()).padStart(2, "0");
     document.getElementById("baClock").textContent = String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
-    document.getElementById("baClock2").textContent = jam;
     const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
     document.getElementById("wday").textContent = days[now.getDay()];
     document.getElementById("wdate").textContent = now.getDate();

@@ -154,8 +154,7 @@ function updateClock() {
   }).format(now);
 
   const date = new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "long"
+    day: "numeric"
   }).format(now);
 
   setText("clock", time);
@@ -171,22 +170,36 @@ setInterval(updateClock, 15000);
    APP ICON PREVIEW
 ========================= */
 
+const I = {
+  camera:'<svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm8 3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>',
+  photos:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3" fill="#f6c343"/><circle cx="17" cy="12" r="3" fill="#fa2d48" opacity=".75"/><circle cx="12" cy="17" r="3" fill="#0a84ff" opacity=".75"/><circle cx="7" cy="12" r="3" fill="#30d158" opacity=".75"/></svg>',
+  music:'<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11.5a3.5 3.5 0 1 1-2-3.16V7L11 8.6V18a3.5 3.5 0 1 1-2-3.16z"/></svg>',
+  maps:'<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="#fa2d48"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff"/><path d="M12 7v5l3.5 2" stroke="#111" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+  weather:'<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4" fill="#ffd60a"/><path d="M8 20h9a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 13.6 3.4 3.4 0 0 0 8 20z" fill="#fff"/></svg>',
+  notes:'<svg viewBox="0 0 24 24"><path d="M6 9h12M6 13h12M6 17h8" stroke="#c7c7cc" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  settings:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2l1.2 3h-2.4zm0 20l-1.2-3h2.4zM2 12l3-1.2v2.4zm20 0l-3 1.2v-2.4zM4.9 4.9l2.9 1.3-1.7 1.7zm14.2 14.2l-2.9-1.3 1.7-1.7zm0-14.2l-1.3 2.9-1.7-1.7zM4.9 19.1l1.3-2.9 1.7 1.7z"/></svg>',
+  phone:'<svg viewBox="0 0 24 24"><path d="M6.6 3h3l1.5 4.5L9 9.5a12 12 0 0 0 5.5 5.5l2-2L21 14.5v3A2.5 2.5 0 0 1 18.4 20 16.5 16.5 0 0 1 4 5.6 2.5 2.5 0 0 1 6.6 3z"/></svg>',
+  msg:'<svg viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.5 5.1 3.8 6.6L5 22l4-2c.9.3 1.9.4 3 .4 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg>',
+  safari:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0a84ff" stroke-width="1.6"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fa2d48"/></svg>'
+};
+
 const applications = [
-  { name: "Kamera", icon: "📷", className: "ic-camera" },
-  { name: "Foto", icon: "🖼️", className: "ic-photos" },
-  { name: "Musik", icon: "🎵", className: "ic-music" },
-  { name: "Maps", icon: "🗺️", className: "ic-maps" },
-  { name: "Jam", icon: "⏰", className: "ic-clock" },
-  { name: "Cuaca", icon: "🌤️", className: "ic-weather" },
-  { name: "Catatan", icon: "📝", className: "ic-notes" },
-  { name: "Pengaturan", icon: "⚙️", className: "ic-settings" }
+  { name:"Kamera", icon:I.camera, className:"ic-camera" },
+  { name:"Foto", icon:I.photos, className:"ic-photos" },
+  { name:"Musik", icon:I.music, className:"ic-music" },
+  { name:"Maps", icon:I.maps, className:"ic-maps" },
+  { name:"Jam", icon:I.clock, className:"ic-clock" },
+  { name:"Cuaca", icon:I.weather, className:"ic-weather" },
+  { name:"Catatan", icon:I.notes, className:"ic-notes" },
+  { name:"Pengaturan", icon:I.settings, className:"ic-settings" }
 ];
 
 const dockApplications = [
-  { name: "Telepon", icon: "📞", className: "ic-phone" },
-  { name: "Pesan", icon: "💬", className: "ic-msg" },
-  { name: "Safari", icon: "🧭", className: "ic-safari" },
-  { name: "Musik", icon: "🎵", className: "ic-music" }
+  { name:"Telepon", icon:I.phone, className:"ic-phone" },
+  { name:"Pesan", icon:I.msg, className:"ic-msg" },
+  { name:"Safari", icon:I.safari, className:"ic-safari" },
+  { name:"Musik", icon:I.music, className:"ic-music" }
 ];
 
 function createAppIcon(app) {
@@ -196,7 +209,7 @@ function createAppIcon(app) {
 
   const icon = document.createElement("div");
   icon.className = `app-icon ${app.className}`;
-  icon.textContent = app.icon;
+  icon.innerHTML = app.icon;
   icon.setAttribute("aria-hidden", "true");
 
   const label = document.createElement("span");
@@ -308,7 +321,8 @@ function updateBeforeAfter() {
     Math.max(0, Number(range.value) || 50)
   );
 
-  afterPreview.style.clipPath = `inset(0 0 0 ${value}%)`;
+  afterPreview.style.clipPath = `inset(0 ${100 - value}% 0 0)`;
+  document.querySelector(".ba-box").style.setProperty("--ba", value + "%");
   range.setAttribute("aria-valuenow", String(value));
 }
 

@@ -1764,3 +1764,9 @@ button.cc-item{border:0;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highl
 
 .statusbar{width:100%!important;display:flex!important;justify-content:space-between!important;padding:14px 28px 0!important;box-sizing:border-box!important}
 #clock,.statusbar .right{margin:0!important}
+
+.cc-grid2{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:10px!important}
+.cc-wide{grid-column:span 2!important}
+.cc-music{grid-column:span 2!important;grid-row:span 2!important}
+.cc-pill{grid-row:span 2!important}
+

@@ -19,6 +19,7 @@ const CONFIG = {
   releasesPage: "https://github.com/rhmdprtma/iTama/releases",
   repositoryPage: "https://github.com/rhmdprtma/iTama",
   typingText: "Experience iPhone style on Android.",
+  wifiSSID: "iTama",
   requestTimeout: 12000
 };
 
@@ -239,6 +240,7 @@ function renderPhoneApps() {
 }
 
 renderPhoneApps();
+setText("wifiNetwork", CONFIG.wifiSSID);
 
 /* =========================
    DYNAMIC ISLAND
@@ -361,9 +363,12 @@ document.querySelectorAll(".cc-item[data-cc]").forEach((button) => {
 
     const name = ccLabels[button.dataset.cc] || "Kontrol";
 
-    showCCToast(
-      name + (active ? " aktif" : " nonaktif")
-    );
+    if (button.dataset.cc === "wifi") {
+      showCCToast(active ? `Wi-Fi ${CONFIG.wifiSSID} tersambung` : "Wi-Fi nonaktif");
+      return;
+    }
+
+    showCCToast(name + (active ? " aktif" : " nonaktif"));
   });
 });
 

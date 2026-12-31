@@ -1,5 +1,6 @@
 /* =========================================================
-   iTama Website V2.0
+   iTama Website V2.1
+   Premium Liquid Glass Experience
    by Tama-ID
    Author: Rahmad Pratama
    GitHub: rhmdprtma
@@ -17,14 +18,15 @@ const CONFIG = {
   api: "https://api.github.com",
   releasesPage: "https://github.com/rhmdprtma/iTama/releases",
   repositoryPage: "https://github.com/rhmdprtma/iTama",
-  typingText: "Experience iPhone style on Android."
+  typingText: "Experience iPhone style on Android.",
+  requestTimeout: 12000
 };
 
 const $ = (id) => document.getElementById(id);
 
-const reducedMotion = window.matchMedia(
-  "(prefers-reduced-motion: reduce)"
-).matches;
+const reducedMotion = window.matchMedia
+  ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  : false;
 
 /* =========================
    SAFE TEXT & URL HELPERS
@@ -32,29 +34,35 @@ const reducedMotion = window.matchMedia(
 
 function setText(id, value) {
   const element = $(id);
-  if (element) element.textContent = value;
+  if (element) element.textContent = String(value ?? "");
 }
 
 function setLink(id, url) {
   const element = $(id);
   if (!element) return;
 
+  const fallback = CONFIG.releasesPage;
+
   try {
     const parsed = new URL(url);
 
+    const allowedHosts = [
+      "github.com",
+      "objects.githubusercontent.com",
+      "release-assets.githubusercontent.com"
+    ];
+
     if (
       parsed.protocol !== "https:" ||
-      !["github.com", "objects.githubusercontent.com"].includes(
-        parsed.hostname
-      )
+      !allowedHosts.includes(parsed.hostname)
     ) {
-      element.href = CONFIG.releasesPage;
+      element.href = fallback;
       return;
     }
 
     element.href = parsed.href;
   } catch {
-    element.href = CONFIG.releasesPage;
+    element.href = fallback;
   }
 }
 
@@ -102,6 +110,8 @@ function toggleMenu() {
 }
 
 if (menuBtn && navLinks) {
+  menuBtn.setAttribute("aria-expanded", "false");
+
   menuBtn.addEventListener("click", toggleMenu);
 
   navLinks.querySelectorAll("a").forEach((link) => {
@@ -187,6 +197,7 @@ function createAppIcon(app) {
   const icon = document.createElement("div");
   icon.className = `app-icon ${app.className}`;
   icon.textContent = app.icon;
+  icon.setAttribute("aria-hidden", "true");
 
   const label = document.createElement("span");
   label.textContent = app.name;
@@ -222,10 +233,26 @@ renderPhoneApps();
 
 const island = $("island");
 
+function toggleIsland() {
+  if (!island) return;
+
+  const opened = island.classList.toggle("open");
+  island.setAttribute("aria-pressed", String(opened));
+}
+
 if (island) {
-  island.addEventListener("click", () => {
-    const opened = island.classList.toggle("open");
-    island.setAttribute("aria-pressed", String(opened));
+  island.addEventListener("click", toggleIsland);
+
+  if (!["BUTTON", "INPUT"].includes(island.tagName)) {
+    island.setAttribute("role", "button");
+    island.setAttribute("tabindex", "0");
+  }
+
+  island.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      toggleIsland();
+    }
   });
 }
 
@@ -255,6 +282,7 @@ function toggleControlCenter() {
 
 if (ccButton && controlCenter) {
   controlCenter.setAttribute("aria-hidden", "true");
+  ccButton.setAttribute("aria-expanded", "false");
 
   ccButton.addEventListener("click", toggleControlCenter);
 
@@ -296,7 +324,10 @@ if (range) {
 function initializeReveal() {
   const elements = document.querySelectorAll(".reveal");
 
-  if (reducedMotion || !("IntersectionObserver" in window)) {
+  if (
+    reducedMotion ||
+    !("IntersectionObserver" in window)
+  ) {
     elements.forEach((element) => {
       element.classList.add("visible");
     });
@@ -339,7 +370,8 @@ function updateScrollProgress() {
       ? (window.scrollY / scrollable) * 100
       : 0;
 
-  progress.style.width = `${Math.min(100, Math.max(0, percentage))}%`;
+  progress.style.width =
+    `${Math.min(100, Math.max(0, percentage))}%`;
 }
 
 window.addEventListener("scroll", updateScrollProgress, {
@@ -363,7 +395,6 @@ function initializeTyping() {
   }
 
   let index = 0;
-
   target.textContent = "";
 
   function typeNext() {
@@ -388,8 +419,15 @@ async function fetchGitHubReleases() {
   const endpoint =
     `${CONFIG.api}/repos/${CONFIG.repository}/releases?per_page=100`;
 
+  if (typeof fetch !== "function") {
+    throw new Error("Browser tidak mendukung Fetch API");
+  }
+
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
+
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, CONFIG.requestTimeout);
 
   try {
     const response = await fetch(endpoint, {
@@ -417,19 +455,32 @@ async function fetchGitHubReleases() {
 }
 
 function getLatestRelease(releases) {
-  return (
-    releases.find(
-      (release) => !release.draft && !release.prerelease
-    ) || null
-  );
+  const publicReleases = releases
+    .filter((release) => {
+      return release && !release.draft && !release.prerelease;
+    })
+    .sort((a, b) => {
+      return (
+        new Date(b.published_at || b.created_at).getTime() -
+        new Date(a.published_at || a.created_at).getTime()
+      );
+    });
+
+  return publicReleases[0] || null;
 }
 
 function getApkAsset(release) {
-  if (!release || !Array.isArray(release.assets)) return null;
+  if (!release || !Array.isArray(release.assets)) {
+    return null;
+  }
 
-  return release.assets.find((asset) =>
-    String(asset.name || "").toLowerCase().endsWith(".apk")
-  ) || null;
+  return (
+    release.assets.find((asset) => {
+      return String(asset.name || "")
+        .toLowerCase()
+        .endsWith(".apk");
+    }) || null
+  );
 }
 
 function updateDownloadLinks(url) {
@@ -440,7 +491,9 @@ function updateDownloadLinks(url) {
     "bottomDownload"
   ];
 
-  ids.forEach((id) => setLink(id, url));
+  ids.forEach((id) => {
+    setLink(id, url);
+  });
 }
 
 function updateReleaseStats(releases) {
@@ -452,17 +505,37 @@ function updateReleaseStats(releases) {
       ? release.assets
       : [];
 
-    return (
-      sum +
-      assets.reduce(
-        (assetSum, asset) =>
-          assetSum + (Number(asset.download_count) || 0),
-        0
-      )
+    const releaseDownloads = assets.reduce(
+      (assetSum, asset) => {
+        return assetSum + (Number(asset.download_count) || 0);
+      },
+      0
     );
+
+    return sum + releaseDownloads;
   }, 0);
 
   downloadStats.textContent = total.toLocaleString("id-ID");
+}
+
+function formatBytes(bytes) {
+  const size = Number(bytes);
+
+  if (!Number.isFinite(size) || size <= 0) {
+    return "Ukuran tidak diketahui";
+  }
+
+  const units = ["B", "KB", "MB", "GB", "TB"];
+
+  const index = Math.min(
+    Math.floor(Math.log(size) / Math.log(1024)),
+    units.length - 1
+  );
+
+  const formatted =
+    size / Math.pow(1024, index);
+
+  return `${formatted.toFixed(2)} ${units[index]}`;
 }
 
 function displayRelease(release) {
@@ -483,7 +556,10 @@ function displayRelease(release) {
     release.tag_name || release.name || "Versi terbaru"
   );
 
-  setText("releaseDate", formatDate(release.published_at));
+  setText(
+    "releaseDate",
+    formatDate(release.published_at)
+  );
 
   if (apk) {
     setText(
@@ -493,31 +569,27 @@ function displayRelease(release) {
 
     updateDownloadLinks(apk.browser_download_url);
   } else {
-    setText("apkInfo", "APK belum dilampirkan pada rilis ini");
-    updateDownloadLinks(release.html_url || CONFIG.releasesPage);
+    setText(
+      "apkInfo",
+      "APK belum dilampirkan pada rilis ini"
+    );
+
+    updateDownloadLinks(
+      release.html_url || CONFIG.releasesPage
+    );
   }
 
   const notes = release.body
     ? release.body.trim()
     : "Tidak ada catatan rilis.";
 
-  setText("releaseNotes", notes);
-}
+  const notesElement = $("releaseNotes");
 
-function formatBytes(bytes) {
-  const size = Number(bytes);
-
-  if (!Number.isFinite(size) || size <= 0) {
-    return "Ukuran tidak diketahui";
+  if (notesElement) {
+    notesElement.textContent = notes;
+    notesElement.style.whiteSpace = "pre-wrap";
+    notesElement.style.overflowWrap = "anywhere";
   }
-
-  const units = ["B", "KB", "MB", "GB"];
-  const index = Math.min(
-    Math.floor(Math.log(size) / Math.log(1024)),
-    units.length - 1
-  );
-
-  return `${(size / Math.pow(1024, index)).toFixed(2)} ${units[index]}`;
 }
 
 async function initializeGitHub() {
@@ -536,9 +608,21 @@ async function initializeGitHub() {
   } catch (error) {
     console.error("iTama GitHub API:", error);
 
-    setText("releaseVersion", "Informasi sementara tidak tersedia");
-    setText("releaseDate", "Silakan cek halaman GitHub");
-    setText("apkInfo", "Tidak dapat mengambil informasi APK");
+    setText(
+      "releaseVersion",
+      "Informasi sementara tidak tersedia"
+    );
+
+    setText(
+      "releaseDate",
+      "Silakan cek halaman GitHub"
+    );
+
+    setText(
+      "apkInfo",
+      "Tidak dapat mengambil informasi APK"
+    );
+
     setText(
       "releaseNotes",
       "Informasi rilis belum dapat dimuat. Buka halaman GitHub untuk melihat versi terbaru."
@@ -559,14 +643,18 @@ function initializePhoneTilt() {
 
   if (!phone || reducedMotion) return;
 
-  const supportsHover = window.matchMedia(
-    "(hover: hover) and (pointer: fine)"
-  ).matches;
+  const supportsHover = window.matchMedia
+    ? window.matchMedia(
+        "(hover: hover) and (pointer: fine)"
+      ).matches
+    : false;
 
   if (!supportsHover) return;
 
   phone.addEventListener("pointermove", (event) => {
     const rect = phone.getBoundingClientRect();
+
+    if (!rect.width || !rect.height) return;
 
     const x = (event.clientX - rect.left) / rect.width;
     const y = (event.clientY - rect.top) / rect.height;
@@ -604,8 +692,10 @@ document.querySelectorAll('a[target="_blank"]').forEach((link) => {
 ========================= */
 
 console.info(
-  "%c iTama Website V2.0 ",
+  "%c iTama Website V2.1 ",
   "background:#111827;color:#60a5fa;padding:8px 12px;border-radius:8px;font-weight:bold;"
 );
 
-console.info("Developed by Tama-ID | Rahmad Pratama");
+console.info(
+  "Developed by Tama-ID | Rahmad Pratama"
+);

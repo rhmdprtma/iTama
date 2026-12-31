@@ -1770,3 +1770,5 @@ button.cc-item{border:0;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highl
 .cc-music{grid-column:span 2!important;grid-row:span 2!important}
 .cc-pill{grid-row:span 2!important}
 
+.ba-before,.ba-after{inset:0!important}
+.ba-before .mini-phone,.ba-after .mini-phone{margin:0 auto!important;flex:none!important}

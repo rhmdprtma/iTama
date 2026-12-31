@@ -1772,3 +1772,11 @@ button.cc-item{border:0;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highl
 
 .ba-before,.ba-after{inset:0!important}
 .ba-before .mini-phone,.ba-after .mini-phone{margin:0 auto!important;flex:none!important}
+
+.statusbar{padding:2px 2px 0!important}
+.cc-grid2{grid-auto-rows:52px!important;gap:9px!important}
+.cc-item{height:52px!important;aspect-ratio:auto!important}
+.cc-music2{grid-column:span 2!important;grid-row:span 2!important;height:113px!important}
+.pill{grid-row:span 2!important;height:113px!important}
+.cc-wifi{color:#111!important}
+.cc-wide b,.cc-wide span{color:inherit!important}

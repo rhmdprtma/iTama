@@ -2396,3 +2396,410 @@ button.cc-item{border:0;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highl
     font-size: 11px;
   }
 }
+
+/* =====================================================
+   iTAMA CONTROL CENTER — FINAL LAYOUT FIX
+   iOS INSPIRED • TAMA-ID
+===================================================== */
+
+/* Main panel */
+.phone .cc {
+  box-sizing: border-box !important;
+  width: 100%;
+  height: 100%;
+  padding: 15px 13px 20px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 10% 20%, rgba(137,87,220,.32), transparent 48%),
+    radial-gradient(ellipse at 90% 75%, rgba(38,135,205,.25), transparent 50%),
+    rgba(22,24,43,.79) !important;
+  backdrop-filter: blur(38px) saturate(1.8);
+  -webkit-backdrop-filter: blur(38px) saturate(1.8);
+  scrollbar-width: none;
+}
+
+.phone .cc::-webkit-scrollbar {
+  display: none;
+}
+
+/* Header */
+.phone .cc-head {
+  height: 35px;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px !important;
+}
+
+.phone .cc-head span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255,255,255,.17) !important;
+  border: 1px solid rgba(255,255,255,.12);
+  font-size: 21px;
+  color: white;
+}
+
+.phone .cc-head svg {
+  width: 18px;
+  height: 18px;
+  fill: white;
+}
+
+/* Carrier and battery */
+.phone .cc-status {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  margin: 0 7px 15px !important;
+  padding: 0 !important;
+  font-size: 11px !important;
+  font-weight: 750;
+  letter-spacing: .3px;
+}
+
+.phone .cc-status .l,
+.phone .cc-status .r {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.phone .cc-status svg {
+  width: 16px;
+  height: 13px;
+  fill: white;
+}
+
+.phone .cc-batt {
+  width: 25px;
+  height: 12px;
+  box-sizing: border-box;
+  display: block;
+  padding: 2px;
+  border: 1.5px solid rgba(255,255,255,.85);
+  border-radius: 4px;
+  position: relative;
+}
+
+.phone .cc-batt::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 3px;
+  width: 2px;
+  height: 5px;
+  border-radius: 0 2px 2px 0;
+  background: rgba(255,255,255,.8);
+}
+
+.phone .cc-batt i {
+  display: block;
+  height: 100%;
+  width: 80%;
+  background: white;
+  border-radius: 2px;
+}
+
+/* Main grid */
+.phone .cc-grid2 {
+  width: 100%;
+  display: grid !important;
+  box-sizing: border-box;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(7, 42px) !important;
+  grid-auto-flow: row;
+  gap: 7px !important;
+  align-items: stretch;
+}
+
+/* Reset old layout */
+.phone .cc-grid2 > * {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: auto !important;
+  margin: 0;
+  padding: 0;
+  transform: none;
+}
+
+/* 1. Wi-Fi */
+.phone .cc-grid2 > :nth-child(1) {
+  grid-column: 1 / 3 !important;
+  grid-row: 1 !important;
+}
+
+/* 2. Music widget */
+.phone .cc-grid2 > :nth-child(2) {
+  grid-column: 3 / 5 !important;
+  grid-row: 1 / 3 !important;
+}
+
+/* 3. Cellular */
+.phone .cc-grid2 > :nth-child(3) {
+  grid-column: 1 / 3 !important;
+  grid-row: 2 !important;
+}
+
+/* 4. Do Not Disturb */
+.phone .cc-grid2 > :nth-child(4) {
+  grid-column: 3 !important;
+  grid-row: 3 !important;
+}
+
+/* 5. Bluetooth */
+.phone .cc-grid2 > :nth-child(5) {
+  grid-column: 4 !important;
+  grid-row: 3 !important;
+}
+
+/* 6. Brightness */
+.phone .cc-grid2 > :nth-child(6) {
+  grid-column: 1 !important;
+  grid-row: 3 / 5 !important;
+}
+
+/* 7. Volume */
+.phone .cc-grid2 > :nth-child(7) {
+  grid-column: 2 !important;
+  grid-row: 3 / 5 !important;
+}
+
+/* 8. Rotation lock */
+.phone .cc-grid2 > :nth-child(8) {
+  grid-column: 3 !important;
+  grid-row: 4 !important;
+}
+
+/* 9. Screen recording */
+.phone .cc-grid2 > :nth-child(9) {
+  grid-column: 4 !important;
+  grid-row: 4 !important;
+}
+
+/* 10. Focus */
+.phone .cc-grid2 > :nth-child(10) {
+  grid-column: 1 / 3 !important;
+  grid-row: 5 !important;
+}
+
+/* 11. Flashlight */
+.phone .cc-grid2 > :nth-child(11) {
+  grid-column: 3 !important;
+  grid-row: 5 !important;
+}
+
+/* 12. Airplane */
+.phone .cc-grid2 > :nth-child(12) {
+  grid-column: 4 !important;
+  grid-row: 5 !important;
+}
+
+/* 13. Appearance */
+.phone .cc-grid2 > :nth-child(13) {
+  grid-column: 1 !important;
+  grid-row: 6 !important;
+}
+
+/* 14. Camera */
+.phone .cc-grid2 > :nth-child(14) {
+  grid-column: 2 !important;
+  grid-row: 6 !important;
+}
+
+/* 15. Contrast */
+.phone .cc-grid2 > :nth-child(15) {
+  grid-column: 3 !important;
+  grid-row: 6 !important;
+}
+
+/* General controls */
+.phone .cc-item {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.13) !important;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,.16) !important;
+  color: #fff !important;
+  font-size: 19px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.phone .cc-item svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+/* Wide connectivity tiles */
+.phone .cc-item.cc-wide {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 0 !important;
+  border-radius: 19px !important;
+  background: rgba(255,255,255,.17) !important;
+  color: white !important;
+}
+
+/* Active connectivity — blue, not white */
+.phone .cc-item.cc-blue,
+.phone .cc-item.cc-green {
+  background: rgba(255,255,255,.17) !important;
+  color: #fff !important;
+}
+
+.phone .cc-item.cc-blue.on,
+.phone .cc-item.cc-green.on,
+.phone .cc-item.cc-blue[aria-pressed="true"],
+.phone .cc-item.cc-green[aria-pressed="true"] {
+  background: rgba(255,255,255,.29) !important;
+  color: #fff !important;
+}
+
+.phone .cc-item.cc-blue svg,
+.phone .cc-item.cc-green svg {
+  fill: currentColor;
+}
+
+/* Music widget */
+.phone .cc-music {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px !important;
+  border-radius: 25px !important;
+  background: rgba(255,255,255,.19) !important;
+  border: 1px solid rgba(255,255,255,.15) !important;
+  color: white;
+  overflow: hidden;
+}
+
+.phone .cc-music-title {
+  font-size: 13px;
+  font-weight: 750;
+  color: white;
+  line-height: 1.2;
+}
+
+.phone .cc-music-controls {
+  width: 100%;
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.phone .cc-music-controls button {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 50%;
+  background: rgba(255,255,255,.17);
+  color: white;
+  font-size: 13px;
+}
+
+/* Brightness and volume sliders */
+.phone .cc-item.cc-pill {
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.18) !important;
+  border: 1px solid rgba(255,255,255,.15) !important;
+  overflow: hidden;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone .cc-pill-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 65%;
+  border-radius: 999px;
+  background: rgba(255,255,255,.23);
+  pointer-events: none;
+}
+
+.phone .cc-pill > span:last-child {
+  position: relative;
+  z-index: 2;
+  font-size: 19px;
+}
+
+/* Focus tile */
+.phone .cc-item.cc-focus {
+  border-radius: 999px !important;
+  justify-content: center !important;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+/* White icon tiles */
+.phone .cc-item.cc-white {
+  background: rgba(255,255,255,.17) !important;
+  color: white !important;
+}
+
+/* Recording */
+.phone .cc-record-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff375f;
+  box-shadow: 0 0 0 4px rgba(255,55,95,.17);
+}
+
+/* Touch */
+.phone .cc-item:active,
+.phone .cc-music-controls button:active {
+  transform: scale(.94);
+}
+
+/* Small screen */
+@media (max-width: 460px) {
+  .phone .cc {
+    padding: 13px 11px 17px !important;
+  }
+
+  .phone .cc-grid2 {
+    grid-template-rows: repeat(7, 39px) !important;
+    gap: 6px !important;
+  }
+
+  .phone .cc-music {
+    padding: 7px !important;
+  }
+
+  .phone .cc-music-controls {
+    gap: 5px;
+  }
+
+  .phone .cc-music-controls button {
+    width: 26px;
+    height: 26px;
+  }
+}
+

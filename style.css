@@ -1761,3 +1761,6 @@ button.cc-item{border:0;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highl
 .cc-music-ctl button{background:none;border:0;color:#fff;font-size:15px;cursor:pointer;padding:2px 6px}
 #ccToast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%) translateY(8px);background:rgba(30,30,30,.92);color:#fff;font-size:12px;padding:7px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:99;white-space:nowrap}
 #ccToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.statusbar{width:100%!important;display:flex!important;justify-content:space-between!important;padding:14px 28px 0!important;box-sizing:border-box!important}
+#clock,.statusbar .right{margin:0!important}

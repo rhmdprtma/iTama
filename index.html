@@ -176,22 +176,74 @@
             </div>
 
             <div class="cc-grid2">
-<button type="button" class="cc-item cc-wide cc-blue" data-cc="wifi" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 18.5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6ZM12 13c2.4 0 4.6.9 6.3 2.5l-1.8 1.9A6.4 6.4 0 0 0 12 15.7c-1.7 0-3.3.6-4.5 1.7L5.7 15.5C7.4 13.9 9.6 13 12 13ZM12 7.5c3.8 0 7.4 1.5 10 4.1l-1.8 1.9A11.5 11.5 0 0 0 12 10.2c-3.1 0-6 1.2-8.2 3.3L2 11.6c2.6-2.6 6.2-4.1 10-4.1Z"/></svg></button>
-<div class="cc-item cc-music"><div class="cc-music-title">Musik</div><div class="cc-music-controls"><button type="button" data-music="prev" aria-label="Sebelumnya">⏮</button><button type="button" data-music="play" aria-label="Putar atau jeda">▶</button><button type="button" data-music="next" aria-label="Berikutnya">⏭</button></div></div>
-<button type="button" class="cc-item cc-wide cc-green" data-cc="cellular" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 18h3v3H3v-3Zm5-4h3v7H8v-7Zm5-4h3v11h-3V10Zm5-4h3v15h-3V6Z"/></svg></button>
-<button type="button" class="cc-item" data-cc="moon" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.6 14.5A8.5 8.5 0 0 1 9.5 3.4a.6.6 0 0 0-.8-.7 10 10 0 1 0 12.6 12.6.6.6 0 0 0-.7-.8Z"/></svg></button>
-<button type="button" class="cc-item cc-blue" data-cc="bluetooth" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>
-<div class="cc-item cc-pill" data-cc-pill="brightness"><span class="cc-pill-fill"></span><span>☀</span></div>
-<div class="cc-item cc-pill" data-cc-pill="volume"><span class="cc-pill-fill"></span><span>🔊</span></div>
-<button type="button" class="cc-item cc-white" data-cc="lock" aria-pressed="false">🔒</button>
-<button type="button" class="cc-item cc-red" data-cc="record" aria-pressed="false"><span class="cc-record-dot"></span></button>
-<button type="button" class="cc-item cc-wide cc-focus" data-cc="focus" aria-pressed="false"><span>☾</span><span>Fokus</span></button>
-<button type="button" class="cc-item" data-cc="flashlight" aria-pressed="false">🔦</button>
-<button type="button" class="cc-item" data-cc="airplane" aria-pressed="false">✈</button>
-<button type="button" class="cc-item" data-cc="darkmode" aria-pressed="false">◐</button>
-<button type="button" class="cc-item cc-white" data-cc="camera" aria-pressed="false">📷</button>
-<button type="button" class="cc-item" data-cc="contrast" aria-pressed="false">◑</button>
-</div>
+              <button type="button" class="cc-item cc-wide cc-wifi" data-cc="wifi" aria-pressed="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 18.5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6ZM12 13c2.4 0 4.6.9 6.3 2.5l-1.8 1.9A6.4 6.4 0 0 0 12 15.7c-1.7 0-3.3.6-4.5 1.7L5.7 15.5C7.4 13.9 9.6 13 12 13ZM12 7.5c3.8 0 7.4 1.5 10 4.1l-1.8 1.9A11.5 11.5 0 0 0 12 10.2c-3.1 0-6 1.2-8.2 3.3L2 11.6c2.6-2.6 6.2-4.1 10-4.1Z"/>
+                </svg>
+                <span>
+                  <b>Wi-Fi</b>
+                  <small>iTama</small>
+                </span>
+              </button>
+
+              <div class="cc-item cc-music">
+                <div class="cc-music-title">Musik</div>
+                <div class="cc-music-controls">
+                  <button type="button" data-music="prev" aria-label="Sebelumnya">⏮</button>
+                  <button type="button" data-music="play" aria-label="Putar atau jeda">▶</button>
+                  <button type="button" data-music="next" aria-label="Berikutnya">⏭</button>
+                </div>
+              </div>
+
+              <button type="button" class="cc-item cc-wide cc-green" data-cc="cellular" aria-pressed="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 18h3v3H3v-3Zm5-4h3v7H8v-7Zm5-4h3v11h-3V10Zm5-4h3v15h-3V6Z"/>
+                </svg>
+                <span>
+                  <b>Data Seluler</b>
+                  <small>TSEL</small>
+                </span>
+              </button>
+
+              <button type="button" class="cc-item" data-cc="moon" aria-pressed="false">
+                <svg viewBox="0 0 24 24">
+                  <path d="M20.6 14.5A8.5 8.5 0 0 1 9.5 3.4a.6.6 0 0 0-.8-.7 10 10 0 1 0 12.6 12.6.6.6 0 0 0-.7-.8Z"/>
+                </svg>
+              </button>
+
+              <button type="button" class="cc-item cc-blue" data-cc="bluetooth" aria-pressed="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="m7 7 10 10-5 5V2l5 5L7 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <div class="cc-item cc-pill" data-cc-pill="brightness">
+                <span class="cc-pill-fill"></span>
+                <span>☀</span>
+              </div>
+
+              <div class="cc-item cc-pill" data-cc-pill="volume">
+                <span class="cc-pill-fill"></span>
+                <span>🔊</span>
+              </div>
+
+              <button type="button" class="cc-item cc-white" data-cc="lock" aria-pressed="false">🔒</button>
+
+              <button type="button" class="cc-item cc-red" data-cc="record" aria-pressed="false">
+                <span class="cc-record-dot"></span>
+              </button>
+
+              <button type="button" class="cc-item cc-wide cc-focus" data-cc="focus" aria-pressed="false">
+                <span>☾</span>
+                <span>Fokus</span>
+              </button>
+
+              <button type="button" class="cc-item" data-cc="flashlight" aria-pressed="false">🔦</button>
+              <button type="button" class="cc-item" data-cc="airplane" aria-pressed="false">✈</button>
+              <button type="button" class="cc-item" data-cc="darkmode" aria-pressed="false">◐</button>
+              <button type="button" class="cc-item cc-white" data-cc="camera" aria-pressed="false">📷</button>
+              <button type="button" class="cc-item" data-cc="contrast" aria-pressed="false">◑</button>
+            </div>
           </div>
         </div>
       </div>
@@ -287,12 +339,36 @@
       <p class="section-desc">Berikut gambaran pengalaman yang menjadi arah pengembangan iTama.</p>
 
       <div class="feature-grid">
-        <article class="feature reveal"><span class="emoji">🫧</span><h3>Liquid Glass</h3><p>Gaya visual kaca transparan dengan efek blur dan lapisan modern.</p></article>
-        <article class="feature reveal"><span class="emoji">🏝️</span><h3>Dynamic Island</h3><p>Konsep pulau dinamis untuk menghadirkan tampilan aktivitas.</p></article>
-        <article class="feature reveal"><span class="emoji">🎛️</span><h3>Pusat Kontrol</h3><p>Konsep panel akses cepat dengan gaya kontrol modern.</p></article>
-        <article class="feature reveal"><span class="emoji">📱</span><h3>Home Screen</h3><p>Pengalaman layar utama Android dengan inspirasi desain iOS.</p></article>
-        <article class="feature reveal"><span class="emoji">🎨</span><h3>Visual Modern</h3><p>Perpaduan warna, ikon, wallpaper, dan tampilan glass.</p></article>
-        <article class="feature reveal"><span class="emoji">⚙️</span><h3>Pengembangan Aktif</h3><p>Informasi versi dan pembaruan dapat dipantau melalui GitHub.</p></article>
+        <article class="feature reveal">
+          <span class="emoji">🫧</span>
+          <h3>Liquid Glass</h3>
+          <p>Gaya visual kaca transparan dengan efek blur dan lapisan modern.</p>
+        </article>
+        <article class="feature reveal">
+          <span class="emoji">🏝️</span>
+          <h3>Dynamic Island</h3>
+          <p>Konsep pulau dinamis untuk menghadirkan tampilan aktivitas.</p>
+        </article>
+        <article class="feature reveal">
+          <span class="emoji">🎛️</span>
+          <h3>Pusat Kontrol</h3>
+          <p>Konsep panel akses cepat dengan gaya kontrol modern.</p>
+        </article>
+        <article class="feature reveal">
+          <span class="emoji">📱</span>
+          <h3>Home Screen</h3>
+          <p>Pengalaman layar utama Android dengan inspirasi desain iOS.</p>
+        </article>
+        <article class="feature reveal">
+          <span class="emoji">🎨</span>
+          <h3>Visual Modern</h3>
+          <p>Perpaduan warna, ikon, wallpaper, dan tampilan glass.</p>
+        </article>
+        <article class="feature reveal">
+          <span class="emoji">⚙️</span>
+          <h3>Pengembangan Aktif</h3>
+          <p>Informasi versi dan pembaruan dapat dipantau melalui GitHub.</p>
+        </article>
       </div>
     </section>
 
@@ -358,14 +434,38 @@
         <span class="eyebrow">Help Center</span>
         <h2 class="section-title">Pertanyaan umum</h2>
 
-        <details><summary>Apakah iTama merupakan iOS asli?</summary><p>Bukan. iTama adalah launcher Android dengan inspirasi tampilan iPhone. iTama tidak mengubah Android menjadi sistem operasi iOS.</p></details>
-        <details><summary>Apakah iTama gratis?</summary><p>Silakan lihat ketentuan dan informasi terbaru pada repository resmi. Unduhan yang tersedia dapat diperiksa melalui halaman GitHub Releases.</p></details>
-        <details><summary>Bagaimana cara mengunduh iTama?</summary><p>Tekan tombol Download, kemudian periksa file APK yang tersedia pada halaman GitHub Releases. Pastikan file berasal dari repository resmi.</p></details>
-        <details><summary>Bagaimana cara menjadikan launcher utama?</summary><p>Jika APK berhasil dipasang dan aplikasi menyediakan fungsi launcher, buka pengaturan aplikasi Home atau Launcher di Android lalu pilih iTama jika tersedia.</p></details>
-        <details><summary>Apakah bisa digunakan di iPhone?</summary><p>Tidak. iTama merupakan project launcher Android. iPhone tidak mendukung pemasangan launcher Android sebagai pengganti Home Screen iOS.</p></details>
-        <details><summary>Apakah semua fitur preview sudah tersedia di APK?</summary><p>Belum tentu. Preview pada website merupakan ilustrasi konsep dan tidak dimaksudkan sebagai bukti bahwa seluruh interaksi sudah tersedia pada aplikasi.</p></details>
-        <details><summary>Bagaimana cara melihat pembaruan?</summary><p>Buka halaman Releases di GitHub untuk melihat versi terbaru, file yang tersedia, serta catatan perubahan dari pengembang.</p></details>
-        <details><summary>Bagaimana cara kembali ke launcher sebelumnya?</summary><p>Buka pengaturan aplikasi Home atau Launcher di Android dan pilih launcher bawaan perangkat jika ingin menggunakannya kembali.</p></details>
+        <details>
+          <summary>Apakah iTama merupakan iOS asli?</summary>
+          <p>Bukan. iTama adalah launcher Android dengan inspirasi tampilan iPhone. iTama tidak mengubah Android menjadi sistem operasi iOS.</p>
+        </details>
+        <details>
+          <summary>Apakah iTama gratis?</summary>
+          <p>Silakan lihat ketentuan dan informasi terbaru pada repository resmi. Unduhan yang tersedia dapat diperiksa melalui halaman GitHub Releases.</p>
+        </details>
+        <details>
+          <summary>Bagaimana cara mengunduh iTama?</summary>
+          <p>Tekan tombol Download, kemudian periksa file APK yang tersedia pada halaman GitHub Releases. Pastikan file berasal dari repository resmi.</p>
+        </details>
+        <details>
+          <summary>Bagaimana cara menjadikan launcher utama?</summary>
+          <p>Jika APK berhasil dipasang dan aplikasi menyediakan fungsi launcher, buka pengaturan aplikasi Home atau Launcher di Android lalu pilih iTama jika tersedia.</p>
+        </details>
+        <details>
+          <summary>Apakah bisa digunakan di iPhone?</summary>
+          <p>Tidak. iTama merupakan project launcher Android. iPhone tidak mendukung pemasangan launcher Android sebagai pengganti Home Screen iOS.</p>
+        </details>
+        <details>
+          <summary>Apakah semua fitur preview sudah tersedia di APK?</summary>
+          <p>Belum tentu. Preview pada website merupakan ilustrasi konsep dan tidak dimaksudkan sebagai bukti bahwa seluruh interaksi sudah tersedia pada aplikasi.</p>
+        </details>
+        <details>
+          <summary>Bagaimana cara melihat pembaruan?</summary>
+          <p>Buka halaman Releases di GitHub untuk melihat versi terbaru, file yang tersedia, serta catatan perubahan dari pengembang.</p>
+        </details>
+        <details>
+          <summary>Bagaimana cara kembali ke launcher sebelumnya?</summary>
+          <p>Buka pengaturan aplikasi Home atau Launcher di Android dan pilih launcher bawaan perangkat jika ingin menggunakannya kembali.</p>
+        </details>
       </div>
     </section>
 

@@ -270,7 +270,7 @@ if (island) {
 }
 
 /* =========================
-   CONTROL CENTER
+   CONTROL CENTER V2.2
 ========================= */
 
 const ccButton = $("ccBtn");
@@ -287,8 +287,9 @@ function closeControlCenter() {
 function toggleControlCenter() {
   if (!controlCenter || !ccButton) return;
 
-  const opened = controlCenter.classList.toggle("open");
+  const opened = !controlCenter.classList.contains("open");
 
+  controlCenter.classList.toggle("open", opened);
   controlCenter.setAttribute("aria-hidden", String(!opened));
   ccButton.setAttribute("aria-expanded", String(opened));
 }
@@ -306,28 +307,209 @@ if (ccButton && controlCenter) {
   });
 }
 
+/* Control Center notification */
+
+function showCCToast(message) {
+  if (!controlCenter) return;
+
+  let toast = $("ccToast");
+
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "ccToast";
+    toast.setAttribute("role", "status");
+    controlCenter.appendChild(toast);
+  }
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(showCCToast.timeout);
+
+  showCCToast.timeout = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 1500);
+}
+
+/* Toggle control buttons */
+
+const ccLabels = {
+  wifi: "Wi-Fi",
+  cellular: "Data seluler",
+  moon: "Mode Jangan Ganggu",
+  bluetooth: "Bluetooth",
+  lock: "Kunci orientasi",
+  record: "Perekaman layar",
+  focus: "Mode Fokus",
+  flashlight: "Senter",
+  airplane: "Mode pesawat",
+  darkmode: "Mode gelap",
+  camera: "Kamera",
+  contrast: "Tampilan"
+};
+
+document.querySelectorAll(".cc-item[data-cc]").forEach((button) => {
+  const initial = button.getAttribute("aria-pressed") === "true";
+
+  button.classList.toggle("on", initial);
+
+  button.addEventListener("click", () => {
+    const active = button.getAttribute("aria-pressed") !== "true";
+
+    button.setAttribute("aria-pressed", String(active));
+    button.classList.toggle("on", active);
+
+    const name = ccLabels[button.dataset.cc] || "Kontrol";
+
+    showCCToast(
+      name + (active ? " aktif" : " nonaktif")
+    );
+  });
+});
+
+/* Brightness and volume preview controls */
+
+document.querySelectorAll("[data-cc-pill]").forEach((pill) => {
+  const type = pill.dataset.ccPill;
+  const label = type === "brightness" ? "Kecerahan" : "Volume";
+  const fill = pill.querySelector(".cc-pill-fill");
+
+  let value = 65;
+
+  pill.setAttribute("role", "slider");
+  pill.setAttribute("tabindex", "0");
+  pill.setAttribute("aria-label", label);
+  pill.setAttribute("aria-valuemin", "0");
+  pill.setAttribute("aria-valuemax", "100");
+  pill.setAttribute("aria-valuenow", String(value));
+
+  function updateLevel(nextValue) {
+    value = Math.max(0, Math.min(100, nextValue));
+
+    if (fill) {
+      fill.style.height = value + "%";
+    }
+
+    pill.setAttribute("aria-valuenow", String(value));
+  }
+
+  function setFromPointer(event) {
+    const rect = pill.getBoundingClientRect();
+
+    if (!rect.height) return;
+
+    const percentage =
+      ((rect.bottom - event.clientY) / rect.height) * 100;
+
+    updateLevel(percentage);
+  }
+
+  pill.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+
+    pill.setPointerCapture(event.pointerId);
+    setFromPointer(event);
+  });
+
+  pill.addEventListener("pointermove", (event) => {
+    if (pill.hasPointerCapture(event.pointerId)) {
+      setFromPointer(event);
+    }
+  });
+
+  pill.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp" || event.key === "ArrowRight") {
+      event.preventDefault();
+      updateLevel(value + 5);
+    }
+
+    if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      updateLevel(value - 5);
+    }
+
+    if (event.key === "Home") {
+      event.preventDefault();
+      updateLevel(0);
+    }
+
+    if (event.key === "End") {
+      event.preventDefault();
+      updateLevel(100);
+    }
+  });
+
+  updateLevel(value);
+});
+
+/* Music controls */
+
+document.querySelectorAll("[data-music]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const action = button.dataset.music;
+
+    if (action === "play") {
+      const playing = button.dataset.playing !== "true";
+
+      button.dataset.playing = String(playing);
+      button.textContent = playing ? "Ⅱ" : "▶";
+
+      showCCToast(playing ? "Putar musik" : "Musik dijeda");
+      return;
+    }
+
+    if (action === "prev") {
+      showCCToast("Lagu sebelumnya");
+    }
+
+    if (action === "next") {
+      showCCToast("Lagu berikutnya");
+    }
+  });
+});
+
 /* =========================
-   BEFORE / AFTER SLIDER
+   BEFORE / AFTER SLIDER V2.2
 ========================= */
 
 const range = $("baRange");
 const afterPreview = $("baAfter");
+const beforeAfterBox = document.querySelector(".ba-box");
 
 function updateBeforeAfter() {
-  if (!range || !afterPreview) return;
+  if (!range || !afterPreview || !beforeAfterBox) return;
 
-  const value = Math.min(
-    100,
-    Math.max(0, Number(range.value) || 50)
+  const min = Number(range.min) || 0;
+  const max = Number(range.max) || 100;
+
+  const rawValue = Number(range.value);
+
+  const value = Math.max(
+    min,
+    Math.min(max, Number.isFinite(rawValue) ? rawValue : 50)
   );
 
-  afterPreview.style.clipPath = `inset(0 ${100 - value}% 0 0)`;
-  document.querySelector(".ba-box").style.setProperty("--ba", value + "%");
+  const percentage = ((value - min) / (max - min)) * 100;
+
+  /* Keep the complete preview layers at their original size */
+  beforeAfterBox.style.setProperty("--ba", percentage + "%");
+
+  /* Reveal iTama from left to right */
+  const rightInset = 100 - percentage;
+
+  afterPreview.style.clipPath =
+    `inset(0 ${rightInset}% 0 0)`;
+
+  afterPreview.style.webkitClipPath =
+    `inset(0 ${rightInset}% 0 0)`;
+
   range.setAttribute("aria-valuenow", String(value));
 }
 
-if (range) {
+if (range && afterPreview && beforeAfterBox) {
   range.addEventListener("input", updateBeforeAfter);
+  range.addEventListener("change", updateBeforeAfter);
+
   updateBeforeAfter();
 }
 

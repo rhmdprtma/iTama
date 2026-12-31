@@ -1,107 +1,425 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b1b">
-<meta name="description" content="iTama by Tama-ID — launcher Android dengan pengalaman tampilan ala iPhone.">
-<meta name="author" content="Rahmad Pratama">
-<meta property="og:title" content="iTama — by Tama-ID">
-<meta property="og:description" content="Pengalaman tampilan ala iPhone di Android kamu.">
-<meta property="og:type" content="website">
-<title>iTama — by Tama-ID</title>
-<link rel="icon" href="https://raw.githubusercontent.com/rhmdprtma/iTama/main/app/src/main/res/drawable/ic_launcher.png">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b1b">
+  <meta name="color-scheme" content="dark">
+
+  <title>iTama — Android Launcher by Tama-ID</title>
+  <meta name="description" content="Kenali iTama, project launcher Android dengan pengalaman visual terinspirasi iPhone. Lihat fitur, informasi versi, dan unduh melalui GitHub resmi.">
+  <meta name="author" content="Rahmad Pratama">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://rhmdprtma.github.io/iTama/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="iTama — by Tama-ID">
+  <meta property="og:description" content="Pengalaman visual ala iPhone di Android. Explore iTama by Tama-ID.">
+  <meta property="og:url" content="https://rhmdprtma.github.io/iTama/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/rhmdprtma/iTama/main/app/src/main/res/drawable/ic_launcher.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="iTama — by Tama-ID">
+  <meta name="twitter:description" content="Android launcher dengan inspirasi visual iPhone.">
+
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/rhmdprtma/iTama/main/app/src/main/res/drawable/ic_launcher.png">
+  <link rel="preconnect" href="https://raw.githubusercontent.com">
+  <link rel="preconnect" href="https://api.github.com">
+  <link rel="stylesheet" href="style.css">
+
+  <script src="script.js" defer></script>
 </head>
+
 <body>
-<div class="background" aria-hidden="true"><div class="orb one"></div><div class="orb two"></div><div class="orb three"></div></div>
-<header class="nav"><div class="container nav-inner">
-<a class="brand" href="#home" aria-label="iTama Home"><img src="https://raw.githubusercontent.com/rhmdprtma/iTama/main/app/src/main/res/drawable/ic_launcher.png" alt="Logo iTama"><span>iTama</span></a>
-<button class="menu-btn" id="menuBtn" aria-label="Buka navigasi" aria-expanded="false">☰</button>
-<nav class="nav-links" id="navLinks"><a href="#about">Tentang</a><a href="#features">Fitur</a><a href="#release">Rilis</a><a href="#faq">FAQ</a><a class="nav-download" href="https://github.com/rhmdprtma/iTama/releases/latest" id="navDownload">Download</a></nav>
-</div></header>
-<main id="home">
-<section class="hero container">
-<span class="hero-badge" id="badge">✨ iTama — by Tama-ID</span>
-<img class="logo" src="https://raw.githubusercontent.com/rhmdprtma/iTama/main/app/src/main/res/drawable/ic_launcher.png" alt="Logo aplikasi iTama">
-<h1>iTama</h1><p class="tagline"><span id="typed"></span><span class="cursor">|</span></p>
-<div class="hero-actions"><a class="btn btn-primary" id="downloadBtn" href="https://github.com/rhmdprtma/iTama/releases/latest">↓ Download Gratis</a><a class="btn btn-secondary" href="https://github.com/rhmdprtma/iTama">⌘ Lihat GitHub</a></div>
-<p class="hero-note">Project launcher Android · by Tama-ID</p><div class="release-info" id="stats">Memeriksa informasi rilis GitHub…</div>
-</section>
-<section class="preview-section container">
-<span class="eyebrow">Visual Experience</span><h2 class="section-title">Tampilan ala iPhone</h2>
-<p class="section-desc" style="margin:auto">Kenali konsep visual iTama melalui preview interaktif berikut.</p>
-<span class="preview-label">PREVIEW ILUSTRASI — BUKAN SCREENSHOT APK</span>
-<div class="phone-wrap"><div class="phone" id="phone">
-<div class="statusbar"><span id="clock">9:41</span><span class="right"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.7" y="4.7" width="3" height="6.3" rx="1"/><rect x="9.3" y="2.3" width="3" height="8.7" rx="1"/><rect x="14" y="0" width="3" height="11" rx="1" opacity=".35"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4.2 7a6 6 0 0 1 7.6 0"/><circle cx="8" cy="10.2" r="1.15" fill="#fff" stroke="none"/></svg><span class="battery"><i></i></span></span></div>
-<div class="island" id="island"><span class="island-dot"></span><span class="island-text">🎵 Aktivitas musik</span></div>
-<div class="widgets"><div class="widget"><small class="day" id="day">HARI</small><strong id="date">30</strong><p>Tidak ada acara</p></div><div class="widget"><small>Pontianak</small><strong>31°</strong><p>☀️ Cerah 26°/33°</p></div></div>
-<div class="app-grid" id="appGrid"></div><div class="dots"><i></i><i></i><i></i></div><div class="search-pill">⌕ Cari</div><div class="dock" id="dock"></div>
-<div class="cc" id="cc">
-<div class="cc-head"><span>+</span><span><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 7.4 5H17a6 6 0 1 1-5-5.9V6l4.5-4.5L12 4z"/></svg></span></div>
-<div class="cc-status"><span class="l"><svg width="16" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.7" y="4.7" width="3" height="6.3" rx="1"/><rect x="9.3" y="2.3" width="3" height="8.7" rx="1"/><rect x="14" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>TSEL<svg width="14" height="10" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4.2 7a6 6 0 0 1 7.6 0"/><circle cx="8" cy="10.2" r="1.15" fill="#fff" stroke="none"/></svg></span><span class="r">80% <span class="cc-batt"><i></i></span></span></div>
-<div class="cc-grid2">
-<div class="cc-item cc-wide cc-wifi"><svg viewBox="0 0 24 24"><path d="M12 17.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM12 11.2c2 0 3.9.8 5.3 2.2l-2 2a4.7 4.7 0 0 0-6.6 0l-2-2A7.5 7.5 0 0 1 12 11.2zM12 4.8c3.6 0 7 1.4 9.5 4l-2 2A10.6 10.6 0 0 0 12 7.6c-2.8 0-5.5 1.1-7.5 3.2l-2-2A13.4 13.4 0 0 1 12 4.8z"/></svg><div><b>Wi-Fi</b><span>iTama</span></div></div>
-<div class="cc-music2"><div class="art"></div><b>Tidak Diputar</b><div class="controls"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L19 6v12z"/></svg><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM5 6l9.5 6L5 18z"/></svg></div></div>
-<div class="cc-item cc-wide"><svg viewBox="0 0 24 24"><path d="M3 18h3v3H3zm5-4h3v7H8zm5-4h3v11h-3zm5-5h3v16h-3z"/></svg><div><b>Data Seluler</b><span>Mati</span></div></div>
-<div class="cc-item"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M5.6 15.4a9 9 0 1 1 12.8 0"/><path d="M8.4 15.9a5.2 5.2 0 1 1 7.2 0"/><polygon points="12,13.4 9.6,19.4 14.4,19.4" fill="#fff" stroke="none"/></svg></div>
-<div class="cc-item"><svg viewBox="0 0 24 24"><path d="M17.7 7.3L12 2v7.6L7.7 5.3 6.3 6.7 12 12.4l5.7 5.7-1.4 1.4L12 15.2V22l5.7-5.3-4.2-4.3zM12 5.8l2.8 2.5L12 10.8zm0 7.4l2.8 2.5L12 18.2z"/></svg></div>
-<div class="pill"><div class="fill" style="height:22%"></div><svg viewBox="0 0 24 24" fill="#f5a623"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM3.5 4.9l1.4-1.4 2.2 2.1-1.4 1.5zm13.4 13.4l1.4-1.4 2.2 2.1-1.4 1.5zM19.1 3.5l1.4 1.4-2.1 2.2-1.5-1.4zM5.7 16.9l1.4 1.4-2.1 2.2-1.5-1.4z"/></svg></div>
-<div class="pill"><div class="fill" style="height:100%"></div><svg viewBox="0 0 24 24" fill="#0a84ff"><path d="M4 9v6h4l6 5V4L8 9H4zm13.5 3a3.5 3.5 0 0 0-2-3.2v6.4a3.5 3.5 0 0 0 2-3.2zm2.5 0a6 6 0 0 0-3.5-5.5v11A6 6 0 0 0 20 12z"/></svg></div>
-<div class="cc-item white"><svg viewBox="0 0 24 24" fill="#ff3b30"><path d="M17.5 10V8a5.5 5.5 0 0 0-11 0v2H5v9h14v-9zm-9 0V8a3.5 3.5 0 0 1 7 0v2z"/></svg></div>
-<div class="cc-item"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6" fill="#fff" stroke="none"/></svg></div>
-<div class="cc-item cc-wide"><svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg><div><b>Fokus</b></div></div>
-<div class="cc-item"><svg viewBox="0 0 24 24"><path d="M9 2h6v3l1 2v13a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V7l1-2zm3 15a1.6 1.6 0 1 0 0 3.2A1.6 1.6 0 0 0 12 17z"/></svg></div>
-<div class="cc-item"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
-<div class="cc-item"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm2 2v3h3V6zm7-2h7v7h-7zm2 2v3h3V6zM4 13h7v7H4zm2 2v3h3v-3zm9-2h2v2h-2zm4 0h2v4h-2zm-4 4h4v2h-4zm4 2h2v2h-2z"/></svg></div>
-<div class="cc-item white"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2v16a8 8 0 0 1 0-16z"/></svg></div>
-<div class="cc-item"><svg viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 1 0 11 11z"/></svg></div>
-<div class="cc-item"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9"><rect x="3.5" y="6" width="12" height="12" rx="2.5" fill="#fff" stroke="none"/><path d="M9 6a2.5 2.5 0 0 1 2.5-2.5H18A2.5 2.5 0 0 1 20.5 6v9A2.5 2.5 0 0 1 18 17.5h-2.5"/></svg></div>
-</div></div>
-</div></div>
-<div class="preview-controls"><button id="ccBtn">🎛️ Coba Pusat Kontrol</button><p class="muted" style="font-size:11px;margin-top:9px">Ketuk Dynamic Island atau tombol Pusat Kontrol untuk mencoba animasi.</p></div>
-</section>
-<section class="before-after container reveal"><span class="eyebrow">Before / After</span><h2 class="section-title">Geser untuk melihat konsep</h2><p class="section-desc" style="margin:auto">Perbandingan ilustrasi tampilan Android umum dengan konsep visual iTama. Bukan hasil pengujian APK.</p>
-<div class="ba-box"><div class="ba-before"><span class="ba-tag">CONTOH ANDROID</span><div class="ba-clock" id="baClock">09:41</div><div class="ba-icons"><span>📷</span><span>🖼️</span><span>🎵</span><span>🗺️</span><span>⏰</span><span>🌤️</span><span>📝</span><span>⚙️</span></div><div class="ba-search">G &nbsp; Telusuri…</div></div>
-<div class="ba-after" id="baAfter"><span class="ba-tag">KONSEP iTAMA</span><div class="ba-icons" id="baApps"></div><div class="ba-dock" id="baDock"></div></div></div>
-<input class="ba-range" id="baRange" type="range" min="0" max="100" value="50" aria-label="Geser perbandingan tampilan"></section>
-<section class="section container" id="about"><div class="about-grid">
-<div class="panel about-copy reveal"><span class="eyebrow">Kenalan Dulu</span><h2 class="section-title">Apa itu iTama?</h2><p>iTama adalah project launcher Android dari Tama-ID yang bertujuan menghadirkan pengalaman tampilan terinspirasi iPhone pada perangkat Android.</p><p>Website ini memperlihatkan konsep visual dan informasi project. Ketersediaan setiap fitur dan kompatibilitas perangkat mengikuti implementasi aplikasi serta versi rilis yang tersedia.</p>
-<div class="chips"><span class="chip">🫧 Liquid Glass Style</span><span class="chip">🏝️ Dynamic Island Concept</span><span class="chip">🎛️ Control Center Style</span><span class="chip">📱 Android Launcher</span><span class="chip">🎁 Gratis</span></div>
-<div class="developer"><img src="https://github.com/rhmdprtma.png" alt="Profil GitHub Tama-ID" loading="lazy"><div><strong>Tama-ID</strong><small>Developer · Rahmad Pratama</small></div><a href="https://github.com/rhmdprtma" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div>
-<div class="panel reveal"><span class="eyebrow">Project Identity</span><h3 style="font-size:23px;margin:10px 0">Built with Purpose.</h3><p class="muted" style="font-size:14px">Free to Use. Free to Learn. Built with Purpose.</p><div style="height:1px;background:var(--border);margin:22px 0"></div><p class="muted" style="font-size:13px">Dikembangkan sebagai project Tama-ID. Informasi pengembangan dan kode sumber dapat dilihat melalui repositori resmi.</p><a class="btn btn-secondary" style="margin-top:20px" href="https://github.com/rhmdprtma/iTama">Buka Repository ↗</a></div>
-</div></section>
-<section class="section container" id="features"><span class="eyebrow">Explore iTama</span><h2 class="section-title">Fitur dan konsep utama</h2><p class="section-desc">Berikut gambaran pengalaman yang menjadi arah pengembangan iTama.</p><div class="feature-grid">
-<article class="feature reveal"><span class="emoji">🫧</span><h3>Liquid Glass</h3><p>Gaya visual kaca transparan dengan efek blur dan lapisan modern.</p></article>
-<article class="feature reveal"><span class="emoji">🏝️</span><h3>Dynamic Island</h3><p>Konsep pulau dinamis untuk menghadirkan tampilan aktivitas.</p></article>
-<article class="feature reveal"><span class="emoji">🎛️</span><h3>Pusat Kontrol</h3><p>Konsep panel akses cepat dengan gaya kontrol modern.</p></article>
-<article class="feature reveal"><span class="emoji">📱</span><h3>Home Screen</h3><p>Pengalaman layar utama Android dengan inspirasi desain iOS.</p></article>
-<article class="feature reveal"><span class="emoji">🎨</span><h3>Visual Modern</h3><p>Perpaduan warna, ikon, wallpaper, dan tampilan glass.</p></article>
-<article class="feature reveal"><span class="emoji">⚙️</span><h3>Pengembangan Aktif</h3><p>Informasi versi dan pembaruan dapat dipantau melalui GitHub.</p></article>
-</div></section>
-<section class="section container" id="release"><span class="eyebrow">GitHub Releases</span><h2 class="section-title">Informasi versi terbaru</h2><p class="section-desc">Data rilis diambil langsung dari repository resmi iTama.</p><div class="two-grid">
-<div class="info-card"><h3>📦 Rilis aplikasi</h3><div class="release-version" id="releaseVersion">Memuat versi…</div><p class="release-date" id="releaseDate">Mengambil informasi GitHub</p><p class="muted" style="font-size:12px;margin-top:12px" id="apkInfo">Memeriksa file APK…</p><a class="btn btn-primary" style="margin-top:17px" id="releaseDownload" href="https://github.com/rhmdprtma/iTama/releases/latest">Buka Download</a></div>
-<div class="info-card"><h3>📝 Catatan pembaruan</h3><div class="release-notes" id="releaseNotes">Catatan rilis akan ditampilkan di sini jika tersedia di GitHub.</div></div></div>
-<div class="info-card release-card"><h3>📊 Statistik unduhan</h3><p id="downloadStats">Statistik sedang dimuat…</p><p class="muted" style="margin-top:7px">Statistik mengikuti data aset rilis yang disediakan GitHub API.</p></div></section>
-<section class="section container"><span class="eyebrow">Transparency</span><h2 class="section-title">Informasi penting</h2><div class="two-grid">
-<div class="info-card reveal"><h3>🔐 Privasi dan keamanan</h3><p>iTama merupakan project yang kode sumbernya dapat diperiksa melalui repository GitHub. Namun, status open source saja bukan jaminan keamanan mutlak. Periksa izin aplikasi, kode, dan sumber APK sebelum memasang.</p><p style="margin-top:10px">Jangan memasang APK dari sumber tidak dikenal atau membagikan informasi pribadi kepada pihak yang tidak dipercaya.</p></div>
-<div class="info-card reveal"><h3>📱 Kompatibilitas perangkat</h3><p>iTama ditujukan untuk Android. Versi Android minimum dan dukungan perangkat harus mengacu pada konfigurasi aplikasi serta informasi rilis di repository.</p><p style="margin-top:10px">Website ini tidak menjamin kompatibilitas pada semua perangkat.</p></div>
-</div></section>
-<section class="section container" id="faq"><div class="faq"><span class="eyebrow">Help Center</span><h2 class="section-title">Pertanyaan umum</h2>
-<details><summary>Apakah iTama merupakan iOS asli?</summary><p>Bukan. iTama adalah launcher Android dengan inspirasi tampilan iPhone. iTama tidak mengubah Android menjadi sistem operasi iOS.</p></details>
-<details><summary>Apakah iTama gratis?</summary><p>Silakan lihat ketentuan dan informasi terbaru pada repository resmi. Unduhan yang tersedia dapat diperiksa melalui halaman GitHub Releases.</p></details>
-<details><summary>Bagaimana cara mengunduh iTama?</summary><p>Tekan tombol Download, kemudian periksa file APK yang tersedia pada halaman GitHub Releases. Pastikan file berasal dari repository resmi.</p></details>
-<details><summary>Bagaimana cara menjadikan launcher utama?</summary><p>Jika APK berhasil dipasang dan aplikasi menyediakan fungsi launcher, buka pengaturan aplikasi Home atau Launcher di Android lalu pilih iTama jika tersedia.</p></details>
-<details><summary>Apakah bisa digunakan di iPhone?</summary><p>Tidak. iTama merupakan project launcher Android. iPhone tidak mendukung pemasangan launcher Android sebagai pengganti Home Screen iOS.</p></details>
-<details><summary>Apakah semua fitur preview sudah tersedia di APK?</summary><p>Belum tentu. Preview pada website merupakan ilustrasi konsep dan tidak dimaksudkan sebagai bukti bahwa seluruh interaksi sudah tersedia pada aplikasi.</p></details>
-<details><summary>Bagaimana cara melihat pembaruan?</summary><p>Buka halaman Releases di GitHub untuk melihat versi terbaru, file yang tersedia, serta catatan perubahan dari pengembang.</p></details>
-<details><summary>Bagaimana cara kembali ke launcher sebelumnya?</summary><p>Buka pengaturan aplikasi Home atau Launcher di Android dan pilih launcher bawaan perangkat jika ingin menggunakannya kembali.</p></details>
-</div></section>
-<section class="container"><div class="panel cta reveal"><span class="eyebrow">Get iTama</span><h2>Explore iTama.</h2><p>Lihat kode sumber, informasi rilis, dan unduhan melalui repository resmi Tama-ID.</p><a class="btn btn-primary" href="https://github.com/rhmdprtma/iTama/releases/latest" id="bottomDownload">Download iTama ↗</a></div></section>
-</main>
-<footer><div class="container"><strong style="color:#fff;font-size:16px">iTama <span style="color:#a78bfa">by Tama-ID</span></strong><p>Free to Use. Free to Learn. Built with Purpose.</p>
-<div class="footer-links"><a href="https://github.com/rhmdprtma/iTama">Repository</a><a href="https://github.com/rhmdprtma/iTama/releases">Releases</a><a href="https://github.com/rhmdprtma/iTama/blob/main/LICENSE">License</a><a href="https://github.com/rhmdprtma">Developer</a></div>
-<p>© <span id="year"></span> Rahmad Pratama · Tama-ID</p><p style="margin-top:8px">Bukan produk Apple dan tidak berafiliasi dengan Apple Inc.</p></div></footer>
-<script src="script.js" defer></script>
+  <div id="scrollProgress" aria-hidden="true"></div>
+
+  <div class="background" aria-hidden="true">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+  </div>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#home" aria-label="iTama Home">
+        <img src="https://raw.githubusercontent.com/rhmdprtma/iTama/main/app/src/main/res/drawable/ic_launcher.png" alt="Logo iTama">
+        <span>iTama</span>
+      </a>
+
+      <button class="menu-btn" id="menuBtn"
+        type="button"
+        aria-label="Buka navigasi"
+        aria-expanded="false"
+        aria-controls="navLinks">☰</button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
+        <a href="#about">Tentang</a>
+        <a href="#features">Fitur</a>
+        <a href="#release">Rilis</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-download" href="https://github.com/rhmdprtma/iTama/releases/latest" id="navDownload">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="home">
+    <!-- HERO -->
+    <section class="hero container">
+      <span class="hero-badge" id="badge">✨ iTama — by Tama-ID</span>
+
+      <img class="logo"
+        src="https://raw.githubusercontent.com/rhmdprtma/iTama/main/app/src/main/res/drawable/ic_launcher.png"
+        alt="Ikon aplikasi iTama"
+        width="116" height="116"
+        fetchpriority="high">
+
+      <h1>iTama</h1>
+
+      <p class="tagline">
+        <span id="typed">Pengalaman ala iPhone, di Android kamu.</span>
+        <span class="cursor" aria-hidden="true">|</span>
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" id="downloadBtn"
+          href="https://github.com/rhmdprtma/iTama/releases/latest">
+          ↓ Download Gratis
+        </a>
+
+        <a class="btn btn-secondary"
+          href="https://github.com/rhmdprtma/iTama"
+          target="_blank" rel="noopener noreferrer">
+          ⌘ Lihat GitHub
+        </a>
+      </div>
+
+      <p class="hero-note">Project launcher Android · by Tama-ID</p>
+      <div class="release-info" id="stats" role="status" aria-live="polite">
+        Memeriksa informasi rilis GitHub…
+      </div>
+    </section>
+
+    <!-- PHONE PREVIEW -->
+    <section class="preview-section container" aria-labelledby="previewTitle">
+      <span class="eyebrow">Visual Experience</span>
+      <h2 class="section-title" id="previewTitle">Tampilan ala iPhone</h2>
+      <p class="section-desc" style="margin:auto">
+        Kenali konsep visual iTama melalui preview interaktif berikut.
+      </p>
+
+      <span class="preview-label">PREVIEW ILUSTRASI — BUKAN SCREENSHOT APK</span>
+
+      <div class="phone-wrap">
+        <div class="phone" id="phone">
+          <div class="statusbar">
+            <span id="clock">09:41</span>
+            <span class="right">
+              <svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true">
+                <rect x="0" y="7" width="3" height="4" rx="1"/>
+                <rect x="4.7" y="4.7" width="3" height="6.3" rx="1"/>
+                <rect x="9.3" y="2.3" width="3" height="8.7" rx="1"/>
+                <rect x="14" y="0" width="3" height="11" rx="1" opacity=".35"/>
+              </svg>
+              <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                <path d="M1.5 4.2a10 10 0 0 1 13 0"/>
+                <path d="M4.2 7a6 6 0 0 1 7.6 0"/>
+                <circle cx="8" cy="10.2" r="1.15" fill="#fff" stroke="none"/>
+              </svg>
+              <span class="battery"><i></i></span>
+            </span>
+          </div>
+
+          <button class="island" id="island" type="button" aria-label="Coba Dynamic Island">
+            <span class="island-dot"></span>
+            <span class="island-text">🎵 Aktivitas musik</span>
+          </button>
+
+          <div class="widgets">
+            <div class="widget">
+              <small class="day" id="day">HARI</small>
+              <strong id="date">30</strong>
+              <p>Tidak ada acara</p>
+            </div>
+            <div class="widget">
+              <small>Pontianak</small>
+              <strong>31°</strong>
+              <p>☀️ Cerah 26°/33°</p>
+            </div>
+          </div>
+
+          <div class="app-grid" id="appGrid"></div>
+          <div class="dots"><i></i><i></i><i></i></div>
+          <div class="search-pill">⌕ Cari</div>
+          <div class="dock" id="dock"></div>
+
+          <!-- CONTROL CENTER -->
+          <div class="cc" id="cc" aria-hidden="true">
+            <div class="cc-head">
+              <span>+</span>
+              <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4a8 8 0 1 0 7.4 5H17a6 6 0 1 1-5-5.9V6l4.5-4.5L12 4z"/>
+                </svg>
+              </span>
+            </div>
+
+            <div class="cc-status">
+              <span class="l">
+                <svg width="16" height="11" viewBox="0 0 17 11" aria-hidden="true">
+                  <rect x="0" y="7" width="3" height="4" rx="1"/>
+                  <rect x="4.7" y="4.7" width="3" height="6.3" rx="1"/>
+                  <rect x="9.3" y="2.3" width="3" height="8.7" rx="1"/>
+                  <rect x="14" y="0" width="3" height="11" rx="1" opacity=".35"/>
+                </svg>
+                TSEL
+              </span>
+              <span class="r">80% <span class="cc-batt"><i></i></span></span>
+            </div>
+
+            <div class="cc-grid2">
+              <div class="cc-item cc-wide cc-wifi">
+                <svg viewBox="0 0 24 24"><path d="M12 17.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM12 11.2c2 0 3.9.8 5.3 2.2l-2 2a4.7 4.7 0 0 0-6.6 0l-2-2A7.5 7.5 0 0 1 12 11.2zM12 4.8c3.6 0 7 1.4 9.5 4l-2 2A10.6 10.6 0 0 0 12 7.6c-2.8 0-5.5 1.1-7.5 3.2l-2-2A13.4 13.4 0 0 1 12 4.8z"/></svg>
+                <div><b>Wi-Fi</b><span>iTama</span></div>
+              </div>
+
+              <div class="cc-music2">
+                <div class="art"></div>
+                <b>Tidak Diputar</b>
+                <div class="controls">
+                  <span>◀</span><span class="play">▶</span><span>▶</span>
+                </div>
+              </div>
+
+              <div class="cc-item cc-wide">
+                <svg viewBox="0 0 24 24"><path d="M3 18h3v3H3zm5-4h3v7H8zm5-4h3v11h-3zm5-5h3v16h-3z"/></svg>
+                <div><b>Data Seluler</b><span>Mati</span></div>
+              </div>
+
+              <div class="cc-item"><span>◉</span></div>
+              <div class="cc-item"><span>ᛒ</span></div>
+
+              <div class="pill" role="group" aria-label="Kontrol kecerahan">
+                <div class="fill" style="height:22%"></div>
+                <span class="pill-symbol">☀</span>
+              </div>
+              <div class="pill" role="group" aria-label="Kontrol volume">
+                <div class="fill" style="height:100%"></div>
+                <span class="pill-symbol">◖</span>
+              </div>
+
+              <div class="cc-item white"><span>▣</span></div>
+              <div class="cc-item"><span>◎</span></div>
+              <div class="cc-item cc-wide"><span>👤</span><div><b>Fokus</b></div></div>
+              <div class="cc-item"><span>🔦</span></div>
+              <div class="cc-item"><span>✈</span></div>
+              <div class="cc-item"><span>▦</span></div>
+              <div class="cc-item white"><span>◐</span></div>
+              <div class="cc-item"><span>◩</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-controls">
+        <button id="ccBtn" type="button" aria-expanded="false" aria-controls="cc">
+          🎛️ Coba Pusat Kontrol
+        </button>
+        <p class="muted" style="font-size:11px;margin-top:9px">
+          Ketuk Dynamic Island atau tombol Pusat Kontrol untuk mencoba animasi.
+        </p>
+      </div>
+    </section>
+
+    <!-- BEFORE AFTER -->
+    <section class="before-after container reveal">
+      <span class="eyebrow">Before / After</span>
+      <h2 class="section-title">Geser untuk melihat konsep</h2>
+      <p class="section-desc" style="margin:auto">
+        Perbandingan ilustrasi tampilan Android umum dengan konsep visual iTama.
+        Bukan hasil pengujian APK.
+      </p>
+
+      <div class="ba-box">
+        <div class="ba-before">
+          <span class="ba-tag">CONTOH ANDROID</span>
+          <div class="ba-clock" id="baClock">09:41</div>
+          <div class="ba-icons">
+            <span>📷</span><span>🖼️</span><span>🎵</span><span>🗺️</span>
+            <span>⏰</span><span>🌤️</span><span>📝</span><span>⚙️</span>
+          </div>
+          <div class="ba-search">G &nbsp; Telusuri…</div>
+        </div>
+        <div class="ba-after" id="baAfter">
+          <span class="ba-tag">KONSEP iTAMA</span>
+          <div class="ba-icons" id="baApps"></div>
+          <div class="ba-dock" id="baDock"></div>
+        </div>
+      </div>
+
+      <label class="visually-hidden" for="baRange">Geser perbandingan tampilan</label>
+      <input class="ba-range" id="baRange" type="range" min="0" max="100" value="50">
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section container" id="about">
+      <div class="about-grid">
+        <div class="panel about-copy reveal">
+          <span class="eyebrow">Kenalan Dulu</span>
+          <h2 class="section-title">Apa itu iTama?</h2>
+
+          <p>iTama adalah project launcher Android dari Tama-ID yang bertujuan menghadirkan pengalaman tampilan terinspirasi iPhone pada perangkat Android.</p>
+
+          <p>Website ini memperlihatkan konsep visual dan informasi project. Ketersediaan setiap fitur dan kompatibilitas perangkat mengikuti implementasi aplikasi serta versi rilis yang tersedia.</p>
+
+          <div class="chips">
+            <span class="chip">🫧 Liquid Glass Style</span>
+            <span class="chip">🏝️ Dynamic Island Concept</span>
+            <span class="chip">🎛️ Control Center Style</span>
+            <span class="chip">📱 Android Launcher</span>
+            <span class="chip">🎁 Gratis</span>
+          </div>
+
+          <div class="developer">
+            <img src="https://github.com/rhmdprtma.png" alt="Profil GitHub Tama-ID" loading="lazy">
+            <div>
+              <strong>Tama-ID</strong>
+              <small>Developer · Rahmad Pratama</small>
+            </div>
+            <a href="https://github.com/rhmdprtma" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <span class="eyebrow">Project Identity</span>
+          <h3 style="font-size:23px;margin:10px 0">Built with Purpose.</h3>
+          <p class="muted" style="font-size:14px">Free to Use. Free to Learn. Built with Purpose.</p>
+          <div style="height:1px;background:var(--border);margin:22px 0"></div>
+          <p class="muted" style="font-size:13px">Dikembangkan sebagai project Tama-ID. Informasi pengembangan dan kode sumber dapat dilihat melalui repositori resmi.</p>
+          <a class="btn btn-secondary" style="margin-top:20px"
+            href="https://github.com/rhmdprtma/iTama"
+            target="_blank" rel="noopener noreferrer">
+            Buka Repository ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section container" id="features">
+      <span class="eyebrow">Explore iTama</span>
+      <h2 class="section-title">Fitur dan konsep utama</h2>
+      <p class="section-desc">Berikut gambaran pengalaman yang menjadi arah pengembangan iTama.</p>
+
+      <div class="feature-grid">
+        <article class="feature reveal"><span class="emoji">🫧</span><h3>Liquid Glass</h3><p>Gaya visual kaca transparan dengan efek blur dan lapisan modern.</p></article>
+        <article class="feature reveal"><span class="emoji">🏝️</span><h3>Dynamic Island</h3><p>Konsep pulau dinamis untuk menghadirkan tampilan aktivitas.</p></article>
+        <article class="feature reveal"><span class="emoji">🎛️</span><h3>Pusat Kontrol</h3><p>Konsep panel akses cepat dengan gaya kontrol modern.</p></article>
+        <article class="feature reveal"><span class="emoji">📱</span><h3>Home Screen</h3><p>Pengalaman layar utama Android dengan inspirasi desain iOS.</p></article>
+        <article class="feature reveal"><span class="emoji">🎨</span><h3>Visual Modern</h3><p>Perpaduan warna, ikon, wallpaper, dan tampilan glass.</p></article>
+        <article class="feature reveal"><span class="emoji">⚙️</span><h3>Pengembangan Aktif</h3><p>Informasi versi dan pembaruan dapat dipantau melalui GitHub.</p></article>
+      </div>
+    </section>
+
+    <!-- RELEASES -->
+    <section class="section container" id="release">
+      <span class="eyebrow">GitHub Releases</span>
+      <h2 class="section-title">Informasi versi terbaru</h2>
+      <p class="section-desc">Data rilis diambil langsung dari repository resmi iTama.</p>
+
+      <div class="two-grid">
+        <div class="info-card">
+          <h3>📦 Rilis aplikasi</h3>
+          <div class="release-version" id="releaseVersion">Memuat versi…</div>
+          <p class="release-date" id="releaseDate">Mengambil informasi GitHub</p>
+          <p class="muted" style="font-size:12px;margin-top:12px" id="apkInfo">Memeriksa file APK…</p>
+          <a class="btn btn-primary" style="margin-top:17px"
+            id="releaseDownload"
+            href="https://github.com/rhmdprtma/iTama/releases/latest">
+            Buka Download
+          </a>
+        </div>
+
+        <div class="info-card">
+          <h3>📝 Catatan pembaruan</h3>
+          <div class="release-notes" id="releaseNotes" aria-live="polite">
+            Catatan rilis akan ditampilkan di sini jika tersedia di GitHub.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card release-card">
+        <h3>📊 Statistik unduhan</h3>
+        <p id="downloadStats" aria-live="polite">Statistik sedang dimuat…</p>
+        <p class="muted" style="margin-top:7px">
+          Statistik mengikuti data aset rilis yang disediakan GitHub API.
+        </p>
+      </div>
+    </section>
+
+    <!-- TRANSPARENCY -->
+    <section class="section container">
+      <span class="eyebrow">Transparency</span>
+      <h2 class="section-title">Informasi penting</h2>
+
+      <div class="two-grid">
+        <div class="info-card reveal">
+          <h3>🔐 Privasi dan keamanan</h3>
+          <p>iTama merupakan project yang kode sumbernya dapat diperiksa melalui repository GitHub. Namun, status open source saja bukan jaminan keamanan mutlak. Periksa izin aplikasi, kode, dan sumber APK sebelum memasang.</p>
+          <p style="margin-top:10px">Jangan memasang APK dari sumber tidak dikenal atau membagikan informasi pribadi kepada pihak yang tidak dipercaya.</p>
+        </div>
+
+        <div class="info-card reveal">
+          <h3>📱 Kompatibilitas perangkat</h3>
+          <p>iTama ditujukan untuk Android. Versi Android minimum dan dukungan perangkat harus mengacu pada konfigurasi aplikasi serta informasi rilis di repository.</p>
+          <p style="margin-top:10px">Website ini tidak menjamin kompatibilitas pada semua perangkat.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section container" id="faq">
+      <div class="faq">
+        <span class="eyebrow">Help Center</span>
+        <h2 class="section-title">Pertanyaan umum</h2>
+
+        <details><summary>Apakah iTama merupakan iOS asli?</summary><p>Bukan. iTama adalah launcher Android dengan inspirasi tampilan iPhone. iTama tidak mengubah Android menjadi sistem operasi iOS.</p></details>
+        <details><summary>Apakah iTama gratis?</summary><p>Silakan lihat ketentuan dan informasi terbaru pada repository resmi. Unduhan yang tersedia dapat diperiksa melalui halaman GitHub Releases.</p></details>
+        <details><summary>Bagaimana cara mengunduh iTama?</summary><p>Tekan tombol Download, kemudian periksa file APK yang tersedia pada halaman GitHub Releases. Pastikan file berasal dari repository resmi.</p></details>
+        <details><summary>Bagaimana cara menjadikan launcher utama?</summary><p>Jika APK berhasil dipasang dan aplikasi menyediakan fungsi launcher, buka pengaturan aplikasi Home atau Launcher di Android lalu pilih iTama jika tersedia.</p></details>
+        <details><summary>Apakah bisa digunakan di iPhone?</summary><p>Tidak. iTama merupakan project launcher Android. iPhone tidak mendukung pemasangan launcher Android sebagai pengganti Home Screen iOS.</p></details>
+        <details><summary>Apakah semua fitur preview sudah tersedia di APK?</summary><p>Belum tentu. Preview pada website merupakan ilustrasi konsep dan tidak dimaksudkan sebagai bukti bahwa seluruh interaksi sudah tersedia pada aplikasi.</p></details>
+        <details><summary>Bagaimana cara melihat pembaruan?</summary><p>Buka halaman Releases di GitHub untuk melihat versi terbaru, file yang tersedia, serta catatan perubahan dari pengembang.</p></details>
+        <details><summary>Bagaimana cara kembali ke launcher sebelumnya?</summary><p>Buka pengaturan aplikasi Home atau Launcher di Android dan pilih launcher bawaan perangkat jika ingin menggunakannya kembali.</p></details>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="container">
+      <div class="panel cta reveal">
+        <span class="eyebrow">Get iTama</span>
+        <h2>Explore iTama.</h2>
+        <p>Lihat kode sumber, informasi rilis, dan unduhan melalui repository resmi Tama-ID.</p>
+        <a class="btn btn-primary" href="https://github.com/rhmdprtma/iTama/releases/latest" id="bottomDownload">
+          Download iTama ↗
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <strong style="color:#fff;font-size:16px">iTama <span style="color:#a78bfa">by Tama-ID</span></strong>
+      <p>Free to Use. Free to Learn. Built with Purpose.</p>
+
+      <div class="footer-links">
+        <a href="https://github.com/rhmdprtma/iTama" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/rhmdprtma/iTama/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/rhmdprtma/iTama/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
+        <a href="https://github.com/rhmdprtma" target="_blank" rel="noopener noreferrer">Developer</a>
+      </div>
+
+      <p>© <span id="year"></span> Rahmad Pratama · Tama-ID</p>
+      <p style="margin-top:8px">Bukan produk Apple dan tidak berafiliasi dengan Apple Inc.</p>
+    </div>
+  </footer>
 </body>
 </html>

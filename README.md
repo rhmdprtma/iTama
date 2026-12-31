@@ -1,6 +1,20 @@
 <div align="center">
 
-# 📱 iTama
+  <img src="app/src/main/res/drawable/ic_launcher.png"
+       alt="iTama Logo"
+       width="140">
+
+  <h1>iTama</h1>
+  <h3>iPhone Experience for Android</h3>
+
+  <p>
+    Experience the elegance of iPhone on Android.
+    <br>
+    Designed by Tama-ID.
+  </p>
+
+</div>
+<div align="center">
 
 ### iPhone Experience for Android
 

@@ -42,7 +42,7 @@ Tampilannya iPhone, fungsinya tetap Android.
 
 | | |
 | --- | --- |
-| Android | 12 ke atas (API 31+) |
+| Android | 10 ke atas (API 29+) |
 | Ukuran | Ringan, satu file APK |
 | Root | Tidak perlu |
 

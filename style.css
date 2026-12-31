@@ -2803,3 +2803,16 @@ button.cc-item{border:0;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highl
   }
 }
 
+.cc-wifi{background:#fff!important;color:#111!important}
+.cc-wifi svg{fill:#0a84ff!important}
+.cc-green{background:#30d158!important}
+.cc-blue{background:#0a84ff!important}
+.cc-red{background:rgba(120,120,128,.38)!important}
+.cc-white{background:#fff!important;color:#111!important}
+.cc-wide{justify-content:flex-start!important;gap:10px;padding:0 16px!important}
+.cc-wide b{display:block;font-size:13px;line-height:1.15}
+.cc-wide small{display:block;font-size:11px;opacity:.65}
+.cc-music{grid-column:span 2!important;grid-row:span 2!important;height:113px!important;border-radius:26px!important;flex-direction:column!important;justify-content:center!important;gap:14px}
+.cc-pill{grid-row:span 2!important;height:113px!important;border-radius:999px!important;position:relative;overflow:hidden}
+.cc-focus{background:rgba(120,120,128,.38)!important;gap:8px}
+.cc-record-dot{width:20px;height:20px;border-radius:50%;background:#ff453a;display:block}

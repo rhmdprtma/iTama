@@ -1,0 +1,17 @@
+name: Cek Kompatibilitas
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "app/src/main/java/**"
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/cek_kompatibilitas.py

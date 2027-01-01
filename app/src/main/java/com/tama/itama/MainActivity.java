@@ -253,6 +253,8 @@ public class MainActivity extends Activity {
             grid.removeViewAt(0);
             if (v.getVisibility() != View.GONE) ikonTampil.add(v);
         }
+        isi.removeAllViews();
+        grid.removeAllViews();
         final LinearLayout halaman = new LinearLayout(this);
         int n = 0, jumlah = 0;
         while (n < ikonTampil.size() || jumlah == 0) {

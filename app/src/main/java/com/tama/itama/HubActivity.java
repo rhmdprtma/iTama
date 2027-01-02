@@ -14,6 +14,8 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -51,6 +53,16 @@ public class HubActivity extends Activity {
                 new int[]{Color.parseColor(a), Color.parseColor(b)});
         d.setCornerRadius(dp(radius));
         return d;
+    }
+
+    private ImageView logoIT(int ukuran) {
+        ImageView iv = new ImageView(this);
+        int id = getResources().getIdentifier(
+                "ic_launcher", "drawable", getPackageName());
+        if (id != 0) iv.setImageResource(id);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setLayoutParams(new LinearLayout.LayoutParams(dp(ukuran), dp(ukuran)));
+        return iv;
     }
 
     private String versi() {
@@ -121,29 +133,37 @@ public class HubActivity extends Activity {
     private void tampilBeranda() {
         LinearLayout kepala = new LinearLayout(this);
         kepala.setGravity(Gravity.CENTER_VERTICAL);
-        TextView logo = teks("🍎", 30, Color.WHITE, false);
-        logo.setGravity(Gravity.CENTER);
-        logo.setBackground(gradasi("#0A84FF", "#5E5CE6", 16));
-        kepala.addView(logo, new LinearLayout.LayoutParams(dp(54), dp(54)));
+        kepala.addView(logoIT(54));
 
         LinearLayout nama = new LinearLayout(this);
         nama.setOrientation(LinearLayout.VERTICAL);
         nama.setPadding(dp(14), 0, 0, 0);
         nama.addView(teks("iTama", 28, Color.WHITE, true));
-        nama.addView(teks("Halo, " + namaPengguna() + " 👋", 14,
+        nama.addView(teks("Selamat datang kembali 👋", 14,
                 Color.parseColor("#8E9BB5"), false));
         kepala.addView(nama, new LinearLayout.LayoutParams(0, -2, 1f));
 
+        // Lonceng dengan titik biru
+        FrameLayout loncengKotak = new FrameLayout(this);
         TextView lonceng = teks("🔔", 20, Color.WHITE, false);
         lonceng.setGravity(Gravity.CENTER);
         lonceng.setBackground(latar(Color.parseColor("#101736"), 999));
-        lonceng.setOnClickListener(v -> pindahTab(2));
-        kepala.addView(lonceng, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        loncengKotak.addView(lonceng,
+                new FrameLayout.LayoutParams(dp(44), dp(44)));
+        View titik = new View(this);
+        titik.setBackground(latar(Color.parseColor("#0A84FF"), 999));
+        FrameLayout.LayoutParams pt = new FrameLayout.LayoutParams(dp(10), dp(10));
+        pt.gravity = Gravity.TOP | Gravity.END;
+        titik.setLayoutParams(pt);
+        loncengKotak.addView(titik);
+        loncengKotak.setOnClickListener(v -> pindahTab(2));
+        kepala.addView(loncengKotak,
+                new LinearLayout.LayoutParams(dp(44), dp(44)));
         isi.addView(kepala);
 
-        // Banner versi, ngikut APK sendiri
+        // Banner gradien dengan iT gede miring
         LinearLayout banner = new LinearLayout(this);
-        banner.setOrientation(LinearLayout.VERTICAL);
+        banner.setGravity(Gravity.CENTER_VERTICAL);
         banner.setPadding(dp(20), dp(20), dp(20), dp(20));
         GradientDrawable g = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
@@ -155,16 +175,21 @@ public class HubActivity extends Activity {
         LinearLayout.LayoutParams pb = new LinearLayout.LayoutParams(-1, -2);
         pb.setMargins(0, dp(24), 0, 0);
         banner.setLayoutParams(pb);
-        banner.addView(teks("✦ Versi Terbaru   " + versi(), 13,
-                Color.argb(220, 255, 255, 255), false));
-        TextView judulBanner = teks("iTama " + versi(), 26, Color.WHITE, true);
-        judulBanner.setPadding(0, dp(10), 0, 0);
-        banner.addView(judulBanner);
+
+        LinearLayout kiri = new LinearLayout(this);
+        kiri.setOrientation(LinearLayout.VERTICAL);
+        TextView label = teks("✦ Versi Terbaru", 12, Color.WHITE, true);
+        label.setBackground(latar(Color.argb(70, 255, 255, 255), 999));
+        label.setPadding(dp(12), dp(6), dp(12), dp(6));
+        kiri.addView(label, new LinearLayout.LayoutParams(-2, -2));
+        TextView judulBanner = teks("iTama", 30, Color.WHITE, true);
+        judulBanner.setPadding(0, dp(14), 0, 0);
+        kiri.addView(judulBanner);
         TextView isiBanner = teks(
-                "Dynamic Island musik, notifikasi, dan rasa iPhone di HP lu bung.",
-                15, Color.argb(220, 255, 255, 255), false);
-        isiBanner.setPadding(0, dp(6), 0, dp(16));
-        banner.addView(isiBanner);
+                "Nikmati fitur terbaru, tampilan lebih cepat, dan pengalaman yang lebih personal.",
+                14, Color.argb(225, 255, 255, 255), false);
+        isiBanner.setPadding(0, dp(6), dp(10), dp(16));
+        kiri.addView(isiBanner);
         TextView tombol = teks("Lihat Detail  →", 15,
                 Color.parseColor("#1C2B5E"), true);
         tombol.setGravity(Gravity.CENTER);
@@ -172,35 +197,45 @@ public class HubActivity extends Activity {
         tombol.setPadding(dp(18), dp(10), dp(18), dp(10));
         tombol.setOnClickListener(v -> startActivity(
                 new Intent(this, AboutActivity.class)));
-        banner.addView(tombol, new LinearLayout.LayoutParams(-2, -2));
+        kiri.addView(tombol, new LinearLayout.LayoutParams(-2, -2));
+        banner.addView(kiri, new LinearLayout.LayoutParams(0, -2, 1f));
+
+        ImageView itGede = logoIT(118);
+        itGede.setRotation(-8f);
+        banner.addView(itGede);
         isi.addView(banner);
 
-        isi.addView(judulBagian("Fitur Utama"));
+        isi.addView(judulBagian("Fitur Utama", "Lihat Semua ›"));
         isi.addView(barisKartu(
-                kartu("👤", "#0A84FF", "Profil Saya", "Nama dan HP lu",
+                kartu("🪪", "#0A84FF", "Profil Saya",
+                        "Kelola data & preferensi akun Anda",
                         v -> pindahTab(1)),
-                kartu("🏝️", "#BF5AF2", "Dynamic Island", "Musik dan notifikasi",
-                        v -> bukaPengaturan())));
+                kartu("📊", "#BF5AF2", "Statistik",
+                        "Lihat ringkasan aktivitas Anda",
+                        v -> pindahTab(1))));
         isi.addView(barisKartu(
-                kartu("🖼️", "#30D158", "Wallpaper", "Biar makin mirip iPhone",
-                        v -> bukaPengaturan()),
-                kartu("🧡", "#FF9F0A", "Bantuan", "QRIS buat developer",
+                kartu("🛡️", "#30D158", "Keamanan",
+                        "Atur kata sandi & verifikasi",
+                        v -> pindahTab(2)),
+                kartu("⚙️", "#FF9F0A", "Bantuan",
+                        "Panduan & dukungan pengguna",
                         v -> startActivity(new Intent(this, AboutActivity.class)))));
 
-        isi.addView(judulBagian("Aktivitas Terbaru"));
-        isi.addView(baris("✅", "iTama " + versi() + " siap digunakan",
-                "Launcher dan island aktif", null));
-        isi.addView(baris(izinNotifikasi() ? "🔔" : "⚠️",
-                izinNotifikasi() ? "Akses notifikasi aktif"
-                        : "Akses notifikasi belum aktif",
-                izinNotifikasi() ? "Island bisa baca musik dan notifikasi"
-                        : "Ketuk buat ngidupin di Pengaturan",
+        isi.addView(judulBagian("Aktivitas Terbaru", "Semua"));
+        isi.addView(barisAktivitas("👤", "#0A84FF", "Profil diperbarui",
+                namaPengguna() + " • iTama " + versi(), v -> pindahTab(1)));
+        isi.addView(barisAktivitas(
+                izinNotifikasi() ? "🔔" : "⚠️",
+                izinNotifikasi() ? "#30D158" : "#FF9F0A",
+                izinNotifikasi() ? "Notifikasi aktif" : "Notifikasi belum aktif",
+                izinNotifikasi() ? "Island bisa baca musik & notifikasi"
+                        : "Ketuk buat ngidupin",
                 v -> pindahTab(2)));
-        isi.addView(baris(izinOverlay() ? "🏝️" : "⚠️",
-                izinOverlay() ? "Dynamic Island boleh melayang"
-                        : "Island belum boleh melayang",
-                izinOverlay() ? "Izin tampil di atas aplikasi lain aktif"
-                        : "Ketuk buat ngidupin di Pengaturan",
+        isi.addView(barisAktivitas(
+                izinOverlay() ? "🏝️" : "⚠️",
+                izinOverlay() ? "#BF5AF2" : "#FF9F0A",
+                izinOverlay() ? "Dynamic Island siap" : "Island belum boleh melayang",
+                izinOverlay() ? "Siap digunakan" : "Ketuk buat ngizinin",
                 v -> pindahTab(2)));
     }
 
@@ -217,23 +252,17 @@ public class HubActivity extends Activity {
         kartuProfil.setGravity(Gravity.CENTER_HORIZONTAL);
         kartuProfil.setBackground(gradasi("#1C2B5E", "#5E5CE6", 24));
         kartuProfil.setPadding(dp(20), dp(28), dp(20), dp(28));
-
-        String nama = namaPengguna();
-        TextView avatar = teks(nama.isEmpty() ? "?" :
-                nama.substring(0, 1).toUpperCase(), 34, Color.WHITE, true);
-        avatar.setGravity(Gravity.CENTER);
-        avatar.setBackground(latar(Color.argb(60, 255, 255, 255), 999));
-        kartuProfil.addView(avatar, new LinearLayout.LayoutParams(dp(84), dp(84)));
-        TextView namaBesar = teks(nama, 24, Color.WHITE, true);
+        kartuProfil.addView(logoIT(84));
+        TextView namaBesar = teks(namaPengguna(), 24, Color.WHITE, true);
         namaBesar.setPadding(0, dp(14), 0, 0);
         kartuProfil.addView(namaBesar);
         kartuProfil.addView(teks("Pengguna iTama " + versi(), 14,
                 Color.argb(210, 255, 255, 255), false));
         isi.addView(kartuProfil);
 
-        isi.addView(judulBagian("Ganti Nama"));
+        isi.addView(judulBagian("Ganti Nama", null));
         EditText kotakNama = new EditText(this);
-        kotakNama.setText(nama);
+        kotakNama.setText(namaPengguna());
         kotakNama.setHint("Nama lu");
         kotakNama.setHintTextColor(Color.parseColor("#5A6B8C"));
         kotakNama.setTextColor(Color.WHITE);
@@ -264,7 +293,7 @@ public class HubActivity extends Activity {
         });
         isi.addView(simpanNama);
 
-        isi.addView(judulBagian("HP Lu"));
+        isi.addView(judulBagian("Statistik", null));
         isi.addView(baris("📱", Build.MANUFACTURER + " " + Build.MODEL,
                 "Android " + Build.VERSION.RELEASE, null));
         isi.addView(baris("🍎", "iTama " + versi(),
@@ -286,7 +315,7 @@ public class HubActivity extends Activity {
         sub.setPadding(0, dp(6), 0, dp(24));
         isi.addView(sub);
 
-        isi.addView(judulBagian("Izin"));
+        isi.addView(judulBagian("Keamanan & Izin", null));
         isi.addView(baris(izinOverlay() ? "✅" : "🏝️",
                 "Tampil di Atas Aplikasi Lain",
                 izinOverlay() ? "Sudah diizinkan" : "Ketuk buat ngizinin island",
@@ -314,7 +343,7 @@ public class HubActivity extends Activity {
                     }
                 }));
 
-        isi.addView(judulBagian("iTama"));
+        isi.addView(judulBagian("iTama", null));
         isi.addView(baris("⚙️", "Pengaturan Launcher",
                 "Wallpaper, island, dan lainnya", v -> bukaPengaturan()));
         isi.addView(baris("🏠", "Layar Utama",
@@ -323,7 +352,7 @@ public class HubActivity extends Activity {
         isi.addView(baris("👤", "Profil Saya",
                 namaPengguna(), v -> pindahTab(1)));
 
-        isi.addView(judulBagian("Tentang"));
+        isi.addView(judulBagian("Tentang", null));
         isi.addView(baris("🍎", "iTama " + versi(),
                 "Ketuk buat lihat detail dan QRIS", v -> startActivity(
                         new Intent(this, AboutActivity.class))));
@@ -340,10 +369,16 @@ public class HubActivity extends Activity {
         startActivity(new Intent(this, SettingsActivity.class));
     }
 
-    private TextView judulBagian(String s) {
-        TextView t = teks(s, 20, Color.WHITE, true);
-        t.setPadding(0, dp(28), 0, dp(14));
-        return t;
+    private LinearLayout judulBagian(String s, String kanan) {
+        LinearLayout baris = new LinearLayout(this);
+        baris.setGravity(Gravity.CENTER_VERTICAL);
+        baris.setPadding(0, dp(28), 0, dp(14));
+        baris.addView(teks(s, 20, Color.WHITE, true),
+                new LinearLayout.LayoutParams(0, -2, 1f));
+        if (kanan != null) {
+            baris.addView(teks(kanan, 14, Color.parseColor("#0A84FF"), false));
+        }
+        return baris;
     }
 
     private LinearLayout barisKartu(View kiri, View kanan) {
@@ -364,10 +399,17 @@ public class HubActivity extends Activity {
         k.setBackground(latar(Color.parseColor("#101736"), 20));
         k.setPadding(dp(16), dp(16), dp(16), dp(16));
         k.setOnClickListener(aksi);
+
+        LinearLayout atas = new LinearLayout(this);
+        atas.setGravity(Gravity.CENTER_VERTICAL);
         TextView kotak = teks(ikon, 20, Color.WHITE, false);
         kotak.setGravity(Gravity.CENTER);
         kotak.setBackground(latar(Color.parseColor(warna), 12));
-        k.addView(kotak, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        atas.addView(kotak, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        atas.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+        atas.addView(teks("›", 22, Color.parseColor("#3D4E73"), false));
+        k.addView(atas);
+
         TextView j = teks(judul, 16, Color.WHITE, true);
         j.setPadding(0, dp(12), 0, 0);
         k.addView(j);
@@ -375,6 +417,31 @@ public class HubActivity extends Activity {
         ket.setPadding(0, dp(4), 0, 0);
         k.addView(ket);
         return k;
+    }
+
+    private LinearLayout barisAktivitas(String ikon, String warna, String judul,
+                                        String keterangan,
+                                        View.OnClickListener aksi) {
+        LinearLayout baris = new LinearLayout(this);
+        baris.setGravity(Gravity.CENTER_VERTICAL);
+        baris.setBackground(latar(Color.parseColor("#101736"), 18));
+        baris.setPadding(dp(16), dp(14), dp(16), dp(14));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.setMargins(0, 0, 0, dp(10));
+        baris.setLayoutParams(p);
+        baris.setOnClickListener(aksi);
+        TextView kotak = teks(ikon, 18, Color.WHITE, false);
+        kotak.setGravity(Gravity.CENTER);
+        kotak.setBackground(latar(Color.parseColor(warna), 12));
+        baris.addView(kotak, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        LinearLayout nama = new LinearLayout(this);
+        nama.setOrientation(LinearLayout.VERTICAL);
+        nama.setPadding(dp(14), 0, 0, 0);
+        nama.addView(teks(judul, 15, Color.WHITE, true));
+        nama.addView(teks(keterangan, 13, Color.parseColor("#8E9BB5"), false));
+        baris.addView(nama, new LinearLayout.LayoutParams(0, -2, 1f));
+        baris.addView(teks("›", 22, Color.parseColor("#3D4E73"), false));
+        return baris;
     }
 
     private LinearLayout baris(String ikon, String judul,

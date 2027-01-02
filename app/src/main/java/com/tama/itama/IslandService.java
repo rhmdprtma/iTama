@@ -47,10 +47,19 @@ public class IslandService extends Service {
             bangunIsland();
             daftarPenerimaBaterai();
         }
-        // Notifikasi masuk dari NotifService
-        if (intent != null
-                && "com.tama.itama.NOTIF_MASUK".equals(intent.getAction())) {
-            tampilNotifikasi();
+        if (intent != null && intent.getAction() != null) {
+            switch (intent.getAction()) {
+                case "com.tama.itama.NOTIF_MASUK":
+                    tampilNotifikasi();
+                    break;
+                case "com.tama.itama.MUSIK":
+                    tampilMusik();
+                    break;
+                case "com.tama.itama.MUSIK_BERHENTI":
+                    handler.removeCallbacks(susutNanti);
+                    ubahKeadaan(0);
+                    break;
+            }
         }
         return START_STICKY;
     }
@@ -126,13 +135,10 @@ public class IslandService extends Service {
                     long lama = System.currentTimeMillis() - awalWaktu;
                     handler.removeCallbacks(susutNanti);
                     if (sudahGeser) {
-                        // geser ke atas: nyusut, kayak iOS
                         ubahKeadaan(0);
                     } else if (lama >= 450) {
-                        // tekan lama: makin gede
                         ubahKeadaan(2);
                     } else {
-                        // ketuk: kecil ke melebar, melebar ke kecil
                         ubahKeadaan(keadaan == 0 ? 1 : 0);
                     }
                     return true;
@@ -144,18 +150,43 @@ public class IslandService extends Service {
 
     private void ubahKeadaan(int baru) {
         keadaan = baru;
-        int lebar = baru == 0 ? dp(126) : baru == 1 ? dp(320) : dp(340);
+        int lebar = baru == 0 ? lebarKecil() : baru == 1 ? dp(320) : dp(340);
         int tinggi = baru == 0 ? dp(36) : baru == 1 ? dp(92) : dp(150);
         animasiUkuran(lebar, tinggi);
         if (baru == 0) {
             tampilKecil();
         } else if (baru == 1) {
             island.setTextSize(17);
-            island.setText("iTama\n" + jam() + "  •  " + baterai());
+            if (NotifService.adaMusik) {
+                island.setText("♪ " + NotifService.lagu
+                        + "\n" + NotifService.artis);
+            } else {
+                island.setText("iTama\n" + jam() + "  •  " + baterai());
+            }
         } else {
             island.setTextSize(16);
-            island.setText("iTama\n" + jam() + "  •  " + baterai()
-                    + "\nGeser ke atas buat nyusut");
+            if (NotifService.adaMusik) {
+                island.setText("♪ " + NotifService.lagu
+                        + "\n" + NotifService.artis
+                        + "\n" + jam() + "  •  " + baterai());
+            } else {
+                island.setText("iTama\n" + jam() + "  •  " + baterai()
+                        + "\nGeser ke atas buat nyusut");
+            }
+        }
+    }
+
+    private int lebarKecil() {
+        return NotifService.adaMusik ? dp(210) : dp(126);
+    }
+
+    // Musik jalan/ganti lagu
+    private void tampilMusik() {
+        if (keadaan == 0) {
+            animasiUkuran(lebarKecil(), dp(36));
+            tampilKecil();
+        } else {
+            ubahKeadaan(keadaan);
         }
     }
 
@@ -181,7 +212,13 @@ public class IslandService extends Service {
 
     private void tampilKecil() {
         island.setTextSize(13);
-        island.setText("●  " + jam());
+        if (NotifService.adaMusik) {
+            island.setMaxLines(1);
+            island.setText("♪  " + NotifService.lagu);
+        } else {
+            island.setMaxLines(3);
+            island.setText("●  " + jam());
+        }
     }
 
     private void animasiUkuran(final int lebarAkhir, final int tinggiAkhir) {
@@ -209,7 +246,6 @@ public class IslandService extends Service {
             @Override
             public void onReceive(Context context, Intent intent) {
                 if (Intent.ACTION_POWER_CONNECTED.equals(intent.getAction())) {
-                    // colok charger: melebar sendiri, kayak iOS
                     handler.removeCallbacks(susutNanti);
                     keadaan = 1;
                     animasiUkuran(dp(320), dp(92));

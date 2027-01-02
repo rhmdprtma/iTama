@@ -1955,8 +1955,8 @@ private void menuHapus(String nama, android.view.View kotak) {
 
     private void aturPin(boolean konfirmasi) {
         EditText isi = new EditText(this);
-        isi.setInputType(InputType.TYPE_CLASS_NUMBER
-                | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        isi.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+                | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         isi.setHint("6 angka");
         new AlertDialog.Builder(this)
                 .setTitle(konfirmasi ? "Masukkan Lagi Kode Sandi"

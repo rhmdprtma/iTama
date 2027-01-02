@@ -831,6 +831,9 @@ private void menuHapus(String nama, android.view.View kotak) {
             case "Pengaturan":
                 startActivity(new Intent(this, SettingsActivity.class));
                 break;
+            case "iTama":
+                startActivity(new Intent(this, HubActivity.class));
+                break;
             case "Kamera":
                 startActivity(new Intent(this, CameraActivity.class));
                 break;

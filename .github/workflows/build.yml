@@ -96,14 +96,17 @@ jobs:
             Java 17.
 
             Baru di versi ini:
-            - Face ID & Kode Sandi di Pengaturan. Buat
-              kode sandi 6 angka, lalu atur Face ID.
-            - Minimum Android naik ke 12 (API 31).
-              Android 10 dan 11 tidak lagi didukung.
+            - Tombol lonceng di Hub sekarang isinya
+              pengumuman dari pembuat.
+            - Hub dibenerin: kartu Keamanan, Statistik,
+              dan Bantuan sekarang nyambung sama isinya.
+            - Kartu Statistik langsung scroll ke bagian
+              statistik.
+            - Ketikan ganti nama nggak ilang lagi pas
+              pindah aplikasi.
 
-            Catatan: pengguna versi sebelum v1.3.0 perlu
-            uninstall dulu sekali saja. Pengguna v1.3.0
-            ke atas bisa langsung update ditimpa.
+            Gimana guys, aplikasi ada kendala nggak?
+            Ada tanggapan lain soal iTama? Kabarin ya!
           files: iTama-v${{ steps.versi.outputs.versi }}.apk
           fail_on_unmatched_files: true
           make_latest: true

@@ -141,36 +141,130 @@ public class MainActivity extends Activity {
     private TextView pulau;
     private int halamanPustaka;
 
-    private View buatPustaka() {
+        private View buatPustaka() {
         final android.content.pm.PackageManager pm = getPackageManager();
-        List<ResolveInfo> urut = new ArrayList<>(semuaApps);
-        java.util.Collections.sort(urut, new ResolveInfo.DisplayNameComparator(pm));
+
+        // Kelompokkan aplikasi berdasarkan nama paketnya
+        String[][] aturan = {
+                {"Sosial", "whatsapp|instagram|facebook|twitter|telegram|tiktok|messenger|threads|snapchat|discord|line"},
+                {"Hiburan", "youtube|spotify|netflix|music|video|game|twitch|disney|prime"},
+                {"Produktivitas", "docs|drive|gmail|outlook|calendar|notes|office|word|excel|notion|zoom|meet"},
+                {"Belanja & Uang", "shopee|tokopedia|bank|dana|ovo|gopay|wallet|pay|shop"},
+                {"Foto & Kamera", "camera|photos|gallery|picsart|canva|lightroom"},
+                {"Utilitas", "settings|files|calculator|clock|weather|maps|chrome|browser"}
+        };
+        java.util.LinkedHashMap<String, List<ResolveInfo>> kelompok =
+                new java.util.LinkedHashMap<>();
+        for (String[] a : aturan) kelompok.put(a[0], new ArrayList<>());
+        kelompok.put("Lainnya", new ArrayList<>());
+
+        for (ResolveInfo app : semuaApps) {
+            String paket = app.activityInfo.packageName.toLowerCase();
+            boolean masuk = false;
+            for (String[] a : aturan) {
+                if (paket.matches(".*(" + a[1] + ").*")) {
+                    kelompok.get(a[0]).add(app);
+                    masuk = true;
+                    break;
+                }
+            }
+            if (!masuk) kelompok.get("Lainnya").add(app);
+        }
+
         LinearLayout daftar = new LinearLayout(this);
         daftar.setOrientation(LinearLayout.VERTICAL);
-        daftar.setPadding(dp(24), dp(52), dp(24), dp(200));
+        daftar.setPadding(dp(20), dp(52), dp(20), dp(200));
+
         TextView judul = new TextView(this);
         judul.setText("Pustaka App");
         judul.setTextColor(Color.WHITE);
         judul.setTextSize(28);
         judul.setTypeface(Typeface.DEFAULT_BOLD);
         daftar.addView(judul);
-        for (ResolveInfo app : urut) {
-            final String paket = app.activityInfo.packageName;
-            LinearLayout baris = new LinearLayout(this);
-            baris.setGravity(Gravity.CENTER_VERTICAL);
-            baris.setPadding(0, dp(8), 0, dp(8));
-            ImageView ikon = new ImageView(this);
-            ikon.setImageDrawable(new IkonIOS(app.loadIcon(pm)));
-            baris.addView(ikon, new LinearLayout.LayoutParams(dp(44), dp(44)));
+
+        android.widget.GridLayout grid = new android.widget.GridLayout(this);
+        grid.setColumnCount(2);
+        LinearLayout.LayoutParams gridP = new LinearLayout.LayoutParams(-1, -2);
+        gridP.topMargin = dp(18);
+        daftar.addView(grid, gridP);
+
+        for (java.util.Map.Entry<String, List<ResolveInfo>> e
+                : kelompok.entrySet()) {
+            final List<ResolveInfo> isiKategori = e.getValue();
+            if (isiKategori.isEmpty()) continue;
+            final String namaKategori = e.getKey();
+
+            LinearLayout kotak = new LinearLayout(this);
+            kotak.setOrientation(LinearLayout.VERTICAL);
+            kotak.setPadding(dp(14), dp(12), dp(14), dp(12));
+            android.graphics.drawable.GradientDrawable latarKotak =
+                    new android.graphics.drawable.GradientDrawable();
+            latarKotak.setCornerRadius(dp(24));
+            latarKotak.setColor(Color.argb(55, 255, 255, 255));
+            kotak.setBackground(latarKotak);
+
             TextView nama = new TextView(this);
-            nama.setText(app.loadLabel(pm));
-            nama.setTextColor(Color.WHITE);
-            nama.setTextSize(16);
-            nama.setPadding(dp(14), 0, 0, 0);
-            baris.addView(nama);
-            baris.setOnClickListener(v -> bukaPaket(paket));
-            daftar.addView(baris);
+            nama.setText(namaKategori.toUpperCase());
+            nama.setTextColor(Color.argb(220, 255, 255, 255));
+            nama.setTextSize(12);
+            nama.setTypeface(Typeface.DEFAULT_BOLD);
+            nama.setPadding(dp(4), 0, 0, dp(10));
+            kotak.addView(nama);
+
+            // 4 ikon kecil, 2x2
+            for (int barisKe = 0; barisKe < 2; barisKe++) {
+                LinearLayout barisIkon = new LinearLayout(this);
+                for (int kolomKe = 0; kolomKe < 2; kolomKe++) {
+                    int idx = barisKe * 2 + kolomKe;
+                    if (idx < isiKategori.size()) {
+                        ResolveInfo app = isiKategori.get(idx);
+                        final String paket = app.activityInfo.packageName;
+                        ImageView ikon = new ImageView(this);
+                        ikon.setImageDrawable(new IkonIOS(app.loadIcon(pm)));
+                        LinearLayout.LayoutParams ikonP =
+                                new LinearLayout.LayoutParams(dp(52), dp(52));
+                        ikonP.setMargins(dp(4), dp(4), dp(4), dp(4));
+                        ikon.setLayoutParams(ikonP);
+                        ikon.setOnClickListener(v -> bukaPaket(paket));
+                        barisIkon.addView(ikon);
+                    } else {
+                        barisIkon.addView(new View(this),
+                                new LinearLayout.LayoutParams(dp(60), dp(60)));
+                    }
+                }
+                kotak.addView(barisIkon);
+            }
+
+            // Pencet kotaknya: lihat semua isi kategori
+            kotak.setOnClickListener(v -> {
+                String[] namaApp = new String[isiKategori.size()];
+                for (int i = 0; i < isiKategori.size(); i++) {
+                    namaApp[i] = isiKategori.get(i).loadLabel(pm).toString();
+                }
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle(namaKategori)
+                        .setItems(namaApp, (d, i) -> bukaPaket(
+                                isiKategori.get(i).activityInfo.packageName))
+                        .show();
+            });
+
+            android.widget.GridLayout.LayoutParams gp =
+                    new android.widget.GridLayout.LayoutParams(
+                            android.widget.GridLayout.spec(
+                                    android.widget.GridLayout.UNDEFINED, 1f),
+                            android.widget.GridLayout.spec(
+                                    android.widget.GridLayout.UNDEFINED, 1f));
+            gp.width = 0;
+            gp.setMargins(dp(6), dp(6), dp(6), dp(6));
+            grid.addView(kotak, gp);
         }
+
+        ScrollView gulir = new ScrollView(this);
+        gulir.setVerticalScrollBarEnabled(false);
+        gulir.addView(daftar);
+        return gulir;
+    }
+    
         ScrollView gulir = new ScrollView(this);
         gulir.addView(daftar);
         return gulir;

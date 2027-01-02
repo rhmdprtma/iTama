@@ -3037,3 +3037,25 @@ button.cc-item{border:0;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highl
 @media (prefers-reduced-motion: reduce) {
   .preview-section .phone { transition: none !important; }
 }
+
+/* VIDEO DEMO */
+.demo-section {
+  padding: 70px 0 10px;
+  text-align: center;
+}
+.demo-phone {
+  width: min(280px, calc(100vw - 72px));
+  margin: 32px auto 0;
+  border: 7px solid #11131b;
+  border-radius: 43px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 26px 72px rgba(0,0,0,.58), 0 0 0 1px rgba(255,255,255,.17);
+}
+.demo-phone video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 590 / 1280;
+  object-fit: cover;
+  background: #000;
+}

@@ -74,6 +74,11 @@ public class MainActivity extends Activity {
     private LinearLayout daftarFolder;
     private TextView judulFolder;
     private TextView ikonKunci;
+    private boolean faceBerhasil = false;
+    private boolean sedangScan = false;
+    private LinearLayout panelPin;
+    private TextView titikPin;
+    private String pinKetik = "";
     private TextView tombolSelesai;
     private List<View> semuaIkon = new ArrayList<>();
     private List<ResolveInfo> semuaApps = new ArrayList<>();

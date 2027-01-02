@@ -1,6 +1,8 @@
 package com.tama.itama;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.Typeface;
@@ -13,6 +15,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+
+import java.io.InputStream;
 
 public class AboutActivity extends Activity {
 
@@ -89,6 +93,41 @@ public class AboutActivity extends Activity {
         kolom.addView(teks("github.com/rhmdprtma/iTama", 13f, "#9FB0E8", false, 14));
         kolom.addView(teks("Android 10 ke atas · Java 17", 13f, "#9FB0E8", false, 8));
         kolom.addView(teks("Bukan produk Apple dan tidak berafiliasi dengan Apple Inc.", 12f, "#7E90CC", false, 28));
+
+        // ---------- Semangati Developer / QRIS ----------
+        kolom.addView(teks("Semangati Developer ☕", 22f, "#FFFFFF", true, 90));
+        kolom.addView(teks(
+                "iTama ini gua bikin sendirian, gratis, tanpa iklan, "
+                        + "tanpa ngumpulin data lu.\n\n"
+                        + "Kalo tampilan iPhone ini bikin HP lu berasa baru lagi, "
+                        + "traktir gua kopi lewat QRIS di bawah ya bung. "
+                        + "Berapa pun itu berarti banget, biar iTama terus gua update "
+                        + "dan makin mirip iPhone beneran.\n\n"
+                        + "Makasih udah pakai iTama ❤️",
+                15f, "#E8ECFF", false, 14));
+
+        try {
+            InputStream masuk = getAssets().open("qris.png");
+            Bitmap gambarQris = BitmapFactory.decodeStream(masuk);
+            masuk.close();
+
+            ImageView qris = new ImageView(this);
+            qris.setImageBitmap(gambarQris);
+            qris.setAdjustViewBounds(true);
+            qris.setPadding(36, 36, 36, 36);
+            GradientDrawable kartuQris = new GradientDrawable();
+            kartuQris.setCornerRadius(48f);
+            kartuQris.setColor(Color.WHITE);
+            qris.setBackground(kartuQris);
+            LinearLayout.LayoutParams lpQris = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            lpQris.topMargin = 44;
+            qris.setLayoutParams(lpQris);
+            kolom.addView(qris);
+        } catch (Exception e) {
+            kolom.addView(teks("QRIS belum tersedia", 14f, "#C9D4FF", false, 30));
+        }
 
         TextView kembali = new TextView(this);
         kembali.setText("Kembali");

@@ -21,11 +21,22 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
 public class HubActivity extends Activity {
 
     private LinearLayout isi;
     private LinearLayout bar;
-    private int tabAktif = 0; // 0 Beranda, 1 Profil, 2 Pengaturan
+    private ScrollView gulir;
+    private int tabAktif = 0; // 0 Beranda, 1 Profil, 2 Pengaturan, 3 Pembaruan
+    private boolean keStatistik = false;
+    private boolean pengumumanBaru = false;
+    private String pengumumanTerakhir = null;
+    private static final String URL_PENGUMUMAN =
+            "https://raw.githubusercontent.com/rhmdprtma/iTama/main/pengumuman.txt";
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
@@ -101,7 +112,7 @@ public class HubActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.parseColor("#050A1F"));
 
-        ScrollView gulir = new ScrollView(this);
+        gulir = new ScrollView(this);
         isi = new LinearLayout(this);
         isi.setOrientation(LinearLayout.VERTICAL);
         isi.setPadding(dp(20), dp(56), dp(20), dp(24));
@@ -112,12 +123,14 @@ public class HubActivity extends Activity {
         root.addView(bar);
         setContentView(root);
         pindahTab(0);
+        cekPengumuman();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (isi != null) pindahTab(tabAktif);
+        // Tab Profil jangan dibangun ulang, biar ketikan ganti nama nggak ilang.
+        if (isi != null && tabAktif != 1) pindahTab(tabAktif);
     }
 
     private void pindahTab(int tab) {
@@ -125,8 +138,10 @@ public class HubActivity extends Activity {
         isi.removeAllViews();
         if (tab == 0) tampilBeranda();
         else if (tab == 1) tampilProfil();
-        else tampilPengaturan();
+        else if (tab == 2) tampilPengaturan();
+        else tampilPembaruan();
         gambarBar();
+        if (!keStatistik) gulir.scrollTo(0, 0);
     }
 
     // ---------- BERANDA ----------
@@ -143,20 +158,31 @@ public class HubActivity extends Activity {
                 Color.parseColor("#8E9BB5"), false));
         kepala.addView(nama, new LinearLayout.LayoutParams(0, -2, 1f));
 
-        // Lonceng dengan titik biru
+        // Lonceng: titik biru nyala kalo ada pengumuman baru
         FrameLayout loncengKotak = new FrameLayout(this);
         TextView lonceng = teks("🔔", 20, Color.WHITE, false);
         lonceng.setGravity(Gravity.CENTER);
         lonceng.setBackground(latar(Color.parseColor("#101736"), 999));
         loncengKotak.addView(lonceng,
                 new FrameLayout.LayoutParams(dp(44), dp(44)));
-        View titik = new View(this);
-        titik.setBackground(latar(Color.parseColor("#0A84FF"), 999));
-        FrameLayout.LayoutParams pt = new FrameLayout.LayoutParams(dp(10), dp(10));
-        pt.gravity = Gravity.TOP | Gravity.END;
-        titik.setLayoutParams(pt);
-        loncengKotak.addView(titik);
-        loncengKotak.setOnClickListener(v -> pindahTab(2));
+        if (pengumumanBaru) {
+            View titik = new View(this);
+            titik.setBackground(latar(Color.parseColor("#0A84FF"), 999));
+            FrameLayout.LayoutParams pt =
+                    new FrameLayout.LayoutParams(dp(10), dp(10));
+            pt.gravity = Gravity.TOP | Gravity.END;
+            titik.setLayoutParams(pt);
+            loncengKotak.addView(titik);
+        }
+        loncengKotak.setOnClickListener(v -> {
+            pengumumanBaru = false;
+            if (pengumumanTerakhir != null) {
+                simpan().edit()
+                        .putString("pengumuman_dilihat", pengumumanTerakhir)
+                        .apply();
+            }
+            pindahTab(3);
+        });
         kepala.addView(loncengKotak,
                 new LinearLayout.LayoutParams(dp(44), dp(44)));
         isi.addView(kepala);
@@ -178,7 +204,7 @@ public class HubActivity extends Activity {
 
         LinearLayout kiri = new LinearLayout(this);
         kiri.setOrientation(LinearLayout.VERTICAL);
-        TextView label = teks("✦ Versi Terbaru", 12, Color.WHITE, true);
+        TextView label = teks("✦ iTama " + versi(), 12, Color.WHITE, true);
         label.setBackground(latar(Color.argb(70, 255, 255, 255), 999));
         label.setPadding(dp(12), dp(6), dp(12), dp(6));
         kiri.addView(label, new LinearLayout.LayoutParams(-2, -2));
@@ -205,25 +231,28 @@ public class HubActivity extends Activity {
         banner.addView(itGede);
         isi.addView(banner);
 
-        isi.addView(judulBagian("Fitur Utama", "Lihat Semua ›"));
+        isi.addView(judulBagian("Fitur Utama", null));
         isi.addView(barisKartu(
                 kartu("🪪", "#0A84FF", "Profil Saya",
                         "Kelola data & preferensi akun Anda",
                         v -> pindahTab(1)),
                 kartu("📊", "#BF5AF2", "Statistik",
-                        "Lihat ringkasan aktivitas Anda",
-                        v -> pindahTab(1))));
+                        "Perangkat, versi & status izin",
+                        v -> {
+                            keStatistik = true;
+                            pindahTab(1);
+                        })));
         isi.addView(barisKartu(
                 kartu("🛡️", "#30D158", "Keamanan",
                         "Atur izin & akses aplikasi",
                         v -> pindahTab(2)),
-                kartu("⚙️", "#FF9F0A", "Bantuan",
-                        "Panduan & dukungan pengguna",
+                kartu("❓", "#FF9F0A", "Bantuan",
+                        "Detail aplikasi & dukungan",
                         v -> startActivity(new Intent(this, AboutActivity.class)))));
 
-        isi.addView(judulBagian("Aktivitas Terbaru", "Semua"));
-        isi.addView(barisAktivitas("👤", "#0A84FF", "Profil diperbarui",
-                namaPengguna() + " • iTama " + versi(), v -> pindahTab(1)));
+        isi.addView(judulBagian("Status iTama", null));
+        isi.addView(barisAktivitas("👤", "#0A84FF", namaPengguna(),
+                "Pengguna iTama " + versi(), v -> pindahTab(1)));
         isi.addView(barisAktivitas(
                 izinNotifikasi() ? "🔔" : "⚠️",
                 izinNotifikasi() ? "#30D158" : "#FF9F0A",
@@ -305,6 +334,101 @@ public class HubActivity extends Activity {
                 izinNotifikasi() ? "Akses notifikasi aktif"
                         : "Akses notifikasi belum aktif",
                 v -> pindahTab(2)));
+
+        if (keStatistik) {
+            keStatistik = false;
+            gulir.post(() -> gulir.fullScroll(View.FOCUS_DOWN));
+        }
+    }
+
+    // ---------- PEMBARUAN & PENGUMUMAN ----------
+    private void cekPengumuman() {
+        new Thread(() -> {
+            String hasil = ambilPengumuman();
+            if (hasil == null) return;
+            pengumumanTerakhir = hasil;
+            String sudahDilihat =
+                    simpan().getString("pengumuman_dilihat", "");
+            if (!hasil.equals(sudahDilihat)) {
+                pengumumanBaru = true;
+                runOnUiThread(() -> {
+                    if (tabAktif == 0) pindahTab(0);
+                });
+            }
+        }).start();
+    }
+
+    private String ambilPengumuman() {
+        try {
+            HttpURLConnection c = (HttpURLConnection)
+                    new URL(URL_PENGUMUMAN).openConnection();
+            c.setConnectTimeout(5000);
+            c.setReadTimeout(5000);
+            BufferedReader r = new BufferedReader(
+                    new InputStreamReader(c.getInputStream(), "UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            String barisTeks;
+            while ((barisTeks = r.readLine()) != null) {
+                sb.append(barisTeks).append("\n");
+            }
+            r.close();
+            return sb.toString().trim();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void tampilPembaruan() {
+        isi.addView(teks("Pembaruan", 32, Color.WHITE, true));
+        TextView sub = teks("Pengumuman dari pembuat iTama", 15,
+                Color.parseColor("#8E9BB5"), false);
+        sub.setPadding(0, dp(6), 0, dp(24));
+        isi.addView(sub);
+
+        isi.addView(baris("🍎", "iTama " + versi(),
+                "Versi yang lagi terpasang di HP lu", null));
+        isi.addView(judulBagian("Pengumuman", null));
+        LinearLayout tempat = new LinearLayout(this);
+        tempat.setOrientation(LinearLayout.VERTICAL);
+        tempat.addView(baris("⏳", "Lagi ngambil pengumuman...",
+                "Sebentar ya bung", null));
+        isi.addView(tempat);
+
+        new Thread(() -> {
+            String hasil = ambilPengumuman();
+            runOnUiThread(() -> {
+                if (tabAktif != 3) return;
+                tempat.removeAllViews();
+                if (hasil == null || hasil.isEmpty()) {
+                    tempat.addView(baris("📭", "Belum bisa ngambil pengumuman",
+                            "Cek koneksi internet lu bung", null));
+                    return;
+                }
+                pengumumanTerakhir = hasil;
+                simpan().edit()
+                        .putString("pengumuman_dilihat", hasil).apply();
+                for (String blok : hasil.split("\n\\s*\n")) {
+                    String judul = "", isiPesan = "", tanggal = "";
+                    for (String l : blok.split("\n")) {
+                        if (l.startsWith("judul:"))
+                            judul = l.substring(6).trim();
+                        else if (l.startsWith("isi:"))
+                            isiPesan = l.substring(4).trim();
+                        else if (l.startsWith("tanggal:"))
+                            tanggal = l.substring(8).trim();
+                    }
+                    if (!judul.isEmpty()) {
+                        tempat.addView(baris("📣", judul,
+                                isiPesan + (tanggal.isEmpty()
+                                        ? "" : "\n" + tanggal), null));
+                    }
+                }
+            });
+        }).start();
+
+        isi.addView(judulBagian("Lainnya", null));
+        isi.addView(baris("⬅️", "Balik ke Beranda",
+                "Kembali ke halaman utama Hub", v -> pindahTab(0)));
     }
 
     // ---------- PENGATURAN ----------

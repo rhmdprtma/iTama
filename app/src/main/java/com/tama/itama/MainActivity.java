@@ -1237,109 +1237,235 @@ private void menuHapus(String nama, android.view.View kotak) {
     private TextView buatTombolBantu() {
         TextView tombol = new TextView(this);
         tombol.setText("◎");
-        tombol.setTextColor(Color.WHITE);
+        tombol.setTextColor(Color.argb(200, 255, 255, 255));
         tombol.setTextSize(30);
         tombol.setGravity(Gravity.CENTER);
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(Color.argb(150, 30, 30, 40));
-        bg.setStroke(dp(1), Color.argb(160, 255, 255, 255));
+        bg.setColor(Color.argb(110, 90, 90, 95));
+        bg.setStroke(dp(1), Color.argb(70, 255, 255, 255));
         tombol.setBackground(bg);
         tombol.setElevation(dp(10));
-
-        FrameLayout.LayoutParams p =
-                new FrameLayout.LayoutParams(dp(58), dp(58));
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(56), dp(56));
         p.gravity = Gravity.CENTER_VERTICAL | Gravity.END;
-        p.setMargins(0, 0, dp(10), 0);
+        p.setMargins(0, 0, dp(8), 0);
         tombol.setLayoutParams(p);
-
         tombol.setOnTouchListener(new View.OnTouchListener() {
             private float awalX, awalY, tombolX, tombolY;
             private boolean bergerak;
-
             @Override
             public boolean onTouch(View v, MotionEvent event) {
                 switch (event.getAction()) {
                     case MotionEvent.ACTION_DOWN:
-                        awalX = event.getRawX();
-                        awalY = event.getRawY();
-                        tombolX = v.getX();
-                        tombolY = v.getY();
+                        awalX = event.getRawX(); awalY = event.getRawY();
+                        tombolX = v.getX(); tombolY = v.getY();
                         bergerak = false;
+                        bg.setColor(Color.argb(220, 40, 40, 42));
+                        tombol.setTextColor(Color.WHITE);
+                        tombol.setTextSize(40);
                         return true;
                     case MotionEvent.ACTION_MOVE:
                         float dx = event.getRawX() - awalX;
                         float dy = event.getRawY() - awalY;
-                        if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) {
-                            bergerak = true;
-                        }
-                        v.setX(tombolX + dx);
-                        v.setY(tombolY + dy);
+                        if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) bergerak = true;
+                        v.setX(tombolX + dx); v.setY(tombolY + dy);
                         return true;
                     case MotionEvent.ACTION_UP:
-                        if (!bergerak) {
-                            tampilPanelBantu();
-                        }
+                        bg.setColor(Color.argb(110, 90, 90, 95));
+                        tombol.setTextColor(Color.argb(200, 255, 255, 255));
+                        tombol.setTextSize(30);
+                        View induk = (View) v.getParent();
+                        float kanan = induk.getWidth() - v.getWidth() - dp(8);
+                        v.animate().x(v.getX() < induk.getWidth() / 2f ? dp(8) : kanan)
+                                .setDuration(220)
+                                .setInterpolator(new DecelerateInterpolator()).start();
+                        if (!bergerak) tampilPanelBantu();
                         return true;
                 }
                 return false;
             }
         });
-
         return tombol;
     }
 
     private FrameLayout buatPanelBantu() {
         FrameLayout lapisan = new FrameLayout(this);
-        lapisan.setBackgroundColor(Color.argb(110, 0, 0, 0));
+        lapisan.setBackgroundColor(Color.argb(60, 0, 0, 0));
         lapisan.setOnClickListener(v -> sembunyiPanelBantu());
-
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(24), dp(24), dp(24), dp(24));
+        panel.setPadding(dp(16), dp(24), dp(16), dp(16));
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(36));
-        bg.setColor(Color.argb(225, 35, 37, 52));
-        bg.setStroke(dp(1), Color.argb(110, 255, 255, 255));
+        bg.setCornerRadius(dp(30));
+        bg.setColor(Color.argb(238, 43, 39, 37));
         panel.setBackground(bg);
         panel.setOnClickListener(v -> { });
-
-        LinearLayout baris1 = barisKontrol();
-        baris1.addView(saklarKontrol("🔒", "Kunci", false, v -> {
-            sembunyiPanelBantu();
-            tampilPanelKunci();
-        }));
-        baris1.addView(saklarKontrol("🎛️", "Kontrol", false, v -> {
-            sembunyiPanelBantu();
-            tampilPanelKontrol();
-        }));
-        baris1.addView(saklarKontrol("🔍", "Cari", false, v -> {
-            sembunyiPanelBantu();
-            tampilPanelCari();
-        }));
-        panel.addView(baris1);
-
-        LinearLayout baris2 = barisKontrol();
-        baris2.addView(saklarKontrol("⚙️", "Atur", false, v -> {
-            sembunyiPanelBantu();
-            startActivity(new Intent(this, SettingsActivity.class));
-        }));
-        baris2.addView(saklarKontrol("🔦", "Senter", senterNyala, v -> {
-            gantiSenter();
-            sembunyiPanelBantu();
-        }));
-        baris2.addView(saklarKontrol("↩️", "Asli", false, v -> {
-            sembunyiPanelBantu();
-            kembaliTampilanAsli();
-        }));
-        panel.addView(baris2);
-
+        gambarHalamanBantu(panel, 0);
         FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
-                dp(300), ViewGroup.LayoutParams.WRAP_CONTENT);
+                dp(340), ViewGroup.LayoutParams.WRAP_CONTENT);
         panelParams.gravity = Gravity.CENTER;
         lapisan.addView(panel, panelParams);
-
         return lapisan;
+    }
+
+    private boolean sedangHening() {
+        AudioManager s = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        return s != null && s.getRingerMode() != AudioManager.RINGER_MODE_NORMAL;
+    }
+
+    private void gambarHalamanBantu(LinearLayout panel, int halaman) {
+        panel.removeAllViews();
+        boolean hening = sedangHening();
+        String namaBisukan = hening ? "Bunyikan" : "Bisukan";
+        int warnaBisukan = hening ? Color.parseColor("#64B5F6") : Color.WHITE;
+        int ikonBisukan = hening ? android.R.drawable.ic_lock_silent_mode_off
+                : android.R.drawable.ic_lock_silent_mode;
+        if (halaman == 0) {
+            LinearLayout b1 = barisBantu();
+            b1.addView(itemBantu(android.R.drawable.ic_popup_reminder,
+                    "Pusat\nNotifikasi", Color.WHITE, v -> {
+                        sembunyiPanelBantu(); bukaNotifikasi(); }));
+            b1.addView(itemBantu(ikonBisukan, namaBisukan, warnaBisukan,
+                    v -> { bisukan(); gambarHalamanBantu(panel, 0); }));
+            panel.addView(b1);
+            LinearLayout b2 = barisBantu();
+            b2.addView(itemBantu(android.R.drawable.btn_star_big_on,
+                    "Kustom", Color.WHITE, v -> {
+                        sembunyiPanelBantu();
+                        startActivity(new Intent(this, SettingsActivity.class)); }));
+            b2.addView(itemBantu(android.R.drawable.ic_dialog_dialer,
+                    "Perangkat", Color.WHITE, v -> gambarHalamanBantu(panel, 1)));
+            panel.addView(b2);
+            LinearLayout b3 = barisBantu();
+            b3.addView(itemBantu(android.R.drawable.ic_menu_compass,
+                    "Gerakan", Color.WHITE, v -> {
+                        sembunyiPanelBantu(); tampilPanelCari(); }));
+            b3.addView(itemBantu(android.R.drawable.ic_menu_myplaces,
+                    "Beranda", Color.WHITE, v -> sembunyiPanelBantu()));
+            b3.addView(itemBantu(android.R.drawable.ic_menu_preferences,
+                    "Pusat\nKontrol", Color.WHITE, v -> {
+                        sembunyiPanelBantu(); tampilPanelKontrol(); }));
+            panel.addView(b3);
+        } else if (halaman == 1) {
+            LinearLayout b1 = barisBantu();
+            b1.addView(itemBantu(android.R.drawable.ic_lock_lock,
+                    "Kunci\nLayar", Color.WHITE, v -> {
+                        sembunyiPanelBantu(); tampilPanelKunci(); }));
+            b1.addView(itemBantu(android.R.drawable.ic_menu_rotate,
+                    "Putar\nLayar", Color.WHITE, v -> {
+                        sembunyiPanelBantu();
+                        startActivity(new Intent(Settings.ACTION_DISPLAY_SETTINGS)); }));
+            panel.addView(b1);
+            LinearLayout b2 = barisBantu();
+            b2.addView(itemBantu(android.R.drawable.ic_lock_silent_mode_off,
+                    "Volume\nNaik", Color.WHITE, v -> ubahVolume(true)));
+            b2.addView(itemBantu(android.R.drawable.ic_media_previous,
+                    "", Color.WHITE, v -> gambarHalamanBantu(panel, 0)));
+            b2.addView(itemBantu(ikonBisukan, namaBisukan, warnaBisukan,
+                    v -> { bisukan(); gambarHalamanBantu(panel, 1); }));
+            panel.addView(b2);
+            LinearLayout b3 = barisBantu();
+            b3.addView(itemBantu(android.R.drawable.ic_lock_silent_mode,
+                    "Volume\nTurun", Color.WHITE, v -> ubahVolume(false)));
+            b3.addView(itemBantu(android.R.drawable.ic_menu_more,
+                    "Lainnya", Color.WHITE, v -> gambarHalamanBantu(panel, 2)));
+            panel.addView(b3);
+        } else {
+            LinearLayout b1 = barisBantu();
+            b1.addView(itemBantu(android.R.drawable.ic_menu_gallery,
+                    "Pengalih\nApp", Color.WHITE, v -> {
+                        sembunyiPanelBantu(); tampilPanelCari(); }));
+            b1.addView(itemBantu(android.R.drawable.ic_menu_camera,
+                    "Tangkapan\nLayar", Color.WHITE, v ->
+                        Toast.makeText(this, "Belum bisa bung", Toast.LENGTH_SHORT).show()));
+            panel.addView(b1);
+            LinearLayout b2 = barisBantu();
+            b2.addView(itemBantu(android.R.drawable.ic_dialog_alert,
+                    "SOS", Color.WHITE, v ->
+                        Toast.makeText(this, "Belum bisa bung", Toast.LENGTH_SHORT).show()));
+            b2.addView(itemBantu(android.R.drawable.ic_media_previous,
+                    "", Color.WHITE, v -> gambarHalamanBantu(panel, 1)));
+            b2.addView(itemBantu(android.R.drawable.ic_menu_recent_history,
+                    "Guncang", Color.WHITE, v ->
+                        Toast.makeText(this, "Belum bisa bung", Toast.LENGTH_SHORT).show()));
+            panel.addView(b2);
+            LinearLayout b3 = barisBantu();
+            b3.addView(itemBantu(android.R.drawable.ic_menu_revert,
+                    "Mulai\nUlang", Color.WHITE, v ->
+                        Toast.makeText(this, "Belum bisa bung", Toast.LENGTH_SHORT).show()));
+            b3.addView(itemBantu(android.R.drawable.ic_menu_manage,
+                    "Pintasan\nAksesibilitas", Color.WHITE, v -> {
+                        sembunyiPanelBantu();
+                        startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }));
+            b3.addView(itemBantu(android.R.drawable.ic_menu_edit,
+                    "Keterjangkauan", Color.WHITE, v -> {
+                        sembunyiPanelBantu();
+                        startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }));
+            panel.addView(b3);
+        }
+    }
+
+    private LinearLayout barisBantu() {
+        LinearLayout baris = new LinearLayout(this);
+        baris.setOrientation(LinearLayout.HORIZONTAL);
+        baris.setGravity(Gravity.CENTER);
+        baris.setPadding(0, dp(4), 0, dp(12));
+        return baris;
+    }
+
+    private LinearLayout itemBantu(int ikon, String nama, int warna,
+                                   View.OnClickListener aksi) {
+        LinearLayout kotak = new LinearLayout(this);
+        kotak.setOrientation(LinearLayout.VERTICAL);
+        kotak.setGravity(Gravity.CENTER_HORIZONTAL);
+        kotak.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        kotak.setOnClickListener(aksi);
+        ImageView i = new ImageView(this);
+        i.setImageResource(ikon);
+        i.setColorFilter(warna);
+        kotak.addView(i, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        TextView n = new TextView(this);
+        n.setText(nama); n.setTextSize(13);
+        n.setTextColor(warna); n.setGravity(Gravity.CENTER);
+        n.setPadding(0, dp(3), 0, 0);
+        kotak.addView(n);
+        return kotak;
+    }
+
+    private void bisukan() {
+        AudioManager suara = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (suara == null) return;
+        try {
+            if (suara.getRingerMode() == AudioManager.RINGER_MODE_NORMAL) {
+                suara.setRingerMode(AudioManager.RINGER_MODE_VIBRATE);
+                Toast.makeText(this, "Mode Hening Aktif", Toast.LENGTH_SHORT).show();
+            } else {
+                suara.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+                Toast.makeText(this, "Mode Hening Mati", Toast.LENGTH_SHORT).show();
+            }
+        } catch (Exception e) {
+            startActivity(new Intent(Settings.ACTION_SOUND_SETTINGS));
+        }
+    }
+
+    private void ubahVolume(boolean naik) {
+        AudioManager suara = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (suara == null) return;
+        suara.adjustStreamVolume(AudioManager.STREAM_MUSIC,
+                naik ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER,
+                AudioManager.FLAG_SHOW_UI);
+    }
+
+    private void bukaNotifikasi() {
+        try {
+            Object sb = getSystemService("statusbar");
+            Class.forName("android.app.StatusBarManager")
+                    .getMethod("expandNotificationsPanel").invoke(sb);
+        } catch (Exception e) {
+            Toast.makeText(this, "Geser dari atas buat notifikasi bung",
+                    Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void tampilPanelBantu() {
@@ -1358,7 +1484,7 @@ private void menuHapus(String nama, android.view.View kotak) {
                 .withEndAction(() -> panelBantu.setVisibility(View.GONE))
                 .start();
     }
-
+    
     // ---------- Layar Kunci gaya iPhone + Face ID ----------
 
     private FrameLayout buatPanelKunci() {

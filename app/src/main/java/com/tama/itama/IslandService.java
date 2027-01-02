@@ -14,6 +14,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -33,6 +34,7 @@ public class IslandService extends Service {
     private int keadaan = 0; // 0 kecil, 1 melebar, 2 gede
     private final Handler handler = new Handler(Looper.getMainLooper());
     private BroadcastReceiver penerimaBaterai;
+    private final Runnable susutNanti = () -> ubahKeadaan(0);
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -44,6 +46,11 @@ public class IslandService extends Service {
         if (island == null) {
             bangunIsland();
             daftarPenerimaBaterai();
+        }
+        // Notifikasi masuk dari NotifService
+        if (intent != null
+                && "com.tama.itama.NOTIF_MASUK".equals(intent.getAction())) {
+            tampilNotifikasi();
         }
         return START_STICKY;
     }
@@ -69,6 +76,8 @@ public class IslandService extends Service {
         island.setGravity(Gravity.CENTER);
         island.setTypeface(Typeface.DEFAULT_BOLD);
         island.setPadding(dp(16), dp(6), dp(16), dp(6));
+        island.setMaxLines(3);
+        island.setEllipsize(TextUtils.TruncateAt.END);
 
         GradientDrawable pil = new GradientDrawable();
         pil.setShape(GradientDrawable.RECTANGLE);
@@ -115,6 +124,7 @@ public class IslandService extends Service {
                 }
                 if (e.getAction() == MotionEvent.ACTION_UP) {
                     long lama = System.currentTimeMillis() - awalWaktu;
+                    handler.removeCallbacks(susutNanti);
                     if (sudahGeser) {
                         // geser ke atas: nyusut, kayak iOS
                         ubahKeadaan(0);
@@ -149,6 +159,26 @@ public class IslandService extends Service {
         }
     }
 
+    // Notifikasi masuk: melebar, tampilin, nyusut sendiri
+    private void tampilNotifikasi() {
+        String judul = NotifService.judulTerakhir;
+        String isi = NotifService.isiTerakhir;
+        if (judul.isEmpty() && isi.isEmpty()) return;
+
+        handler.removeCallbacks(susutNanti);
+        keadaan = 1;
+        animasiUkuran(dp(320), dp(92));
+        island.setTextSize(16);
+        if (isi.isEmpty()) {
+            island.setText("🔔 " + judul);
+        } else if (judul.isEmpty()) {
+            island.setText("🔔 " + isi);
+        } else {
+            island.setText("🔔 " + judul + "\n" + isi);
+        }
+        handler.postDelayed(susutNanti, 4000);
+    }
+
     private void tampilKecil() {
         island.setTextSize(13);
         island.setText("●  " + jam());
@@ -180,11 +210,12 @@ public class IslandService extends Service {
             public void onReceive(Context context, Intent intent) {
                 if (Intent.ACTION_POWER_CONNECTED.equals(intent.getAction())) {
                     // colok charger: melebar sendiri, kayak iOS
+                    handler.removeCallbacks(susutNanti);
                     keadaan = 1;
                     animasiUkuran(dp(320), dp(92));
                     island.setTextSize(20);
                     island.setText("⚡ " + baterai());
-                    handler.postDelayed(() -> ubahKeadaan(0), 3000);
+                    handler.postDelayed(susutNanti, 3000);
                 }
             }
         };

@@ -1747,7 +1747,7 @@ private void menuHapus(String nama, android.view.View kotak) {
                 "dari " + penyimpananTotal(), "#0A84FF"));
         baris2.addView(kartuWidget("APLIKASI", String.valueOf(semuaApps.size()),
                 "terpasang di HP ini", "#BF5AF2"));
-        
+        tumpukan.addView(baris2);
 
         return tumpukan;
     }

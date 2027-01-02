@@ -31,6 +31,14 @@ public class WelcomeActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Udah pernah setup, langsung Hub, halo nggak muncul lagi
+        boolean sudahSetup = getSharedPreferences("itama", MODE_PRIVATE)
+                .getBoolean("sudah_setup", false);
+        if (sudahSetup) {
+            startActivity(new Intent(this, HubActivity.class));
+            finish();
+            return;
+        }
         tampilHalo();
     }
 
@@ -258,7 +266,10 @@ public class WelcomeActivity extends Activity {
         selesai.setBackground(latar(Color.parseColor("#0A84FF"), 16));
         selesai.setPadding(0, dp(17), 0, dp(17));
         selesai.setOnClickListener(v -> {
-            startActivity(new Intent(this, MainActivity.class));
+            // Tandai udah setup, halo nggak muncul lagi
+            getSharedPreferences("itama", MODE_PRIVATE)
+                    .edit().putBoolean("sudah_setup", true).apply();
+            startActivity(new Intent(this, HubActivity.class));
             finish();
         });
         root.addView(selesai, new LinearLayout.LayoutParams(-1, -2));

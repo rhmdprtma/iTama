@@ -332,6 +332,7 @@ public class MainActivity extends Activity {
         grid.addView(buatIkonBawaan("Mail", "✉️", "#0A84FF", false));
         grid.addView(buatIkonBawaan("File", "📁", "#64D2FF", false));
         grid.addView(buatIkonBawaan("Kesehatan", "❤️", "#FFFFFF", false));
+        grid.addView(buatIkonBawaan("iTama", "🍎", "#5E5CE6", false));
         grid.addView(buatIkonFolder("Sosial", "💬", "Sosial & Chat"));
         grid.addView(buatIkonFolder("Hiburan", "🎬", "Hiburan"));
         for (ResolveInfo app : apps) {

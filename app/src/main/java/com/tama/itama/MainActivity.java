@@ -270,11 +270,6 @@ public class MainActivity extends Activity {
         return gulir;
     }
     
-        ScrollView gulir = new ScrollView(this);
-        gulir.addView(daftar);
-        return gulir;
-    }
-
     @Override
     public void startActivity(Intent intent) {
         android.app.ActivityOptions opsi = android.app.ActivityOptions.makeScaleUpAnimation(

@@ -38,7 +38,14 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (prefs != null) bangunLayar();
+        if (prefs != null) {
+            if (prefs.getBoolean("island_nyala", false)
+                    && (android.os.Build.VERSION.SDK_INT < 23
+                    || Settings.canDrawOverlays(this))) {
+                startService(new Intent(this, IslandService.class));
+            }
+            bangunLayar();
+        }
     }
 
     private void bangunLayar() {
@@ -212,6 +219,12 @@ public class SettingsActivity extends Activity {
         grup6.addView(barisSaklar("#30D158", "Mode iPhone", modeIphone,
                 v -> ubahModeIphone(modeIphone)));
         grup6.addView(garis());
+        boolean islandNyala = prefs.getBoolean("island_nyala", false)
+                && (android.os.Build.VERSION.SDK_INT < 23
+                || Settings.canDrawOverlays(this));
+        grup6.addView(barisSaklar("#000000", "Dynamic Island", islandNyala,
+                v -> ubahIsland(islandNyala)));
+        grup6.addView(garis());
         boolean tampilNama = prefs.getBoolean("tampil_nama", true);
         grup6.addView(barisSaklar("#30D158", "Nama Aplikasi", tampilNama,
                 v -> {
@@ -250,6 +263,27 @@ public class SettingsActivity extends Activity {
                 : Color.parseColor("#F2F2F7"));
         gulir.addView(kolom);
         setContentView(gulir);
+    }
+
+    private void ubahIsland(boolean sekarangNyala) {
+        if (sekarangNyala) {
+            prefs.edit().putBoolean("island_nyala", false).apply();
+            stopService(new Intent(this, IslandService.class));
+            bangunLayar();
+            return;
+        }
+        prefs.edit().putBoolean("island_nyala", true).apply();
+        if (android.os.Build.VERSION.SDK_INT >= 23
+                && !Settings.canDrawOverlays(this)) {
+            Intent izin = new Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName()));
+            startActivity(izin);
+            toast("Idupin izin melayangnya bung, terus balik ke sini");
+            return;
+        }
+        startService(new Intent(this, IslandService.class));
+        bangunLayar();
     }
 
     private boolean faceIdNyala() {

@@ -761,6 +761,10 @@ public class MainActivity extends Activity {
         TextView ikon = new TextView(this);
         
         ikon.setBackground(new IkonIOS(nama));
+        if (nama.equals("iTama")) {
+            ikon.setText("");
+            ikon.setBackgroundResource(R.drawable.ic_launcher);
+        }
         kotak.addView(ikon, new LinearLayout.LayoutParams(dp(60), dp(60)));
 
         if (!diDock) {

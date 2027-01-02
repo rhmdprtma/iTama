@@ -12,6 +12,7 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -40,48 +41,34 @@ public class SettingsActivity extends Activity {
     }
 
     private void bangunLayar() {
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor((gelap() ? Color.BLACK : Color.parseColor("#F2F2F7")));
-
         LinearLayout kolom = new LinearLayout(this);
         kolom.setOrientation(LinearLayout.VERTICAL);
         kolom.setPadding(dp(20), dp(54), dp(20), dp(40));
 
-        LinearLayout barisAtas = new LinearLayout(this);
-        barisAtas.setOrientation(LinearLayout.HORIZONTAL);
-        barisAtas.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView kembali = new TextView(this);
-        kembali.setText("‹  Kembali");
-        kembali.setTextColor(Color.parseColor("#007AFF"));
-        kembali.setTextSize(17);
-        kembali.setLayoutParams(new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        kembali.setOnClickListener(v -> finish());
-        barisAtas.addView(kembali);
-        kolom.addView(barisAtas);
-
-        TextView judul = new TextView(this);
-        judul.setText("Pengaturan");
-        judul.setTextColor(teks());
-        judul.setTextSize(34);
-        judul.setTypeface(Typeface.DEFAULT_BOLD);
-        judul.setPadding(0, dp(10), 0, dp(16));
+        TextView judul = teks("Pengaturan", 34, teks(), true);
         kolom.addView(judul);
 
-        // Kartu profil
+        EditText cari = new EditText(this);
+        cari.setHint("⌕  Cari");
+        cari.setHintTextColor(Color.GRAY);
+        cari.setTextColor(teks());
+        cari.setTextSize(16);
+        cari.setSingleLine(true);
+        cari.setBackground(latar(gelap()
+                ? Color.parseColor("#1C1C1E")
+                : Color.parseColor("#E3E3E8"), 100));
+        cari.setPadding(dp(18), dp(11), dp(18), dp(11));
+        LinearLayout.LayoutParams cariP = new LinearLayout.LayoutParams(-1, -2);
+        cariP.setMargins(0, dp(12), 0, dp(18));
+        kolom.addView(cari, cariP);
+
+        // Kartu Akun Apple
         LinearLayout profil = new LinearLayout(this);
-        profil.setOrientation(LinearLayout.HORIZONTAL);
         profil.setGravity(Gravity.CENTER_VERTICAL);
         profil.setPadding(dp(16), dp(14), dp(16), dp(14));
-        profil.setBackground(kartuPutih());
+        profil.setBackground(kartu());
         profil.setOnClickListener(v -> toast("Akun iTama bung"));
-
-        TextView avatar = new TextView(this);
-        avatar.setText("T");
-        avatar.setTextColor(Color.WHITE);
-        avatar.setTextSize(26);
-        avatar.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView avatar = teks("T", 26, Color.WHITE, true);
         avatar.setGravity(Gravity.CENTER);
         GradientDrawable bgAvatar = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
@@ -90,127 +77,177 @@ public class SettingsActivity extends Activity {
         bgAvatar.setShape(GradientDrawable.OVAL);
         avatar.setBackground(bgAvatar);
         profil.addView(avatar, new LinearLayout.LayoutParams(dp(60), dp(60)));
-
         LinearLayout teksProfil = new LinearLayout(this);
         teksProfil.setOrientation(LinearLayout.VERTICAL);
         teksProfil.setPadding(dp(14), 0, 0, 0);
-        teksProfil.setLayoutParams(new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView namaProfil = new TextView(this);
-        namaProfil.setText("Tama");
-        namaProfil.setTextColor(teks());
-        namaProfil.setTextSize(20);
-        namaProfil.setTypeface(Typeface.DEFAULT_BOLD);
-        teksProfil.addView(namaProfil);
-        TextView ketProfil = new TextView(this);
-        ketProfil.setText("Akun dan tampilan iTama");
-        ketProfil.setTextColor(Color.parseColor("#8E8E93"));
-        ketProfil.setTextSize(13);
-        teksProfil.addView(ketProfil);
-        profil.addView(teksProfil);
+        teksProfil.addView(teks("Tama", 20, teks(), true));
+        teksProfil.addView(teks("Akun Apple, iCloud, Media & Pembelian",
+                13, Color.parseColor("#8E8E93"), false));
+        profil.addView(teksProfil, new LinearLayout.LayoutParams(0, -2, 1f));
         profil.addView(panah());
         kolom.addView(profil);
 
         // Jaringan
         LinearLayout grup1 = grup();
-        grup1.addView(baris("#FF9F0A", "Mode Pesawat", "",
+        grup1.addView(barisSaklar("#FF9F0A", "Mode Pesawat", false,
                 v -> buka(Settings.ACTION_AIRPLANE_MODE_SETTINGS)));
         grup1.addView(garis());
-        grup1.addView(baris("#0A84FF", "Wi-Fi", "",
+        grup1.addView(baris("#0A84FF", "Wi-Fi", "Tidak Terhubung",
                 v -> buka(Settings.ACTION_WIFI_SETTINGS)));
         grup1.addView(garis());
-        grup1.addView(baris("#0A84FF", "Bluetooth", "",
+        grup1.addView(baris("#0A84FF", "Bluetooth", "Nyala",
                 v -> buka(Settings.ACTION_BLUETOOTH_SETTINGS)));
         grup1.addView(garis());
         grup1.addView(baris("#30D158", "Seluler", "",
                 v -> buka(Settings.ACTION_DATA_ROAMING_SETTINGS)));
+        grup1.addView(garis());
+        grup1.addView(baris("#30D158", "Hotspot Pribadi", "Mati",
+                v -> buka(Settings.ACTION_SETTINGS)));
+        grup1.addView(garis());
+        grup1.addView(baris("#0A84FF", "VPN", "Tidak Terhubung",
+                v -> buka(Settings.ACTION_VPN_SETTINGS)));
         kolom.addView(grup1);
 
-        // Pemberitahuan dan bunyi
+        // Pemberitahuan, suara, fokus
         LinearLayout grup2 = grup();
         grup2.addView(baris("#FF453A", "Pemberitahuan", "",
                 v -> buka("android.settings.NOTIFICATION_SETTINGS")));
         grup2.addView(garis());
-        grup2.addView(baris("#FF453A", "Bunyi & Haptik", "",
+        grup2.addView(baris("#FF453A", "Suara & Haptik", "",
                 v -> buka(Settings.ACTION_SOUND_SETTINGS)));
         grup2.addView(garis());
         grup2.addView(baris("#5E5CE6", "Fokus", "",
                 v -> buka(Settings.ACTION_SETTINGS)));
         grup2.addView(garis());
-        grup2.addView(baris("#5E5CE6", "Durasi Layar", "",
+        grup2.addView(baris("#5E5CE6", "Waktu Layar", "",
                 v -> buka(Settings.ACTION_SETTINGS)));
         kolom.addView(grup2);
 
-        // Umum
+        // Umum dan tampilan
         LinearLayout grup3 = grup();
         grup3.addView(baris("#8E8E93", "Umum", "",
                 v -> buka(Settings.ACTION_SETTINGS)));
         grup3.addView(garis());
-        grup3.addView(baris("#8E8E93", "Pusat Kontrol", "",
-                v -> toast("Buka dari layar utama bung")));
+        grup3.addView(baris("#0A84FF", "Aksesibilitas", "",
+                v -> buka(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         grup3.addView(garis());
-        grup3.addView(baris("#0A84FF", "Tampilan & Kecerahan", "",
+        grup3.addView(baris("#0A84FF", "Layar & Kecerahan", "",
                 v -> buka(Settings.ACTION_DISPLAY_SETTINGS)));
         grup3.addView(garis());
         grup3.addView(baris("#64D2FF", "Wallpaper", "Ganti",
                 v -> pilihWallpaper()));
         grup3.addView(garis());
-        grup3.addView(baris("#0A84FF", "Aksesibilitas", "",
-                v -> buka(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        grup3.addView(baris("#1C1C1E", "StandBy", "",
+                v -> toast("StandBy belum bisa bung")));
+        grup3.addView(garis());
+        grup3.addView(baris("#FFFFFF", "Apple Intelligence & Siri", "",
+                v -> toast("Siri belum bisa bung")));
+        grup3.addView(garis());
+        grup3.addView(baris("#8E8E93", "Pencarian", "",
+                v -> toast("Cari dari layar utama bung")));
+        grup3.addView(garis());
+        grup3.addView(baris("#8E8E93", "Pusat Kontrol", "",
+                v -> toast("Buka dari layar utama bung")));
         kolom.addView(grup3);
 
-        // iTama
+        // Keamanan
         LinearLayout grup4 = grup();
-        boolean modeIphone = isModeIphoneAktif();
-        grup4.addView(baris("#30D158", "Mode iPhone",
-                modeIphone ? "Aktif" : "Nonaktif",
-                v -> ubahModeIphone(modeIphone)));
+        grup4.addView(baris("#30D158", "Face ID & Kode Sandi", "",
+                v -> buka(Settings.ACTION_SECURITY_SETTINGS)));
         grup4.addView(garis());
+        grup4.addView(baris("#FF453A", "Darurat SOS", "",
+                v -> toast("Darurat SOS belum bisa bung")));
+        grup4.addView(garis());
+        grup4.addView(baris("#30D158", "Baterai", "",
+                v -> buka(Settings.ACTION_BATTERY_SAVER_SETTINGS)));
+        grup4.addView(garis());
+        grup4.addView(baris("#0A84FF", "Privasi & Keamanan", "",
+                v -> buka(Settings.ACTION_PRIVACY_SETTINGS)));
+        kolom.addView(grup4);
+
+        // Aplikasi bawaan
+        LinearLayout grup5 = grup();
+        grup5.addView(baris("#0A84FF", "Safari", "",
+                v -> startActivity(new Intent(this, SafariActivity.class))));
+        grup5.addView(garis());
+        grup5.addView(baris("#0A84FF", "Mail", "",
+                v -> startActivity(new Intent(this, MailActivity.class))));
+        grup5.addView(garis());
+        grup5.addView(baris("#8E8E93", "Kontak", "",
+                v -> toast("Kontak belum bisa bung")));
+        grup5.addView(garis());
+        grup5.addView(baris("#FFFFFF", "Kalender", "",
+                v -> startActivity(new Intent(this, CalendarActivity.class))));
+        grup5.addView(garis());
+        grup5.addView(baris("#8E8E93", "Kamera", "",
+                v -> startActivity(new Intent(this, CameraActivity.class))));
+        grup5.addView(garis());
+        grup5.addView(baris("#FFFFFF", "Foto", "",
+                v -> startActivity(new Intent(this, PhotosActivity.class))));
+        grup5.addView(garis());
+        grup5.addView(baris("#30D158", "Pesan", "",
+                v -> toast("Pesan belum bisa bung")));
+        grup5.addView(garis());
+        grup5.addView(baris("#FFFFFF", "Kesehatan", "",
+                v -> startActivity(new Intent(this, HealthActivity.class))));
+        grup5.addView(garis());
+        grup5.addView(baris("#000000", "Kebugaran", "",
+                v -> toast("Kebugaran belum bisa bung")));
+        grup5.addView(garis());
+        grup5.addView(baris("#1C1C1E", "Dompet & Apple Pay", "",
+                v -> toast("Dompet belum bisa bung")));
+        grup5.addView(garis());
+        grup5.addView(baris("#8E8E93", "Kata Sandi", "",
+                v -> toast("Kata Sandi belum bisa bung")));
+        grup5.addView(garis());
+        grup5.addView(baris("#0A84FF", "Aplikasi", "",
+                v -> buka(Settings.ACTION_APPLICATION_SETTINGS)));
+        kolom.addView(grup5);
+
+        // iTama
+        LinearLayout grup6 = grup();
+        boolean modeIphone = isModeIphoneAktif();
+        grup6.addView(barisSaklar("#30D158", "Mode iPhone", modeIphone,
+                v -> ubahModeIphone(modeIphone)));
+        grup6.addView(garis());
         boolean tampilNama = prefs.getBoolean("tampil_nama", true);
-        grup4.addView(baris("#30D158", "Nama Aplikasi",
-                tampilNama ? "Tampil" : "Sembunyi", v -> {
+        grup6.addView(barisSaklar("#30D158", "Nama Aplikasi", tampilNama,
+                v -> {
                     prefs.edit().putBoolean("tampil_nama", !tampilNama).apply();
                     bangunLayar();
                 }));
-        grup4.addView(garis());
-        grup4.addView(baris("#BF5AF2", "Tampilkan Lagi Aplikasi",
-                "", v -> {
+        grup6.addView(garis());
+        grup6.addView(baris("#BF5AF2", "Tampilkan Lagi Aplikasi", "",
+                v -> {
                     prefs.edit()
                             .putStringSet("sembunyi", new HashSet<>())
                             .putStringSet("tersembunyi", new HashSet<>())
                             .apply();
                     toast("Semua aplikasi ditampilkan lagi bung");
                 }));
-        grup4.addView(garis());
-        grup4.addView(baris("#30D158", "Baterai", "",
-                v -> buka(Settings.ACTION_BATTERY_SAVER_SETTINGS)));
-        grup4.addView(garis());
-        grup4.addView(baris("#8E8E93", "Penyimpanan", "",
+        grup6.addView(garis());
+        grup6.addView(baris("#8E8E93", "Penyimpanan", "",
                 v -> buka(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)));
-        grup4.addView(garis());
-        grup4.addView(baris("#0A84FF", "Privasi & Keamanan", "",
-                v -> buka(Settings.ACTION_PRIVACY_SETTINGS)));
-        kolom.addView(grup4);
-
-        // Tentang + semangat + kembali asli
-        LinearLayout grup5 = grup();
-        grup5.addView(baris("#8E8E93", "Tentang", "iTama",
+        grup6.addView(garis());
+        grup6.addView(baris("#8E8E93", "Mengenai", "iTama",
                 v -> startActivity(new Intent(this, AboutActivity.class))));
-        grup5.addView(garis());
-        grup5.addView(baris("#FF375F", "Semangati Developer", "QRIS",
+        grup6.addView(garis());
+        grup6.addView(baris("#FF375F", "Semangati Developer", "QRIS",
                 v -> startActivity(new Intent(this, AboutActivity.class))));
-        grup5.addView(garis());
-        grup5.addView(baris("#FF453A", "Kembali ke Tampilan Asli", "",
-                v -> kembaliTampilanAsli()));
-        kolom.addView(grup5);
+        grup6.addView(garis());
+        TextView kembaliAsli = teks("Kembali ke Tampilan Asli", 16,
+                Color.parseColor("#FF453A"), false);
+        kembaliAsli.setPadding(dp(16), dp(14), dp(16), dp(14));
+        kembaliAsli.setOnClickListener(v -> kembaliTampilanAsli());
+        grup6.addView(kembaliAsli);
+        kolom.addView(grup6);
 
         ScrollView gulir = new ScrollView(this);
+        gulir.setVerticalScrollBarEnabled(false);
+        gulir.setBackgroundColor(gelap() ? Color.BLACK
+                : Color.parseColor("#F2F2F7"));
         gulir.addView(kolom);
-        root.addView(gulir, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
-
-        setContentView(root);
+        setContentView(gulir);
     }
 
     private boolean isModeIphoneAktif() {
@@ -234,8 +271,7 @@ public class SettingsActivity extends Activity {
                             getSystemService(android.app.role.RoleManager.class);
             if (rm != null && rm.isRoleAvailable(
                     android.app.role.RoleManager.ROLE_HOME)
-                    && !rm.isRoleHeld(
-                    android.app.role.RoleManager.ROLE_HOME)) {
+                    && !rm.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)) {
                 startActivityForResult(rm.createRequestRoleIntent(
                         android.app.role.RoleManager.ROLE_HOME),
                         MINTA_MODE_IPHONE);
@@ -258,20 +294,36 @@ public class SettingsActivity extends Activity {
 
     private int teks() { return gelap() ? Color.WHITE : Color.BLACK; }
 
+    private TextView teks(String s, int ukuran, int warna, boolean tebal) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(ukuran);
+        t.setTextColor(warna);
+        if (tebal) t.setTypeface(Typeface.DEFAULT_BOLD);
+        return t;
+    }
+
+    private GradientDrawable latar(int warna, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setCornerRadius(dp(radius));
+        d.setColor(warna);
+        return d;
+    }
+
     private View saklar(boolean nyala, View.OnClickListener aksi) {
         FrameLayout jalur = new FrameLayout(this);
-        GradientDrawable latar = new GradientDrawable();
-        latar.setCornerRadius(dp(16));
-        latar.setColor(Color.parseColor(nyala ? "#34C759" : gelap() ? "#39393D" : "#E9E9EA"));
-        jalur.setBackground(latar);
+        jalur.setBackground(latar(Color.parseColor(nyala ? "#34C759"
+                : gelap() ? "#39393D" : "#E9E9EA"), 100));
         View bulat = new View(this);
         GradientDrawable putih = new GradientDrawable();
         putih.setShape(GradientDrawable.OVAL);
         putih.setColor(Color.WHITE);
         bulat.setBackground(putih);
         bulat.setElevation(dp(3));
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(27), dp(27));
-        p.gravity = Gravity.CENTER_VERTICAL | (nyala ? Gravity.RIGHT : Gravity.LEFT);
+        FrameLayout.LayoutParams p =
+                new FrameLayout.LayoutParams(dp(27), dp(27));
+        p.gravity = Gravity.CENTER_VERTICAL
+                | (nyala ? Gravity.RIGHT : Gravity.LEFT);
         p.setMargins(dp(2), 0, dp(2), 0);
         jalur.addView(bulat, p);
         jalur.setLayoutParams(new LinearLayout.LayoutParams(dp(51), dp(31)));
@@ -282,7 +334,7 @@ public class SettingsActivity extends Activity {
     private LinearLayout grup() {
         LinearLayout g = new LinearLayout(this);
         g.setOrientation(LinearLayout.VERTICAL);
-        g.setBackground(kartuPutih());
+        g.setBackground(kartu());
         g.setClipToOutline(true);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -292,11 +344,8 @@ public class SettingsActivity extends Activity {
         return g;
     }
 
-    private GradientDrawable kartuPutih() {
-        GradientDrawable d = new GradientDrawable();
-        d.setCornerRadius(dp(16));
-        d.setColor(gelap() ? Color.parseColor("#1C1C1E") : Color.WHITE);
-        return d;
+    private GradientDrawable kartu() {
+        return latar(gelap() ? Color.parseColor("#1C1C1E") : Color.WHITE, 16);
     }
 
     private View garis() {
@@ -304,59 +353,47 @@ public class SettingsActivity extends Activity {
         g.setBackgroundColor(Color.parseColor(gelap() ? "#38383A" : "#E5E5EA"));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(1));
-        lp.setMargins(dp(64), 0, 0, 0);
+        lp.setMargins(dp(62), 0, 0, 0);
         g.setLayoutParams(lp);
         return g;
     }
 
     private TextView panah() {
-        TextView p = new TextView(this);
-        p.setText("›");
-        p.setTextColor(Color.parseColor("#C7C7CC"));
-        p.setTextSize(24);
-        return p;
+        return teks("›", 24, Color.parseColor("#C7C7CC"), false);
+    }
+
+    private LinearLayout barisDasar(String warna, String nama,
+                                    View.OnClickListener aksi) {
+        LinearLayout b = new LinearLayout(this);
+        b.setGravity(Gravity.CENTER_VERTICAL);
+        b.setPadding(dp(14), dp(9), dp(14), dp(9));
+        b.setOnClickListener(aksi);
+        View ikon = new View(this);
+        ikon.setBackground(new IkonBaris(nama, Color.parseColor(warna)));
+        b.addView(ikon, new LinearLayout.LayoutParams(dp(30), dp(30)));
+        TextView namaTeks = teks(nama, 16, teks(), false);
+        namaTeks.setPadding(dp(14), 0, 0, 0);
+        b.addView(namaTeks, new LinearLayout.LayoutParams(0, -2, 1f));
+        return b;
     }
 
     private LinearLayout baris(String warna, String nama,
                                String keterangan, View.OnClickListener aksi) {
-        LinearLayout b = new LinearLayout(this);
-        b.setOrientation(LinearLayout.HORIZONTAL);
-        b.setGravity(Gravity.CENTER_VERTICAL);
-        b.setPadding(dp(14), dp(10), dp(14), dp(10));
-        b.setOnClickListener(aksi);
-        android.util.TypedValue sorot = new android.util.TypedValue();
-        getTheme().resolveAttribute(android.R.attr.selectableItemBackground, sorot, true);
-        b.setBackgroundResource(sorot.resourceId);
-
-        View ikon = new View(this);
-        ikon.setBackground(new IkonBaris(nama, Color.parseColor(warna)));
-        b.addView(ikon, new LinearLayout.LayoutParams(dp(34), dp(34)));
-
-        TextView namaTeks = new TextView(this);
-        namaTeks.setText(nama);
-        namaTeks.setTextColor(teks());
-        namaTeks.setTextSize(16);
-        namaTeks.setPadding(dp(14), 0, 0, 0);
-        namaTeks.setLayoutParams(new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        b.addView(namaTeks);
-
+        LinearLayout b = barisDasar(warna, nama, aksi);
         if (!keterangan.isEmpty()) {
-            TextView ket = new TextView(this);
-            ket.setText(keterangan);
-            ket.setTextColor(Color.parseColor("#8E8E93"));
-            ket.setTextSize(15);
+            TextView ket = teks(keterangan, 15,
+                    Color.parseColor("#8E8E93"), false);
             ket.setPadding(0, 0, dp(8), 0);
             b.addView(ket);
         }
+        b.addView(panah());
+        return b;
+    }
 
-        boolean adaSaklar = nama.equals("Mode iPhone") || nama.equals("Nama Aplikasi");
-        if (adaSaklar) {
-            b.removeViewAt(b.getChildCount() - 1);
-            b.addView(saklar(keterangan.equals("Aktif") || keterangan.equals("Tampil"), aksi));
-        } else {
-            b.addView(panah());
-        }
+    private LinearLayout barisSaklar(String warna, String nama, boolean nyala,
+                                     View.OnClickListener aksi) {
+        LinearLayout b = barisDasar(warna, nama, aksi);
+        b.addView(saklar(nyala, aksi));
         return b;
     }
 
@@ -391,7 +428,8 @@ public class SettingsActivity extends Activity {
     }
 
     @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    protected void onActivityResult(int requestCode, int resultCode,
+                                    Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == PILIH_WALLPAPER && resultCode == RESULT_OK
                 && data != null && data.getData() != null) {
@@ -399,14 +437,11 @@ public class SettingsActivity extends Activity {
             try {
                 getContentResolver().takePersistableUriPermission(uri,
                         Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            } catch (Exception e) {
-            }
+            } catch (Exception ignored) { }
             prefs.edit().putString("wallpaper_uri", uri.toString()).apply();
             toast("Wallpaper diganti bung");
         }
-        if (requestCode == MINTA_MODE_IPHONE) {
-            bangunLayar();
-        }
+        if (requestCode == MINTA_MODE_IPHONE) bangunLayar();
     }
 
     private void toast(String pesan) {

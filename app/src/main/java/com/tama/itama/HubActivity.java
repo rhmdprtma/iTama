@@ -215,7 +215,7 @@ public class HubActivity extends Activity {
                         v -> pindahTab(1))));
         isi.addView(barisKartu(
                 kartu("🛡️", "#30D158", "Keamanan",
-                        "Atur kata sandi & verifikasi",
+                        "Atur izin & akses aplikasi",
                         v -> pindahTab(2)),
                 kartu("⚙️", "#FF9F0A", "Bantuan",
                         "Panduan & dukungan pengguna",

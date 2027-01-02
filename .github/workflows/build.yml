@@ -92,17 +92,14 @@ jobs:
             iTama v${{ steps.versi.outputs.versi }} by Tama-ID.
 
             iPhone-inspired Android Launcher.
-            Minimum Android: 10 (API 29).
+            Minimum Android: 12 (API 31).
             Java 17.
 
             Baru di versi ini:
-            - Sekarang ada halaman sambutan. Pencet ikon
-              iTama tidak lagi langsung masuk Mode iPhone.
-            - Dari halaman sambutan kamu bisa pilih
-              Wallpaper & Pengaturan, lihat Semangat &
-              About, baru aktifkan Mode iPhone.
-            - Tombol Home tetap langsung masuk tampilan
-              iPhone seperti biasa.
+            - Face ID & Kode Sandi di Pengaturan. Buat
+              kode sandi 6 angka, lalu atur Face ID.
+            - Minimum Android naik ke 12 (API 31).
+              Android 10 dan 11 tidak lagi didukung.
 
             Catatan: pengguna versi sebelum v1.3.0 perlu
             uninstall dulu sekali saja. Pengguna v1.3.0

@@ -21,8 +21,8 @@
 Launcher Android bergaya iOS, ditulis dengan Java.
 Tampilannya iPhone, fungsinya tetap Android.
 
-[![Download iTama](https://img.shields.io/badge/⬇️_Download_iTama-v1.5.0-007AFF?style=for-the-badge)](https://github.com/rhmdprtma/iTama/releases/latest)
-[![Android](https://img.shields.io/badge/Android-10%2B-30D158?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rhmdprtma/iTama/releases/latest)
+[![Download iTama](https://img.shields.io/badge/⬇️_Download_iTama-v1.6.0-007AFF?style=for-the-badge)](https://github.com/rhmdprtma/iTama/releases/latest)
+[![Android](https://img.shields.io/badge/Android-12%2B-30D158?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rhmdprtma/iTama/releases/latest)
 [![Java](https://img.shields.io/badge/Java-17-FF9F0A?style=for-the-badge&logo=openjdk&logoColor=white)](#)
 
 **[⬇️ Download APK terbaru](https://github.com/rhmdprtma/iTama/releases/latest)** · [Lihat semua versi](https://github.com/rhmdprtma/iTama/releases) · [Hasil tes kompatibilitas](COMPATIBILITY_TESTS.md)
@@ -36,6 +36,7 @@ Tampilannya iPhone, fungsinya tetap Android.
 - 📱 **Mode iPhone**: saklar di Pengaturan. Aktifkan untuk menjadikan iTama tampilan utama, nonaktifkan untuk kembali ke tampilan Android asli.
 - 🏠 **Home Screen bergaya iOS**: ikon, dock, dan tata letak ala iPhone.
 - ⚙️ **Pengaturan ala iOS**: profil, Wi-Fi, Bluetooth, Wallpaper, dan lainnya, terhubung ke pengaturan Android asli.
+- 🙂 **Face ID & Kode Sandi**: buat kode sandi 6 angka dan atur Face ID dari Pengaturan.
 - 🖼️ **Wallpaper sendiri**: ganti latar Home Screen dari galeri.
 - 🏷️ **Nama aplikasi**: bisa ditampilkan atau disembunyikan.
 - 👁️ **Sembunyikan aplikasi**: tekan lama ikon untuk menghapusnya dari Home Screen, tampilkan lagi kapan saja dari Pengaturan.
@@ -45,7 +46,7 @@ Tampilannya iPhone, fungsinya tetap Android.
 ## ⬇️ Cara Install
 
 1. Tap tombol **Download iTama** di atas.
-2. Download file `iTama-v1.5.0.apk`.
+2. Download file `iTama-v1.6.0.apk`.
 3. Buka file-nya, izinkan install dari sumber ini kalau diminta.
 4. Buka iTama, masuk **Pengaturan**, aktifkan **Mode iPhone**.
 5. Pilih **iTama** pada pop-up Android. Selesai, HP kamu jadi iPhone. 🍎
@@ -56,7 +57,7 @@ Tampilannya iPhone, fungsinya tetap Android.
 
 | | |
 | --- | --- |
-| Android | 10 ke atas (API 29+) |
+| Android | 12 ke atas (API 31+) |
 | Ukuran | Ringan, satu file APK |
 | Root | Tidak perlu |
 

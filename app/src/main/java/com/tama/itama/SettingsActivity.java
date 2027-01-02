@@ -153,8 +153,9 @@ public class SettingsActivity extends Activity {
 
         // Keamanan
         LinearLayout grup4 = grup();
-        grup4.addView(baris("#30D158", "Face ID & Kode Sandi", "",
-                v -> buka(Settings.ACTION_SECURITY_SETTINGS)));
+        grup4.addView(baris("#30D158", "Face ID & Kode Sandi",
+                prefs.getBoolean("face_id_aktif", false) ? "Nyala" : "Mati",
+                v -> aturPin(false)));
         grup4.addView(garis());
         grup4.addView(baris("#FF453A", "Darurat SOS", "",
                 v -> toast("Darurat SOS belum bisa bung")));
@@ -249,6 +250,65 @@ public class SettingsActivity extends Activity {
                 : Color.parseColor("#F2F2F7"));
         gulir.addView(kolom);
         setContentView(gulir);
+    }
+
+    private boolean faceIdNyala() {
+        return prefs.getBoolean("face_id_aktif", false);
+    }
+
+    private void aturPin(boolean konfirmasi) {
+        EditText isi = new EditText(this);
+        isi.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+                | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        isi.setHint("6 angka");
+        new AlertDialog.Builder(this)
+                .setTitle(konfirmasi ? "Masukkan Lagi Kode Sandi"
+                        : "Buat Kode Sandi")
+                .setView(isi)
+                .setPositiveButton("Lanjut", (dialog, which) -> {
+                    String pin = isi.getText().toString().trim();
+                    if (pin.length() != 6) {
+                        toast("Kode sandi harus 6 angka bung");
+                        aturPin(konfirmasi);
+                        return;
+                    }
+                    if (!konfirmasi) {
+                        prefs.edit().putString("pin_sementara", pin).apply();
+                        aturPin(true);
+                    } else if (pin.equals(prefs.getString("pin_sementara", ""))) {
+                        prefs.edit().putString("pin_kunci", pin)
+                                .remove("pin_sementara").apply();
+                        toast("Kode sandi tersimpan bung");
+                        if (!faceIdNyala()) tawarkanFaceId();
+                        bangunLayar();
+                    } else {
+                        toast("Kode sandi tidak sama, ulang bung");
+                        aturPin(false);
+                    }
+                })
+                .setNegativeButton("Batal", null)
+                .show();
+    }
+
+    private void tawarkanFaceId() {
+        new AlertDialog.Builder(this)
+                .setTitle("🙂 Face ID")
+                .setMessage("Pakai Face ID buat buka iTama?")
+                .setPositiveButton("Atur", (dialog, which) -> aturFaceId())
+                .setNegativeButton("Nanti Saja", null)
+                .show();
+    }
+
+    private void aturFaceId() {
+        new AlertDialog.Builder(this)
+                .setTitle("🙂 Atur Face ID")
+                .setMessage("Posisikan wajah di dalam bingkai...\n\nMemindai...")
+                .setPositiveButton("Selesai", (dialog, which) -> {
+                    prefs.edit().putBoolean("face_id_aktif", true).apply();
+                    bangunLayar();
+                })
+                .setNegativeButton("Batal", null)
+                .show();
     }
 
     private boolean isModeIphoneAktif() {

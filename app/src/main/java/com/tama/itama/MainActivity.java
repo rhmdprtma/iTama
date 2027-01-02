@@ -510,7 +510,6 @@ public class MainActivity extends Activity {
         statusParams.setMargins(0, dp(16), dp(26), 0);
         root.addView(statusKanan, statusParams);
 
-        root.addView(buatDynamicIsland());
         root.addView(buatTombolBantu());
 
         panelKontrol = buatPanelKontrol();

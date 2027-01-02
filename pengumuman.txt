@@ -1,0 +1,7 @@
+judul: Gimana guys? 👋
+isi: Aplikasi ada kendala nggak? Atau ada tanggapan lain soal aplikasi iTama? Kabarin ya!
+tanggal: 2 Januari 2027
+
+judul: Selamat datang di iTama
+isi: Makasih udah nyobain iTama. Dynamic Island-nya jangan lupa diizinin melayang ya.
+tanggal: 1 Januari 2027

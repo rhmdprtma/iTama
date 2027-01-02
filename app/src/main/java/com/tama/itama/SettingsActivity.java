@@ -192,10 +192,13 @@ public class SettingsActivity extends Activity {
                 v -> buka(Settings.ACTION_PRIVACY_SETTINGS)));
         kolom.addView(grup4);
 
-        // Tentang + kembali asli
+        // Tentang + semangat + kembali asli
         LinearLayout grup5 = grup();
         grup5.addView(baris("#8E8E93", "Tentang", "iTama",
-                v -> toast("iTama, beneran jadi iPhone bung")));
+                v -> startActivity(new Intent(this, AboutActivity.class))));
+        grup5.addView(garis());
+        grup5.addView(baris("#FF375F", "Semangati Developer", "QRIS",
+                v -> startActivity(new Intent(this, AboutActivity.class))));
         grup5.addView(garis());
         grup5.addView(baris("#FF453A", "Kembali ke Tampilan Asli", "",
                 v -> kembaliTampilanAsli()));

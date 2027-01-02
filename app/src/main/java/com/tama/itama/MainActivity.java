@@ -1581,6 +1581,14 @@ private void menuHapus(String nama, android.view.View kotak) {
     
     // ---------- Layar Kunci gaya iPhone + Face ID ----------
 
+    private boolean adaPin() {
+        return prefs.getString("pin_kunci", "").length() == 6;
+    }
+
+    private boolean faceIdNyala() {
+        return adaPin() && prefs.getBoolean("face_id_aktif", false);
+    }
+
     private FrameLayout buatPanelKunci() {
         FrameLayout lapisan = new FrameLayout(this);
         lapisan.setBackgroundColor(Color.parseColor("#10182E"));
@@ -1631,15 +1639,13 @@ private void menuHapus(String nama, android.view.View kotak) {
         kolom.addView(statusBar);
 
         ikonKunci = new TextView(this);
-        ikonKunci.setText("🔒");
+        ikonKunci.setText("🔓");
         ikonKunci.setTextSize(24);
         ikonKunci.setGravity(Gravity.CENTER);
         ikonKunci.setPadding(0, dp(36), 0, 0);
         kolom.addView(ikonKunci);
 
         TextView tanggal = new TextView(this);
-        tanggal.setText(new SimpleDateFormat("EEEE, d MMMM", new Locale("id", "ID"))
-                .format(new Date()));
         tanggal.setTextColor(Color.WHITE);
         tanggal.setTextSize(20);
         tanggal.setTypeface(Typeface.DEFAULT_BOLD);
@@ -1648,7 +1654,6 @@ private void menuHapus(String nama, android.view.View kotak) {
         kolom.addView(tanggal);
 
         TextView jam = new TextView(this);
-        jam.setText(jamSekarang());
         jam.setTextColor(Color.argb(225, 255, 255, 255));
         jam.setTextSize(98);
         jam.setTypeface(Typeface.DEFAULT_BOLD);
@@ -1656,6 +1661,17 @@ private void menuHapus(String nama, android.view.View kotak) {
         jam.setShadowLayer(dp(18), 0, dp(4), Color.argb(120, 0, 0, 0));
         kolom.addView(jam);
         jamKunci = jam;
+
+        Runnable perbaruiJam = new Runnable() {
+            @Override
+            public void run() {
+                jam.setText(jamSekarang());
+                tanggal.setText(new SimpleDateFormat("EEEE, d MMMM",
+                        new Locale("id", "ID")).format(new Date()));
+                jam.postDelayed(this, 1000);
+            }
+        };
+        perbaruiJam.run();
 
         LinearLayout barisWidget = new LinearLayout(this);
         barisWidget.setOrientation(LinearLayout.HORIZONTAL);
@@ -1704,15 +1720,35 @@ private void menuHapus(String nama, android.view.View kotak) {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
+        panelPin = buatPanelPin();
+        lapisan.addView(panelPin, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
         lapisan.setOnTouchListener((v, event) -> {
+            if (panelPin.getVisibility() == View.VISIBLE) return true;
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
                 sentuhAwalY = event.getY();
+                return true;
+            }
+            if (event.getAction() == MotionEvent.ACTION_MOVE) {
+                float geser = event.getY() - sentuhAwalY;
+                if (geser < 0) {
+                    lapisan.setTranslationY(geser);
+                }
                 return true;
             }
             if (event.getAction() == MotionEvent.ACTION_UP) {
                 float geser = sentuhAwalY - event.getY();
                 if (geser > dp(90)) {
-                    sembunyiPanelKunci();
+                    if (!adaPin() || faceBerhasil) {
+                        sembunyiPanelKunci();
+                    } else {
+                        lapisan.animate().translationY(0f).setDuration(200).start();
+                        tampilPanelPin();
+                    }
+                } else {
+                    lapisan.animate().translationY(0f).setDuration(200).start();
                 }
                 return true;
             }
@@ -1720,6 +1756,107 @@ private void menuHapus(String nama, android.view.View kotak) {
         });
 
         return lapisan;
+    }
+
+    private LinearLayout buatPanelPin() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        panel.setBackgroundColor(Color.argb(180, 10, 10, 20));
+        panel.setVisibility(View.GONE);
+
+        TextView judul = new TextView(this);
+        judul.setText("Masukkan Kode Sandi");
+        judul.setTextColor(Color.WHITE);
+        judul.setTextSize(20);
+        judul.setTypeface(Typeface.DEFAULT_BOLD);
+        judul.setGravity(Gravity.CENTER);
+        panel.addView(judul);
+
+        titikPin = new TextView(this);
+        titikPin.setText("○ ○ ○ ○ ○ ○");
+        titikPin.setTextColor(Color.WHITE);
+        titikPin.setTextSize(22);
+        titikPin.setGravity(Gravity.CENTER);
+        titikPin.setPadding(0, dp(18), 0, dp(28));
+        panel.addView(titikPin);
+
+        String[][] angka = {{"1", "2", "3"}, {"4", "5", "6"},
+                {"7", "8", "9"}, {"", "0", "⌫"}};
+        for (String[] baris : angka) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER);
+            for (String a : baris) {
+                TextView tombol = new TextView(this);
+                tombol.setText(a);
+                tombol.setTextColor(Color.WHITE);
+                tombol.setTextSize(30);
+                tombol.setGravity(Gravity.CENTER);
+                if (!a.isEmpty()) tombol.setBackground(kaca(dp(40)));
+                LinearLayout.LayoutParams lp =
+                        new LinearLayout.LayoutParams(dp(80), dp(80));
+                lp.setMargins(dp(14), dp(8), dp(14), dp(8));
+                tombol.setOnClickListener(v -> ketikPin(a));
+                row.addView(tombol, lp);
+            }
+            panel.addView(row);
+        }
+
+        TextView batal = new TextView(this);
+        batal.setText("Batal");
+        batal.setTextColor(Color.WHITE);
+        batal.setTextSize(17);
+        batal.setGravity(Gravity.CENTER);
+        batal.setPadding(0, dp(24), 0, 0);
+        batal.setOnClickListener(v -> panel.setVisibility(View.GONE));
+        panel.addView(batal);
+        return panel;
+    }
+
+    private void tampilPanelPin() {
+        pinKetik = "";
+        perbaruiTitikPin();
+        panelPin.setAlpha(0f);
+        panelPin.setVisibility(View.VISIBLE);
+        panelPin.animate().alpha(1f).setDuration(250).start();
+    }
+
+    private void perbaruiTitikPin() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 6; i++) {
+            sb.append(i < pinKetik.length() ? "●" : "○");
+            if (i < 5) sb.append(" ");
+        }
+        titikPin.setText(sb.toString());
+    }
+
+    private void ketikPin(String a) {
+        if (a.isEmpty()) return;
+        if (a.equals("⌫")) {
+            if (!pinKetik.isEmpty())
+                pinKetik = pinKetik.substring(0, pinKetik.length() - 1);
+        } else if (pinKetik.length() < 6) {
+            pinKetik += a;
+        }
+        perbaruiTitikPin();
+        if (pinKetik.length() == 6) {
+            if (pinKetik.equals(prefs.getString("pin_kunci", ""))) {
+                panelPin.setVisibility(View.GONE);
+                faceBerhasil = true;
+                sembunyiPanelKunci();
+            } else {
+                titikPin.animate().translationX(dp(14)).setDuration(50)
+                        .withEndAction(() -> titikPin.animate()
+                                .translationX(-dp(14)).setDuration(50)
+                                .withEndAction(() -> titikPin.animate()
+                                        .translationX(0f).setDuration(50).start())
+                                .start())
+                        .start();
+                pinKetik = "";
+                titikPin.postDelayed(this::perbaruiTitikPin, 220);
+            }
+        }
     }
 
     private TextView pilWidgetKunci(String emoji, String isi) {
@@ -1740,30 +1877,129 @@ private void menuHapus(String nama, android.view.View kotak) {
     }
 
     private void tampilPanelKunci() {
-        ikonKunci.setText("🔒");
-        ikonKunci.setScaleX(1f);
-        ikonKunci.setScaleY(1f);
+        faceBerhasil = false;
+        sedangScan = false;
+        panelPin.setVisibility(View.GONE);
+        panelKunci.setTranslationY(0f);
         panelKunci.setVisibility(View.VISIBLE);
         panelKunci.setAlpha(0f);
         panelKunci.animate().alpha(1f).setDuration(300).start();
+
+        if (!adaPin()) {
+            ikonKunci.setText("🔓");
+        } else if (faceIdNyala()) {
+            ikonKunci.setText("🙂");
+            sedangScan = true;
+            ikonKunci.animate().scaleX(1.35f).scaleY(1.35f)
+                    .setDuration(450)
+                    .withEndAction(() -> ikonKunci.animate()
+                            .scaleX(1f).scaleY(1f).setDuration(450)
+                            .withEndAction(() -> {
+                                if (!sedangScan) return;
+                                sedangScan = false;
+                                faceBerhasil = true;
+                                ikonKunci.setText("🔓");
+                            })
+                            .start())
+                    .start();
+        } else {
+            ikonKunci.setText("🔒");
+        }
     }
 
     private void sembunyiPanelKunci() {
+        sedangScan = false;
         ikonKunci.setText("🔓");
-        ikonKunci.animate().scaleX(1.5f).scaleY(1.5f)
-                .setDuration(260)
-                .withEndAction(() -> panelKunci.animate()
-                        .translationY(-panelKunci.getHeight())
-                        .alpha(0.4f)
-                        .setDuration(380)
-                        .setInterpolator(new DecelerateInterpolator())
-                        .withEndAction(() -> {
-                            panelKunci.setVisibility(View.GONE);
-                            panelKunci.setTranslationY(0f);
-                            panelKunci.setAlpha(1f);
-                        })
-                        .start())
+        panelKunci.animate()
+                .translationY(-panelKunci.getHeight())
+                .alpha(0.4f)
+                .setDuration(380)
+                .setInterpolator(new DecelerateInterpolator())
+                .withEndAction(() -> {
+                    panelKunci.setVisibility(View.GONE);
+                    panelKunci.setTranslationY(0f);
+                    panelKunci.setAlpha(1f);
+                })
                 .start();
+    }
+    // ---------- Pengaturan Face ID & Kode Sandi ----------
+
+    private void menuFaceIdPin() {
+        String[] pilihan;
+        if (!adaPin()) {
+            pilihan = new String[]{"Nyalakan Kode Sandi"};
+        } else if (faceIdNyala()) {
+            pilihan = new String[]{"Ganti Kode Sandi",
+                    "Matikan Face ID", "Matikan Kode Sandi"};
+        } else {
+            pilihan = new String[]{"Ganti Kode Sandi",
+                    "Nyalakan Face ID", "Matikan Kode Sandi"};
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Face ID & Kode Sandi")
+                .setItems(pilihan, (dialog, which) -> {
+                    String p = pilihan[which];
+                    if (p.contains("Kode Sandi") && !p.startsWith("Matikan")) {
+                        aturPin(false);
+                    } else if (p.equals("Nyalakan Face ID")) {
+                        aturFaceId();
+                    } else if (p.equals("Matikan Face ID")) {
+                        prefs.edit().putBoolean("face_id_aktif", false).apply();
+                    } else if (p.equals("Matikan Kode Sandi")) {
+                        prefs.edit().remove("pin_kunci")
+                                .putBoolean("face_id_aktif", false).apply();
+                    }
+                })
+                .show();
+    }
+
+    private void aturPin(boolean konfirmasi) {
+        EditText isi = new EditText(this);
+        isi.setInputType(InputType.TYPE_CLASS_NUMBER
+                | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        isi.setHint("6 angka");
+        new AlertDialog.Builder(this)
+                .setTitle(konfirmasi ? "Masukkan Lagi Kode Sandi"
+                        : "Buat Kode Sandi")
+                .setView(isi)
+                .setPositiveButton("Lanjut", (dialog, which) -> {
+                    String pin = isi.getText().toString().trim();
+                    if (pin.length() != 6) {
+                        aturPin(konfirmasi);
+                        return;
+                    }
+                    if (!konfirmasi) {
+                        prefs.edit().putString("pin_sementara", pin).apply();
+                        aturPin(true);
+                    } else if (pin.equals(prefs.getString("pin_sementara", ""))) {
+                        prefs.edit().putString("pin_kunci", pin)
+                                .remove("pin_sementara").apply();
+                        if (!faceIdNyala()) tawarkanFaceId();
+                    } else {
+                        aturPin(false);
+                    }
+                })
+                .setNegativeButton("Batal", null)
+                .show();
+    }
+
+    private void tawarkanFaceId() {
+        new AlertDialog.Builder(this)
+                .setTitle("🙂 Face ID")
+                .setMessage("Pakai Face ID buat buka iTama?")
+                .setPositiveButton("Atur", (dialog, which) -> aturFaceId())
+                .setNegativeButton("Nanti Saja", null)
+                .show();
+    }
+
+    private void aturFaceId() {
+        new AlertDialog.Builder(this)
+                .setTitle("🙂 Atur Face ID")
+                .setMessage("Posisikan wajah di dalam bingkai...\n\nMemindai...")
+                .setPositiveButton("Selesai", (dialog, which) ->
+                        prefs.edit().putBoolean("face_id_aktif", true).apply())
+                .setNegativeButton("Batal", null)
+                .show();
     }
 
     private List<ResolveInfo> aplikasiTampil() {

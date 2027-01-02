@@ -7,6 +7,7 @@ import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -25,11 +26,19 @@ public class WelcomeActivity extends Activity {
     private int giliran = 0;
     private TextView tulisanHalo;
     private boolean berhenti = false;
+    private boolean layarIzin = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         tampilHalo();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Balik dari Pengaturan, gambar ulang biar centangnya update
+        if (layarIzin) tampilIzin();
     }
 
     @Override
@@ -72,6 +81,7 @@ public class WelcomeActivity extends Activity {
 
     // Layar pertama: halo ganti-ganti bahasa
     private void tampilHalo() {
+        layarIzin = false;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -98,7 +108,7 @@ public class WelcomeActivity extends Activity {
         mulai.setPadding(0, dp(17), 0, dp(17));
         mulai.setOnClickListener(v -> {
             berhenti = true;
-            tampilAtur();
+            tampilIzin();
         });
         root.addView(mulai, new LinearLayout.LayoutParams(-1, -2));
 
@@ -124,8 +134,100 @@ public class WelcomeActivity extends Activity {
         }, 1800);
     }
 
+    // Cek izin
+    private boolean izinOverlay() {
+        return Settings.canDrawOverlays(this);
+    }
+
+    private boolean izinNotifikasi() {
+        String daftar = Settings.Secure.getString(
+                getContentResolver(), "enabled_notification_listeners");
+        return daftar != null && daftar.contains(getPackageName());
+    }
+
+    // Layar izin: muncul sekali pas tekan Mulai
+    private void tampilIzin() {
+        layarIzin = true;
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(24), dp(64), dp(24), dp(40));
+        root.setBackgroundColor(Color.BLACK);
+
+        TextView judul = teks("Izin Dulu Bung", 32, Color.WHITE, true);
+        judul.setGravity(Gravity.START);
+        root.addView(judul);
+        TextView sub = teks("Biar Dynamic Island sama notifikasinya jalan",
+                16, Color.parseColor("#8E8E93"), false);
+        sub.setGravity(Gravity.START);
+        sub.setPadding(0, dp(8), 0, dp(28));
+        root.addView(sub);
+
+        root.addView(barisIzin(izinOverlay(),
+                "Tampil di Atas Aplikasi Lain",
+                "Buat Dynamic Island melayang",
+                v -> {
+                    try {
+                        startActivity(new Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (Exception e) {
+                        startActivity(new Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION));
+                    }
+                }));
+        root.addView(barisIzin(izinNotifikasi(),
+                "Akses Notifikasi",
+                "Buat notifikasi dan musik di island",
+                v -> {
+                    try {
+                        startActivity(new Intent(
+                                Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                        Toast.makeText(this, "Cari iTama terus idupin bung",
+                                Toast.LENGTH_LONG).show();
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Nggak bisa buka pengaturannya",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }));
+
+        root.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
+
+        boolean lengkap = izinOverlay() && izinNotifikasi();
+        TextView lanjut = teks(lengkap ? "Lanjut" : "Lanjut Aja",
+                17, Color.WHITE, true);
+        lanjut.setBackground(latar(Color.parseColor("#0A84FF"), 16));
+        lanjut.setPadding(0, dp(17), 0, dp(17));
+        lanjut.setOnClickListener(v -> {
+            layarIzin = false;
+            tampilAtur();
+        });
+        root.addView(lanjut, new LinearLayout.LayoutParams(-1, -2));
+
+        if (!lengkap) {
+            TextView lewati = teks("Lewati, atur nanti di Pengaturan",
+                    14, Color.parseColor("#8E8E93"), false);
+            lewati.setPadding(0, dp(16), 0, 0);
+            lewati.setOnClickListener(v -> {
+                layarIzin = false;
+                tampilAtur();
+            });
+            root.addView(lewati);
+        }
+        setContentView(root);
+    }
+
+    private LinearLayout barisIzin(boolean sudah, String judul,
+                                   String keterangan,
+                                   View.OnClickListener aksi) {
+        return barisLangkah(sudah ? "✓" : "!", judul,
+                sudah ? "Sudah diizinkan" : keterangan, aksi,
+                sudah ? Color.parseColor("#30D158")
+                        : Color.parseColor("#FF9F0A"));
+    }
+
     // Layar kedua: atur iTama
     private void tampilAtur() {
+        layarIzin = false;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(24), dp(64), dp(24), dp(40));
@@ -166,6 +268,14 @@ public class WelcomeActivity extends Activity {
     private LinearLayout barisLangkah(String nomor, String judul,
                                       String keterangan,
                                       View.OnClickListener aksi) {
+        return barisLangkah(nomor, judul, keterangan, aksi,
+                Color.parseColor("#0A84FF"));
+    }
+
+    private LinearLayout barisLangkah(String nomor, String judul,
+                                      String keterangan,
+                                      View.OnClickListener aksi,
+                                      int warnaBulat) {
         LinearLayout baris = new LinearLayout(this);
         baris.setGravity(Gravity.CENTER_VERTICAL);
         baris.setBackground(latar(Color.parseColor("#1C1C1E"), 18));
@@ -178,7 +288,7 @@ public class WelcomeActivity extends Activity {
         TextView bulat = teks(nomor, 17, Color.WHITE, true);
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.OVAL);
-        d.setColor(Color.parseColor("#0A84FF"));
+        d.setColor(warnaBulat);
         bulat.setBackground(d);
         baris.addView(bulat, new LinearLayout.LayoutParams(dp(36), dp(36)));
 

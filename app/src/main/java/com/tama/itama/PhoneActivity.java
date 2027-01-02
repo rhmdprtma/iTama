@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.CallLog;
 import android.provider.ContactsContract;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
@@ -31,14 +32,9 @@ public class PhoneActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setBackgroundColor(gelap() ? Color.BLACK : Color.WHITE);
-        root.setPadding(dp(16), dp(40), dp(16), dp(24));
+        root.setPadding(dp(16), dp(54), dp(16), dp(18));
 
-        TextView kembali = teks("‹  Kembali", 17, Color.parseColor("#007AFF"));
-        kembali.setPadding(dp(8), dp(8), dp(8), dp(8));
-        kembali.setOnClickListener(v -> finish());
-        root.addView(kembali, new LinearLayout.LayoutParams(-1, -2));
-
-        nomorView = teks("", 36, warnaTeks());
+        nomorView = teks("", 38, warnaTeks());
         nomorView.setGravity(Gravity.CENTER);
         nomorView.setSingleLine(true);
         root.addView(nomorView, new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -48,9 +44,8 @@ public class PhoneActivity extends Activity {
         tambahKontak.setOnClickListener(v -> simpanKontak());
         root.addView(tambahKontak);
 
-        // Ukuran tombol mengikuti lebar layar
-        int ukuran = Math.min(dp(78),
-                (getResources().getDisplayMetrics().widthPixels - dp(32)) / 3 - dp(20));
+        int ukuran = Math.min(dp(86),
+                (getResources().getDisplayMetrics().widthPixels - dp(32)) / 3 - dp(18));
 
         String[][] tombol = {
                 {"1", " "}, {"2", "ABC"}, {"3", "DEF"},
@@ -63,6 +58,7 @@ public class PhoneActivity extends Activity {
         for (int i = 0; i < tombol.length; i++) {
             if (i % 3 == 0) {
                 baris = new LinearLayout(this);
+                baris.setGravity(Gravity.CENTER);
                 root.addView(baris);
             }
             final String angka = tombol[i][0];
@@ -70,12 +66,13 @@ public class PhoneActivity extends Activity {
             LinearLayout sel = new LinearLayout(this);
             sel.setOrientation(LinearLayout.VERTICAL);
             sel.setGravity(Gravity.CENTER);
-            sel.setBackground(bulat(gelap() ? "#333333" : "#E5E5EA"));
+            sel.setBackground(bulat(gelap() ? "#1C1C1E" : "#E9E9EB"));
 
-            TextView besar = teks(angka, 30, warnaTeks());
+            TextView besar = teks(angka, 34, warnaTeks());
             besar.setIncludeFontPadding(false);
             sel.addView(besar);
-            TextView kecil = teks(tombol[i][1], 10, warnaTeks());
+            TextView kecil = teks(tombol[i][1], 10, Color.parseColor("#8E8E93"));
+            kecil.setLetterSpacing(0.25f);
             kecil.setIncludeFontPadding(false);
             sel.addView(kecil);
 
@@ -88,15 +85,15 @@ public class PhoneActivity extends Activity {
             }
 
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ukuran, ukuran);
-            lp.setMargins(dp(10), dp(6), dp(10), dp(6));
+            lp.setMargins(dp(9), dp(7), dp(9), dp(7));
             baris.addView(sel, lp);
         }
 
         LinearLayout bawah = new LinearLayout(this);
         bawah.setGravity(Gravity.CENTER);
-        bawah.setPadding(0, dp(10), 0, 0);
+        bawah.setPadding(0, dp(10), 0, dp(8));
 
-        bawah.addView(new View(this), new LinearLayout.LayoutParams(ukuran + dp(20), 1));
+        bawah.addView(new View(this), new LinearLayout.LayoutParams(ukuran + dp(18), 1));
 
         ImageView panggil = new ImageView(this);
         panggil.setImageResource(android.R.drawable.ic_menu_call);
@@ -106,7 +103,7 @@ public class PhoneActivity extends Activity {
         panggil.setOnClickListener(v -> panggil());
         bawah.addView(panggil, new LinearLayout.LayoutParams(ukuran, ukuran));
 
-        hapus = teks("⌫", 28, Color.GRAY);
+        hapus = teks("⌫", 28, Color.parseColor("#8E8E93"));
         hapus.setGravity(Gravity.CENTER);
         hapus.setOnClickListener(v -> {
             if (!nomor.isEmpty()) nomor = nomor.substring(0, nomor.length() - 1);
@@ -117,11 +114,85 @@ public class PhoneActivity extends Activity {
             segarkan();
             return true;
         });
-        bawah.addView(hapus, new LinearLayout.LayoutParams(ukuran + dp(20), ukuran));
+        bawah.addView(hapus, new LinearLayout.LayoutParams(ukuran + dp(18), ukuran));
 
         root.addView(bawah);
+
+        // Tab bawah kayak iPhone
+        LinearLayout tabBaris = new LinearLayout(this);
+        tabBaris.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lpTabBaris = new LinearLayout.LayoutParams(-1, -2);
+        lpTabBaris.topMargin = dp(14);
+        tabBaris.setLayoutParams(lpTabBaris);
+
+        LinearLayout tab = new LinearLayout(this);
+        tab.setOrientation(LinearLayout.HORIZONTAL);
+        tab.setGravity(Gravity.CENTER);
+        tab.setPadding(dp(6), dp(6), dp(6), dp(6));
+        GradientDrawable bgTab = new GradientDrawable();
+        bgTab.setCornerRadius(dp(40));
+        bgTab.setColor(Color.parseColor(gelap() ? "#1C1C1E" : "#F2F2F7"));
+        tab.setBackground(bgTab);
+
+        tab.addView(tabItem("◷", "Panggilan", false, v -> bukaPanggilan()),
+                new LinearLayout.LayoutParams(0, -2, 1f));
+        tab.addView(tabItem("◉", "Kontak", false, v -> bukaKontak()),
+                new LinearLayout.LayoutParams(0, -2, 1f));
+        tab.addView(tabItem("⠿", "Keypad", true, v -> { }),
+                new LinearLayout.LayoutParams(0, -2, 1f));
+
+        tabBaris.addView(tab, new LinearLayout.LayoutParams(0, -2, 1f));
+
+        TextView cari = teks("⌕", 30, warnaTeks());
+        cari.setGravity(Gravity.CENTER);
+        cari.setBackground(bulat(gelap() ? "#1C1C1E" : "#F2F2F7"));
+        cari.setOnClickListener(v -> bukaKontak());
+        LinearLayout.LayoutParams lpCari = new LinearLayout.LayoutParams(dp(62), dp(62));
+        lpCari.leftMargin = dp(10);
+        tabBaris.addView(cari, lpCari);
+
+        root.addView(tabBaris);
         setContentView(root);
         segarkan();
+    }
+
+    private LinearLayout tabItem(String ikon, String nama, boolean aktif,
+                                 View.OnClickListener aksi) {
+        LinearLayout item = new LinearLayout(this);
+        item.setOrientation(LinearLayout.VERTICAL);
+        item.setGravity(Gravity.CENTER);
+        item.setPadding(dp(4), dp(7), dp(4), dp(7));
+        if (aktif) {
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(dp(34));
+            bg.setColor(Color.parseColor(gelap() ? "#2C2C2E" : "#E5E5EA"));
+            item.setBackground(bg);
+        }
+        int warna = aktif ? Color.parseColor("#007AFF") : Color.parseColor("#8E8E93");
+        TextView i = teks(ikon, 20, warna);
+        i.setIncludeFontPadding(false);
+        item.addView(i);
+        TextView n = teks(nama, 11, warna);
+        n.setIncludeFontPadding(false);
+        item.addView(n);
+        item.setOnClickListener(aksi);
+        return item;
+    }
+
+    private void bukaPanggilan() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, CallLog.Calls.CONTENT_URI));
+        } catch (Exception e) {
+            Toast.makeText(this, "Nggak bisa buka riwayat panggilan", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void bukaKontak() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI));
+        } catch (Exception e) {
+            Toast.makeText(this, "Nggak ada aplikasi kontak", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void ketik(View v, String isi) {
@@ -179,8 +250,7 @@ public class PhoneActivity extends Activity {
         t.setText(s);
         t.setTextSize(ukuran);
         t.setTextColor(warna);
-        t.setGravity(Gravity.CENTER_VERTICAL);
-        if (s.length() < 5) t.setGravity(Gravity.CENTER);
+        t.setGravity(Gravity.CENTER);
         return t;
     }
 

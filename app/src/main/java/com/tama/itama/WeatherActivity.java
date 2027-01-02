@@ -7,6 +7,8 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.widget.FrameLayout;
+import android.widget.GridLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -25,7 +27,6 @@ import java.util.Locale;
 
 public class WeatherActivity extends Activity {
 
-    // Nama, lintang, bujur, zona waktu
     private static final String[][] KOTA = {
             {"Bekasi", "-6.24", "106.99", "Asia%2FJakarta"},
             {"Jakarta", "-6.21", "106.85", "Asia%2FJakarta"},
@@ -48,16 +49,11 @@ public class WeatherActivity extends Activity {
         super.onCreate(savedInstanceState);
         kota = getSharedPreferences("cuaca", MODE_PRIVATE).getInt("kota", 0);
 
+        FrameLayout bingkai = new FrameLayout(this);
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(40), dp(18), dp(12));
+        root.setPadding(dp(18), dp(48), dp(18), dp(76));
         latar(true);
-
-        TextView kembali = teks("‹  Kembali", 17, false);
-        kembali.setGravity(Gravity.START);
-        kembali.setPadding(0, dp(8), 0, dp(8));
-        kembali.setOnClickListener(v -> finish());
-        root.addView(kembali);
 
         ScrollView gulir = new ScrollView(this);
         gulir.setVerticalScrollBarEnabled(false);
@@ -65,16 +61,39 @@ public class WeatherActivity extends Activity {
         isi.setOrientation(LinearLayout.VERTICAL);
         gulir.addView(isi);
         root.addView(gulir);
-        setContentView(root);
-
+        bingkai.addView(root);
+        bingkai.addView(barBawah());
+        setContentView(bingkai);
         muat();
+    }
+
+    private LinearLayout barBawah() {
+        LinearLayout bawah = new LinearLayout(this);
+        bawah.setGravity(Gravity.CENTER_VERTICAL);
+        bawah.setPadding(dp(24), 0, dp(24), dp(30));
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT);
+        p.gravity = Gravity.BOTTOM;
+        bawah.setLayoutParams(p);
+        TextView peta = teks("🗺", 20, false);
+        peta.setOnClickListener(v -> pilihKota());
+        bawah.addView(peta);
+        TextView titik = teks("● ○ ○", 12, false);
+        bawah.addView(titik, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView daftar = teks("☰", 22, false);
+        daftar.setOnClickListener(v -> pilihKota());
+        bawah.addView(daftar);
+        return bawah;
     }
 
     private void latar(boolean siang) {
         root.setBackground(new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                siang ? new int[]{Color.parseColor("#2E6DB4"), Color.parseColor("#79AEDD")}
-                        : new int[]{Color.parseColor("#0B1026"), Color.parseColor("#2B3A63")}));
+                siang ? new int[]{Color.parseColor("#2E6DB4"),
+                        Color.parseColor("#79AEDD")}
+                        : new int[]{Color.parseColor("#0B1026"),
+                        Color.parseColor("#2B3A63")}));
     }
 
     private int dp(int v) {
@@ -91,10 +110,16 @@ public class WeatherActivity extends Activity {
         return t;
     }
 
+    private TextView kiri(String s, int ukuran, boolean tebal) {
+        TextView t = teks(s, ukuran, tebal);
+        t.setGravity(Gravity.START);
+        return t;
+    }
+
     private LinearLayout kartu() {
         LinearLayout k = new LinearLayout(this);
         k.setOrientation(LinearLayout.VERTICAL);
-        k.setPadding(dp(14), dp(12), dp(14), dp(12));
+        k.setPadding(dp(16), dp(14), dp(16), dp(14));
         GradientDrawable d = new GradientDrawable();
         d.setCornerRadius(dp(18));
         d.setColor(Color.argb(45, 255, 255, 255));
@@ -105,9 +130,16 @@ public class WeatherActivity extends Activity {
         return k;
     }
 
+    private TextView labelKartu(String s) {
+        TextView t = kiri(s, 13, true);
+        t.setTextColor(Color.argb(200, 255, 255, 255));
+        t.setPadding(0, 0, 0, dp(10));
+        return t;
+    }
+
     private void judul() {
         isi.removeAllViews();
-        TextView nama = teks(KOTA[kota][0] + "  ▾", 32, false);
+        TextView nama = teks(KOTA[kota][0], 34, false);
         nama.setOnClickListener(v -> pilihKota());
         isi.addView(nama);
     }
@@ -122,8 +154,7 @@ public class WeatherActivity extends Activity {
                     getSharedPreferences("cuaca", MODE_PRIVATE)
                             .edit().putInt("kota", i).apply();
                     muat();
-                })
-                .show();
+                }).show();
     }
 
     private String kondisi(int kode) {
@@ -138,20 +169,34 @@ public class WeatherActivity extends Activity {
         return "Berawan";
     }
 
+    private String ikon(int kode, boolean siang) {
+        if (kode == 0) return siang ? "☀️" : "🌙";
+        if (kode <= 2) return siang ? "🌤️" : "☁️";
+        if (kode == 3) return "☁️";
+        if (kode == 45 || kode == 48) return "🌫️";
+        if (kode >= 51 && kode <= 67) return "🌧️";
+        if (kode >= 80 && kode <= 82) return "🌦️";
+        if (kode >= 95) return "⛈️";
+        return "☁️";
+    }
+
     private void muat() {
         judul();
         isi.addView(teks("Memuat cuaca...", 17, false));
         final int diminta = kota;
-
         new Thread(() -> {
             try {
                 String alamat = "https://api.open-meteo.com/v1/forecast"
                         + "?latitude=" + KOTA[diminta][1]
                         + "&longitude=" + KOTA[diminta][2]
                         + "&current=temperature_2m,weather_code,is_day,"
-                        + "relative_humidity_2m,wind_speed_10m"
-                        + "&hourly=temperature_2m,weather_code&forecast_hours=24"
-                        + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
+                        + "relative_humidity_2m,wind_speed_10m,"
+                        + "apparent_temperature,pressure_msl,precipitation"
+                        + "&hourly=temperature_2m,weather_code"
+                        + "&forecast_hours=24"
+                        + "&daily=weather_code,temperature_2m_max,"
+                        + "temperature_2m_min,sunrise,sunset,"
+                        + "precipitation_probability_max"
                         + "&timezone=" + KOTA[diminta][3];
                 HttpURLConnection conn =
                         (HttpURLConnection) new URL(alamat).openConnection();
@@ -182,7 +227,8 @@ public class WeatherActivity extends Activity {
 
     private void gagal() {
         judul();
-        isi.addView(teks("Cuaca gagal dimuat bung.\nCek internetnya ya.", 17, false));
+        isi.addView(teks("Cuaca gagal dimuat bung.\nCek internetnya ya.",
+                17, false));
         TextView ulang = teks("Coba lagi", 17, true);
         ulang.setPadding(0, dp(20), 0, dp(20));
         ulang.setOnClickListener(v -> muat());
@@ -195,62 +241,127 @@ public class WeatherActivity extends Activity {
         JSONObject harian = json.getJSONObject("daily");
         JSONArray maks = harian.getJSONArray("temperature_2m_max");
         JSONArray min = harian.getJSONArray("temperature_2m_min");
+        boolean siang = kini.getInt("is_day") == 1;
 
-        latar(kini.getInt("is_day") == 1);
+        latar(siang);
         judul();
-        TextView suhu = teks(Math.round(kini.getDouble("temperature_2m")) + "°", 90, false);
+        TextView suhu = teks(Math.round(kini.getDouble("temperature_2m"))
+                + "°", 96, false);
         suhu.setTypeface(Typeface.create("sans-serif-thin", Typeface.NORMAL));
+        suhu.setIncludeFontPadding(false);
         isi.addView(suhu);
         isi.addView(teks(kondisi(kini.getInt("weather_code")), 20, true));
         isi.addView(teks("T:" + Math.round(maks.getDouble(0)) + "°  R:"
                 + Math.round(min.getDouble(0)) + "°", 17, false));
 
-        // Perkiraan per jam
+        // Ringkasan + per jam dalam satu kartu
         LinearLayout kartuJam = kartu();
+        TextView ringkasan = kiri(kondisi(kini.getInt("weather_code"))
+                + " hari ini. Suhu tertinggi "
+                + Math.round(maks.getDouble(0)) + "°.", 16, false);
+        ringkasan.setPadding(0, 0, 0, dp(12));
+        kartuJam.addView(ringkasan);
         HorizontalScrollView geser = new HorizontalScrollView(this);
         geser.setHorizontalScrollBarEnabled(false);
         LinearLayout deret = new LinearLayout(this);
         JSONArray jam = perJam.getJSONArray("time");
         for (int i = 0; i < jam.length(); i++) {
-            String label = i == 0 ? "Kini" : jam.getString(i).substring(11, 13);
-            TextView t = teks(label + "\n\n"
-                    + Math.round(perJam.getJSONArray("temperature_2m").getDouble(i)) + "°", 15, true);
-            t.setPadding(dp(10), 0, dp(10), 0);
-            deret.addView(t);
+            LinearLayout sel = new LinearLayout(this);
+            sel.setOrientation(LinearLayout.VERTICAL);
+            sel.setGravity(Gravity.CENTER_HORIZONTAL);
+            sel.setPadding(dp(10), 0, dp(10), 0);
+            sel.addView(teks(i == 0 ? "Kini"
+                    : jam.getString(i).substring(11, 16), 14, true));
+            TextView ik = teks(ikon(perJam.getJSONArray("weather_code")
+                    .getInt(i), siang), 20, false);
+            ik.setPadding(0, dp(8), 0, dp(8));
+            sel.addView(ik);
+            sel.addView(teks(Math.round(perJam.getJSONArray("temperature_2m")
+                    .getDouble(i)) + "°", 16, true));
+            deret.addView(sel);
         }
         geser.addView(deret);
         kartuJam.addView(geser);
         isi.addView(kartuJam);
 
-        // Perkiraan harian
+        // Perkiraan 10 hari
         LinearLayout kartuHari = kartu();
+        kartuHari.addView(labelKartu("▦  PERKIRAAN 10 HARI"));
         SimpleDateFormat masuk = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-        SimpleDateFormat keluar = new SimpleDateFormat("EEEE", new Locale("id", "ID"));
+        SimpleDateFormat keluar =
+                new SimpleDateFormat("EEE", new Locale("id", "ID"));
         JSONArray tanggal = harian.getJSONArray("time");
+        JSONArray peluang = harian.getJSONArray(
+                "precipitation_probability_max");
         for (int i = 0; i < tanggal.length(); i++) {
             Date d = masuk.parse(tanggal.getString(i));
             LinearLayout baris = new LinearLayout(this);
-            baris.setPadding(0, dp(9), 0, dp(9));
-            TextView hari = teks(i == 0 ? "Hari Ini" : keluar.format(d), 16, true);
-            hari.setGravity(Gravity.START);
-            baris.addView(hari, new LinearLayout.LayoutParams(0, -2, 1));
-            baris.addView(teks(kondisi(harian.getJSONArray("weather_code").getInt(i)), 14, false),
+            baris.setGravity(Gravity.CENTER_VERTICAL);
+            baris.setPadding(0, dp(8), 0, dp(8));
+            baris.addView(kiri(i == 0 ? "Hari Ini" : keluar.format(d),
+                    16, true), new LinearLayout.LayoutParams(0, -2, 1));
+            int kodeHari = harian.getJSONArray("weather_code").getInt(i);
+            baris.addView(teks(ikon(kodeHari, true)
+                    + (peluang.isNull(i) || peluang.getInt(i) < 30
+                    ? "" : " " + peluang.getInt(i) + "%"), 14, false),
                     new LinearLayout.LayoutParams(0, -2, 1));
-            baris.addView(teks(Math.round(min.getDouble(i)) + "°  "
-                    + Math.round(maks.getDouble(i)) + "°", 16, false));
+            TextView rendah = teks(Math.round(min.getDouble(i)) + "°",
+                    16, false);
+            rendah.setTextColor(Color.argb(190, 255, 255, 255));
+            baris.addView(rendah);
+            baris.addView(teks("  ▬▬▬  ", 12, false));
+            baris.addView(teks(Math.round(maks.getDouble(i)) + "°",
+                    16, true));
             kartuHari.addView(baris);
         }
         isi.addView(kartuHari);
 
-        TextView detail = kecil("Kelembapan " + kini.getInt("relative_humidity_2m")
-                + "%   •   Angin " + Math.round(kini.getDouble("wind_speed_10m")) + " km/j");
-        isi.addView(detail);
-        isi.addView(kecil("Data cuaca: Open-Meteo"));
-    }
+        // Kotak-kotak kecil 2 kolom
+        String terbit = harian.getJSONArray("sunrise").getString(0)
+                .substring(11, 16);
+        String tenggelam = harian.getJSONArray("sunset").getString(0)
+                .substring(11, 16);
+        String[][] kotak = {
+                {"🌡  TERASA SEPERTI",
+                        Math.round(kini.getDouble("apparent_temperature")) + "°"},
+                {"💧  KELEMBAPAN",
+                        kini.getInt("relative_humidity_2m") + "%"},
+                {"💨  ANGIN",
+                        Math.round(kini.getDouble("wind_speed_10m")) + " km/j"},
+                {"🌧  CURAH HUJAN",
+                        kini.getDouble("precipitation") + " mm"},
+                {"🌅  MATAHARI TERBIT", terbit},
+                {"🌇  MATAHARI TERBENAM", tenggelam},
+                {"🧭  TEKANAN",
+                        Math.round(kini.getDouble("pressure_msl")) + " hPa"},
+                {"☀️  KONDISI", kondisi(kini.getInt("weather_code"))}};
+        GridLayout grid = new GridLayout(this);
+        grid.setColumnCount(2);
+        LinearLayout.LayoutParams gridP = new LinearLayout.LayoutParams(-1, -2);
+        gridP.topMargin = dp(14);
+        isi.addView(grid, gridP);
+        for (String[] k : kotak) {
+            LinearLayout sel = new LinearLayout(this);
+            sel.setOrientation(LinearLayout.VERTICAL);
+            sel.setPadding(dp(16), dp(14), dp(16), dp(14));
+            GradientDrawable d = new GradientDrawable();
+            d.setCornerRadius(dp(18));
+            d.setColor(Color.argb(45, 255, 255, 255));
+            sel.setBackground(d);
+            sel.addView(labelKartu(k[0]));
+            sel.addView(kiri(k[1], 30, false));
+            GridLayout.LayoutParams gp = new GridLayout.LayoutParams(
+                    GridLayout.spec(GridLayout.UNDEFINED, 1f),
+                    GridLayout.spec(GridLayout.UNDEFINED, 1f));
+            gp.width = 0;
+            gp.setMargins(dp(4), dp(4), dp(4), dp(4));
+            grid.addView(sel, gp);
+        }
 
-    private TextView kecil(String s) {
-        TextView t = teks(s, 14, false);
-        t.setPadding(0, dp(14), 0, 0);
-        return t;
+        TextView sumber = teks("Cuaca untuk " + KOTA[kota][0]
+                + "\nData cuaca: Open-Meteo", 14, false);
+        sumber.setTextColor(Color.argb(190, 255, 255, 255));
+        sumber.setPadding(0, dp(22), 0, dp(10));
+        isi.addView(sumber);
     }
 }
